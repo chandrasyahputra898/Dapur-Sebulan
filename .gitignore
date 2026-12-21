@@ -33,3 +33,12 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Rahasia: JANGAN PERNAH di-commit (repositori ini publik)
+keystore.properties
+signing.properties
+*.p12
+*.pem
+kode-aktivasi*
+kode_aktivasi*
+rahasia/
