@@ -255,5 +255,20 @@
     <string name="kode_salah">Kodenya belum cocok. Coba salin lagi dari pesan pembelian.</string>
     <string name="kode_lewat">Kode ini sudah lewat masanya. Hubungi kami dengan bukti beli, nanti kami kirim yang baru.</string>
     <string name="kode_tanggal_hp">Periksa tanggal di HP Ibu, lalu coba lagi.</string>
+    <string name="manfaat_tiga_pilihan">Tiga pilihan menu setiap hari</string>
+    <string name="manfaat_semua_resep">Semua resep, tanpa iklan</string>
+    <string name="manfaat_uang_kembali">Uang kembali dalam 30 hari</string>
+    <string name="tempel_kode">Sudah bayar? Tempel kodenya di sini</string>
+    <string name="contoh_kode">XXXX-XXXX-XXXX</string>
+    <string name="aktifkan">Aktifkan</string>
+    <string name="boleh_tempel_pesan">Boleh tempel seluruh pesannya. Tidak perlu internet.</string>
+    <string name="sudah_aktif_judul">Sudah aktif selamanya. Terima kasih, Bu!</string>
+    <string name="sudah_aktif_isi">Semua resep dan pilihan menu terbuka. Tidak ada tagihan lagi.</string>
+    <string name="simpan_bukti_beli">Simpan bukti belinya, ya Bu. Nanti diperlukan kalau ganti HP.</string>
+    <string name="uang_kembali_30_hari">Kalau tidak cocok, uangnya bisa kembali dalam 30 hari sejak membayar.</string>
+    <string name="minta_uang_kembali">Minta uang kembali</string>
+    <string name="subjek_uang_kembali">Minta uang kembali Dapur Sebulan versi %1$s</string>
+    <string name="masa_gratis_selesai">Masa gratis sudah selesai</string>
+    <string name="sudah_aktif">Sudah aktif</string>
     <string name="beli_dan_aktivasi">Beli dan aktivasi</string>
 </resources>
