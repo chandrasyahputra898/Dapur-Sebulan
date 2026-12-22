@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -160,6 +161,8 @@ class TawaranPengingatTest {
         bukaAplikasi().use {
             tungguKartu()
             bukaTabPengaturan()
+            // Sakelar baru bisa diketuk setelah pengaturan selesai dimuat.
+            aturan.tungguTampil(isToggleable() and isEnabled())
             aturan.onNode(isToggleable()).assertIsOff().performScrollTo().performClick()
             aturan.waitUntil(10_000) { pengaturan().pengingatAktif }
             aturan.onNode(isToggleable()).assertIsOn()
