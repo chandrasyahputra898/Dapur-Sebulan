@@ -1,5 +1,7 @@
 package io.github.chandrasyahputra898.dapur.inti
 
+import java.time.LocalTime
+
 /**
  * Semua angka usulan PRD di satu tempat, supaya mudah diubah (PRD 13, baris "angka usulan").
  * Uang selalu bilangan bulat rupiah (HI-5).
@@ -32,6 +34,10 @@ object AngkaTetap {
     const val ANGGOTA_MIN: Int = 1
     const val ANGGOTA_MAKS: Int = 15
     const val ANGGOTA_AWAL: Int = 4
+
+    /** Pengingat awalnya mati dan berbunyi pukul 15.00 kalau dinyalakan (PG-1, PG-3). */
+    const val PENGINGAT_AKTIF_AWAL: Boolean = false
+    val JAM_PENGINGAT_AWAL: LocalTime = LocalTime.of(15, 0)
 
     /** Jumlah pilihan yang disusun untuk satu hari. */
     const val JUMLAH_PILIHAN: Int = 3

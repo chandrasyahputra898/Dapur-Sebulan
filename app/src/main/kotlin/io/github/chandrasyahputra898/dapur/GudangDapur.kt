@@ -2,7 +2,11 @@ package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
+import io.github.chandrasyahputra898.dapur.data.SumberKonten
+import io.github.chandrasyahputra898.dapur.data.SumberPengguna
+import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import java.time.LocalDate
 
 /** Yang dibaca saat aplikasi dibuka. [pengaturan] null berarti Pertanyaan Awal belum dijawab. */
@@ -21,9 +25,29 @@ interface GudangDapur {
 
 /** [GudangDapur] di HP: setiap urusan membuka dan menutup database sendiri. */
 class GudangAndroid(private val context: Context, private val hariIni: () -> LocalDate = LocalDate::now) : GudangDapur {
-    override suspend fun muat(): DataAwal = TODO("Pertanyaan Awal belum dibuat (tugas 54)")
+    override suspend fun muat(): DataAwal {
+        val konten = SumberKonten.buka(context).use { it.muat() }
+        return DataAwal(konten, pengguna { it.pengaturan() })
+    }
 
-    override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int): Unit = TODO("Pertanyaan Awal belum dibuat (tugas 54)")
+    override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = pengguna {
+        val lama = it.pengaturan()
+        it.simpanPengaturan(
+            Pengaturan(
+                uangBelanja = uangBelanja,
+                anggota = anggota,
+                pengingatAktif = lama?.pengingatAktif ?: AngkaTetap.PENGINGAT_AKTIF_AWAL,
+                jamPengingat = lama?.jamPengingat ?: AngkaTetap.JAM_PENGINGAT_AWAL,
+            ),
+        )
+    }
 
-    override suspend fun catatHariIniTampil(): Unit = TODO("Pertanyaan Awal belum dibuat (tugas 54)")
+    override suspend fun catatHariIniTampil() = pengguna {
+        if (it.masaGratis() == null) {
+            val tanggal = hariIni()
+            it.simpanMasaGratis(MasaGratis(tanggalMulai = tanggal, tanggalTerakhirDibuka = tanggal))
+        }
+    }
+
+    private suspend fun <T> pengguna(blok: suspend (SumberPengguna) -> T): T = SumberPengguna.buka(context).use { blok(it) }
 }

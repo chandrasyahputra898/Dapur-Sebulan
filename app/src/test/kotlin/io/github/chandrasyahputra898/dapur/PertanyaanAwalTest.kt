@@ -1,5 +1,8 @@
 package io.github.chandrasyahputra898.dapur
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -38,7 +41,9 @@ class PertanyaanAwalTest {
     private val tombolLihat get() = aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini)))
     private val tombolKurang get() = aturan.onNodeWithContentDescription(teks(R.string.kurangi_orang))
     private val tombolTambah get() = aturan.onNodeWithContentDescription(teks(R.string.tambah_orang))
-    private fun pilihanCepat(rupiah: Int) = aturan.onNode(tombol(tulisRupiah(rupiah)))
+    /** Tombol pilihan cepat; isian ketik sendiri bisa memuat teks yang sama. */
+    private fun pilihanCepat(rupiah: Int) =
+        aturan.onNode(tombol(tulisRupiah(rupiah)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
     private fun jumlahOrang(n: Int) = aturan.onNodeWithContentDescription(konteks.resources.getQuantityString(R.plurals.jumlah_orang, n, n))
     private val pesanTerlaluKecil get() = aturan.onNodeWithText(teks(R.string.uang_terlalu_kecil, "Rp5.000"))
 

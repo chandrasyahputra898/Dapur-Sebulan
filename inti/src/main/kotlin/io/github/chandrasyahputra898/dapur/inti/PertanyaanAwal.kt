@@ -16,4 +16,14 @@ sealed interface IsianUang {
  * Memeriksa ketikan uang belanja (AW-2). Selain angka diabaikan, jadi "Rp32.300" sama dengan
  * "32300". Batas diperiksa pada angka yang diketik, lalu dibulatkan turun ke kelipatan Rp500.
  */
-fun periksaUangBelanja(ketikan: String): IsianUang = TODO("Pertanyaan Awal belum dibuat (tugas 54)")
+fun periksaUangBelanja(ketikan: String): IsianUang {
+    val angka = ketikan.filter { it in '0'..'9' }.trimStart('0')
+    // Lebih panjang dari batas atas pasti terlalu besar; sekaligus mencegah angka meluap.
+    if (angka.length > AngkaTetap.UANG_BELANJA_MAKS.toString().length) return IsianUang.TerlaluBesar
+    val nilai = angka.toIntOrNull() ?: 0
+    return when {
+        nilai < AngkaTetap.UANG_BELANJA_MIN -> IsianUang.TerlaluKecil
+        nilai > AngkaTetap.UANG_BELANJA_MAKS -> IsianUang.TerlaluBesar
+        else -> IsianUang.Sah(nilai / AngkaTetap.KELIPATAN_UANG_BELANJA * AngkaTetap.KELIPATAN_UANG_BELANJA)
+    }
+}

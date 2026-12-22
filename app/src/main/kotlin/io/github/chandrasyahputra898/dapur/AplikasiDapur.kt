@@ -18,9 +18,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +37,7 @@ import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Empat tab utama di navigasi bawah (PRD 3). */
@@ -47,10 +50,38 @@ enum class TabUtama(@param:StringRes val label: Int, @param:StringRes val judul:
 
 /** Layar Pembuka selama data dimuat, lalu Pertanyaan Awal (sekali saja) atau empat tab utama. */
 @Composable
-fun AplikasiDapur(gudang: GudangDapur): Unit = TODO("Pertanyaan Awal belum dibuat (tugas 54)")
+fun AplikasiDapur(gudang: GudangDapur) {
+    var tahap by remember { mutableStateOf<Tahap>(Tahap.Memuat) }
+    val lingkup = rememberCoroutineScope()
+    LaunchedEffect(gudang) {
+        val awal = withContext(Dispatchers.IO) { gudang.muat() }
+        tahap = if (awal.pengaturan == null) Tahap.Bertanya(awal.konten) else Tahap.Utama(awal.konten)
+    }
+    when (val t = tahap) {
+        Tahap.Memuat -> LayarPembuka()
+        is Tahap.Bertanya -> LayarPertanyaanAwal(
+            onSelesai = { uangBelanja, anggota ->
+                lingkup.launch {
+                    withContext(Dispatchers.IO) { gudang.simpanJawaban(uangBelanja, anggota) }
+                    tahap = Tahap.Utama(t.konten)
+                }
+            },
+        )
+        is Tahap.Utama -> KerangkaUtama(t.konten, catatHariIniTampil = { withContext(Dispatchers.IO) { gudang.catatHariIniTampil() } })
+    }
+}
+
+private sealed interface Tahap {
+    data object Memuat : Tahap
+
+    /** Pertanyaan Awal belum pernah dijawab (AW-1). */
+    data class Bertanya(val konten: KontenBawaan) : Tahap
+
+    data class Utama(val konten: KontenBawaan) : Tahap
+}
 
 @Composable
-private fun KerangkaUtama(konten: KontenBawaan) {
+private fun KerangkaUtama(konten: KontenBawaan, catatHariIniTampil: suspend () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
     // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
     // dari Hari Ini, aplikasi ditutup seperti biasa.
@@ -86,6 +117,10 @@ private fun KerangkaUtama(konten: KontenBawaan) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             KepalaTab(judul = stringResource(tab.judul))
+            if (tab == TabUtama.HARI_INI) {
+                // AW-5: masa gratis dimulai saat Hari Ini pertama kali tampil, apa pun statusnya.
+                LaunchedEffect(Unit) { catatHariIniTampil() }
+            }
             Text(
                 text = when (tab) {
                     TabUtama.HARI_INI -> konten.konten.masakan.size.let { pluralStringResource(R.plurals.isi_hari_ini_menyusul, it, it) }

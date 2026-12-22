@@ -40,6 +40,9 @@ object WarnaDapur {
     val TeksRedup = Color(0xFF5F5A52)
     val GarisTegas = Color(0xFF8B8276)
     val GarisLembut = Color(0xFFEADBC6)
+
+    /** Tepi tombol pilihan yang belum dipilih. */
+    val GarisPilihan = Color(0xFFDEBC99)
     val LatarTerpilih = Color(0xFFFBE6D6)
     val LatarHijauTerpilih = Color(0xFFE4F1E2)
 }
@@ -106,6 +109,7 @@ fun pasanganKontras(): List<PasanganKontras> = with(WarnaDapur) {
         PasanganKontras("tautan", CokelatTepiPanci, Putih, teksBesar = false),
         PasanganKontras("Paling hemat", ArangLogo, KuningLogo, teksBesar = false),
         PasanganKontras("pilihan terpilih", HijauSebulan, LatarHijauTerpilih, teksBesar = false),
+        PasanganKontras("pesan isian salah", CokelatTepiPanci, LatarLayar, teksBesar = false),
     )
 }
 
