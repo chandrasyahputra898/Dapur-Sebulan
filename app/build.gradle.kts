@@ -48,6 +48,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Tes tampilan berjalan di JVM lewat Robolectric dan perlu sumber daya serta aset (konten.db).
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
@@ -70,6 +75,11 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     testImplementation(libs.junit)
+    // Compose UI test di JVM (PRD 11): Robolectric menggantikan emulator untuk tes tampilan.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 // PRD 8: konten diperiksa di setiap build aplikasi, sebelum apa pun dikompilasi. T-KN-10 ada di

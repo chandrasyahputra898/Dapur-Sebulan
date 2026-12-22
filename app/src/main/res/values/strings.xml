@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nama_aplikasi">Dapur Sebulan</string>
+    <!-- 00-Pembuka -->
+    <string name="kalimat_pembuka">Hari Ini Masak Apa, Pas di Kantong!</string>
+    <!-- Navigasi bawah (PRD 3) -->
+    <string name="tab_hari_ini">Hari Ini</string>
+    <string name="tab_resep">Resep</string>
+    <string name="tab_simpanan">Simpanan</string>
+    <string name="tab_pengaturan">Pengaturan</string>
+    <!-- Judul layar -->
+    <string name="judul_hari_ini">Hari ini masak apa, Bu?</string>
+    <string name="judul_resep">Resep</string>
+    <string name="judul_simpanan">Simpanan</string>
+    <string name="judul_pengaturan">Pengaturan</string>
+    <!-- Isi sementara sampai layarnya dibangun -->
+    <string name="isi_hari_ini_menyusul">%1$d masakan siap. Tiga pilihan menu tampil di sini.</string>
+    <string name="isi_tab_menyusul">Bagian ini sedang disiapkan.</string>
     <string name="sambutan">Aplikasi sedang dibangun.</string>
 </resources>
