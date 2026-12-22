@@ -1,9 +1,11 @@
 package io.github.chandrasyahputra898.dapur.data
 
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -17,8 +19,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-// Tabel pengguna.db (PRD 7.2). Kolom mengikuti urutan di PRD. aktivasi, resep_dibuka, dan
-// simpanan ditambah bersama fiturnya, lewat migrasi.
+// Tabel pengguna.db (PRD 7.2). Kolom mengikuti urutan di PRD. Skema 1 dipakai APK uji tahap 2;
+// skema 2 menambah aktivasi, resep_dibuka, dan simpanan untuk tahap 3 (migrasi otomatis 1 ke 2).
 
 /** Tabel pengaturan dan masa_gratis hanya punya satu baris. */
 internal const val BARIS_TUNGGAL = 1
@@ -91,6 +93,29 @@ internal data class HargaIbuEntitas(
     @PrimaryKey @ColumnInfo(name = "bahan_id") val bahanId: String,
     val harga: Int,
     @ColumnInfo(name = "diubah_pada") val diubahPada: LocalDate,
+)
+
+/** Kode aktivasi yang diterima: hanya sidiknya yang disimpan, satu baris (PRD 6). */
+@Entity(tableName = "aktivasi")
+internal data class AktivasiEntitas(
+    @PrimaryKey val id: Int = BARIS_TUNGGAL,
+    val sidik: String,
+    @ColumnInfo(name = "tanggal_aktif") val tanggalAktif: LocalDate,
+)
+
+/** Masakan yang resepnya pernah dibuka, supaya tetap bisa dibuka setelah masa gratis habis. */
+@Entity(tableName = "resep_dibuka")
+internal data class ResepDibukaEntitas(
+    @PrimaryKey @ColumnInfo(name = "masakan_id") val masakanId: String,
+)
+
+/** Resep dari luar yang disimpan ibu; satu tautan hanya disimpan sekali. */
+@Entity(tableName = "simpanan", indices = [Index(value = ["tautan"], unique = true)])
+internal data class SimpananEntitas(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tautan: String,
+    val judul: String,
+    @ColumnInfo(name = "dibuat_pada") val dibuatPada: LocalDate,
 )
 
 internal const val JENIS_MASAKAN = "masakan"
@@ -196,9 +221,12 @@ internal abstract class PenggunaDao {
     entities = [
         PengaturanEntitas::class, MasaGratisEntitas::class, PilihanHariEntitas::class, LaukTampilEntitas::class, RiwayatMasakEntitas::class,
         BelanjaCentangEntitas::class, TidakDoyanEntitas::class, BahanTersediaEntitas::class, HargaIbuEntitas::class,
+        AktivasiEntitas::class, ResepDibukaEntitas::class, SimpananEntitas::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    // 1 ke 2 hanya menambah tabel, jadi cukup migrasi otomatis Room; isi lama tidak disentuh (T-DT-1).
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(PengubahWaktu::class)
 internal abstract class PenggunaDb : RoomDatabase() {
