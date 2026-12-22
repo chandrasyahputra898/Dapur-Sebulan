@@ -19,7 +19,7 @@ import java.util.Locale
  * Isi konten.db dalam bentuk yang dipakai :inti, ditambah nama berkas foto setiap masakan di
  * aset [FOLDER_FOTO].
  */
-data class KontenBawaan(val konten: Konten, val harga: DaftarHarga, val foto: Map<MasakanId, String> = emptyMap())
+data class KontenBawaan(val konten: Konten, val harga: DaftarHarga, val foto: Map<MasakanId, String>)
 
 /** Folder foto masakan di aset aplikasi, disalin bersama konten.db. */
 const val FOLDER_FOTO = "foto"
@@ -38,12 +38,14 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
     suspend fun muat(): KontenBawaan {
         val dao = db.dao()
         val bahanResep = dao.masakanBahan().groupBy({ it.masakanId }, { BahanResep(BahanId(it.bahanId), it.jumlah) })
-        val masakan = dao.masakan().map {
+        val barisMasakan = dao.masakan()
+        val masakan = barisMasakan.map {
             Masakan(MasakanId(it.id), it.nama, JenisMasakan.valueOf(it.jenis.uppercase(Locale.ROOT)), bahanResep[it.id].orEmpty())
         }
         val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) }
         val harga = dao.hargaAwal().associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) }
-        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga))
+        val foto = barisMasakan.associate { MasakanId(it.id) to it.foto }
+        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto)
     }
 
     override fun close() = db.close()

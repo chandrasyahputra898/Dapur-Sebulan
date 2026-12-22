@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -28,17 +30,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 /** Empat tab utama di navigasi bawah (PRD 3). */
 enum class TabUtama(@param:StringRes val label: Int, @param:StringRes val judul: Int, @param:DrawableRes val ikon: Int) {
@@ -55,7 +58,7 @@ fun AplikasiDapur(gudang: GudangDapur) {
     val lingkup = rememberCoroutineScope()
     LaunchedEffect(gudang) {
         val awal = withContext(Dispatchers.IO) { gudang.muat() }
-        tahap = if (awal.pengaturan == null) Tahap.Bertanya(awal.konten) else Tahap.Utama(awal.konten)
+        tahap = awal.pengaturan?.let { Tahap.Utama(awal.konten, it.uangBelanja, it.anggota) } ?: Tahap.Bertanya(awal.konten)
     }
     when (val t = tahap) {
         Tahap.Memuat -> LayarPembuka()
@@ -63,11 +66,15 @@ fun AplikasiDapur(gudang: GudangDapur) {
             onSelesai = { uangBelanja, anggota ->
                 lingkup.launch {
                     withContext(Dispatchers.IO) { gudang.simpanJawaban(uangBelanja, anggota) }
-                    tahap = Tahap.Utama(t.konten)
+                    tahap = Tahap.Utama(t.konten, uangBelanja, anggota)
                 }
             },
         )
-        is Tahap.Utama -> KerangkaUtama(t.konten, catatHariIniTampil = { withContext(Dispatchers.IO) { gudang.catatHariIniTampil() } })
+        is Tahap.Utama -> KerangkaUtama(
+            t,
+            muatPilihan = { tanggal -> withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, t.konten) } },
+            catatHariIniTampil = { withContext(Dispatchers.IO) { gudang.catatHariIniTampil() } },
+        )
     }
 }
 
@@ -77,11 +84,15 @@ private sealed interface Tahap {
     /** Pertanyaan Awal belum pernah dijawab (AW-1). */
     data class Bertanya(val konten: KontenBawaan) : Tahap
 
-    data class Utama(val konten: KontenBawaan) : Tahap
+    data class Utama(val konten: KontenBawaan, val uangBelanja: Int, val anggota: Int) : Tahap
 }
 
 @Composable
-private fun KerangkaUtama(konten: KontenBawaan, catatHariIniTampil: suspend () -> Unit) {
+private fun KerangkaUtama(
+    utama: Tahap.Utama,
+    muatPilihan: suspend (LocalDate) -> HasilPilihan,
+    catatHariIniTampil: suspend () -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
     // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
     // dari Hari Ini, aplikasi ditutup seperti biasa.
@@ -113,22 +124,15 @@ private fun KerangkaUtama(konten: KontenBawaan, catatHariIniTampil: suspend () -
             modifier = Modifier
                 .fillMaxSize()
                 .padding(jarak)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             KepalaTab(judul = stringResource(tab.judul))
-            if (tab == TabUtama.HARI_INI) {
-                // AW-5: masa gratis dimulai saat Hari Ini pertama kali tampil, apa pun statusnya.
-                LaunchedEffect(Unit) { catatHariIniTampil() }
+            when (tab) {
+                TabUtama.HARI_INI -> IsiHariIni(utama.konten, utama.uangBelanja, utama.anggota, muatPilihan, catatHariIniTampil)
+                else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }
-            Text(
-                text = when (tab) {
-                    TabUtama.HARI_INI -> konten.konten.masakan.size.let { pluralStringResource(R.plurals.isi_hari_ini_menyusul, it, it) }
-                    else -> stringResource(R.string.isi_tab_menyusul)
-                },
-                style = HurufDapur.isi,
-                color = WarnaDapur.ArangLogo,
-            )
         }
     }
 }

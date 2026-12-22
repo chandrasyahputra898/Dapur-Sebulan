@@ -33,8 +33,5 @@
     <string name="judul_simpanan">Simpanan</string>
     <string name="judul_pengaturan">Pengaturan</string>
     <!-- Isi sementara sampai layarnya dibangun -->
-    <plurals name="isi_hari_ini_menyusul">
-        <item quantity="other">%1$d masakan siap. Tiga pilihan menu tampil di sini.</item>
-    </plurals>
     <string name="isi_tab_menyusul">Bagian ini sedang disiapkan.</string>
 </resources>

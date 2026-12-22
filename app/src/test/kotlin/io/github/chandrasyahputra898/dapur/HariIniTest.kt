@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -29,7 +30,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -133,5 +136,22 @@ class HariIniTest {
         val diharapkan = lengkap(selasa)
         aturan.waitUntil(10_000) { kartuTampil() == diharapkan }
         assertEquals(0, pakaiPengguna { it.pilihanHari(selasa, konten.konten) }!!.putaran)
+    }
+
+    @Test
+    fun `HI-24 layar dibiarkan terbuka melewati pukul 00_00, pilihan hari baru tampil sendiri`() {
+        val selasa = senin.toLocalDate().plusDays(1)
+        aturJam(senin.withHour(23).withMinute(59).withSecond(59))
+        bukaAplikasi()
+        tungguKartu()
+        assertEquals(lengkap(senin.toLocalDate()), kartuTampil())
+
+        // Tanpa ditutup atau dibuka lagi: hanya jam yang lewat tengah malam.
+        aturJam(selasa.atTime(0, 0, 1))
+        val diharapkan = lengkap(selasa)
+        aturan.waitUntil(10_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
+            kartuTampil() == diharapkan
+        }
     }
 }

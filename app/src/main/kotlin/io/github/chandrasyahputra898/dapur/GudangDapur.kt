@@ -4,10 +4,17 @@ import android.content.Context
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
+import io.github.chandrasyahputra898.dapur.data.PilihanHari
+import io.github.chandrasyahputra898.dapur.data.PilihanTersimpan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
+import io.github.chandrasyahputra898.dapur.inti.Menu
+import io.github.chandrasyahputra898.dapur.inti.denganHargaIbu
+import io.github.chandrasyahputra898.dapur.inti.pilihanDariSimpanan
+import io.github.chandrasyahputra898.dapur.inti.susunPilihan
+import io.github.chandrasyahputra898.dapur.inti.urutanSeri
 import java.time.LocalDate
 
 /** Yang dibaca saat aplikasi dibuka. [pengaturan] null berarti Pertanyaan Awal belum dijawab. */
@@ -29,6 +36,9 @@ interface GudangDapur {
      */
     suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan): HasilPilihan
 }
+
+/** Putaran sebelum tombol Ganti ditekan (HI-16). */
+private const val PUTARAN_AWAL = 0
 
 /** [GudangDapur] di HP: setiap urusan membuka dan menutup database sendiri. */
 class GudangAndroid(private val context: Context, private val hariIni: () -> LocalDate = JamDapur::hariIni) : GudangDapur {
@@ -56,7 +66,43 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         }
     }
 
-    override suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan): HasilPilihan = TODO("Hari Ini belum dibuat (tugas 55)")
+    override suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan): HasilPilihan = pengguna { p ->
+        val pengaturan = checkNotNull(p.pengaturan()) { "Pertanyaan Awal belum dijawab" }
+        val harga = konten.harga.denganHargaIbu(p.hargaIbu(konten.konten))
+        val tersedia = p.bahanTersedia(tanggal, konten.konten)
+        val tersimpan = p.pilihanHari(tanggal, konten.konten)
+        if (tersimpan != null) {
+            return@pengguna pilihanDariSimpanan(
+                tersimpan.pilihan.map { Menu(it.lauk, it.sayur, it.pelengkap) },
+                pengaturan.anggota, konten.konten, harga, tersedia.diRumah,
+            )
+        }
+        val hasil = susunPilihan(
+            tanggal = tanggal,
+            uangBelanja = pengaturan.uangBelanja,
+            anggota = pengaturan.anggota,
+            konten = konten.konten,
+            harga = harga,
+            tersedia = tersedia,
+            tidakDoyan = p.tidakDoyan(konten.konten),
+            riwayat = p.riwayat(konten.konten),
+            laukSudahTampil = emptySet(),
+            urutan = urutanSeri(tanggal, PUTARAN_AWAL, konten.konten),
+        )
+        // KURANG dan HABIS tidak disimpan: keduanya tidak memakai masa jeda atau catatan tampil, jadi
+        // hasilnya sama setiap kali disusun dari masukan yang sama.
+        val menu = when (hasil) {
+            is HasilPilihan.Lengkap -> hasil.pilihan
+            is HasilPilihan.Sebagian -> hasil.pilihan
+            is HasilPilihan.Kurang, HasilPilihan.Habis -> emptyList()
+        }
+        if (menu.isNotEmpty()) {
+            p.simpanPilihanHari(
+                PilihanHari(tanggal, PUTARAN_AWAL, menu.mapIndexed { i, m -> PilihanTersimpan(i + 1, m.lauk, m.sayur, m.pelengkap) }),
+            )
+        }
+        hasil
+    }
 
     private suspend fun <T> pengguna(blok: suspend (SumberPengguna) -> T): T = SumberPengguna.buka(context).use { blok(it) }
 }

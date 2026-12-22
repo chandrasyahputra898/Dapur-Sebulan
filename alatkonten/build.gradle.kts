@@ -108,6 +108,9 @@ tasks.register<JavaExec>("buatKontenDb") {
     doLast {
         val tujuan = keluaranFoto.get().asFile
         tujuan.deleteRecursively()
-        foto.get().copyRecursively(tujuan)
+        tujuan.mkdirs()
+        // Hanya foto WebP (T-KN-6), supaya berkas lain di folder foto tidak ikut masuk APK.
+        foto.get().listFiles { berkas -> berkas.isFile && berkas.extension == "webp" }.orEmpty()
+            .forEach { it.copyTo(File(tujuan, it.name)) }
     }
 }
