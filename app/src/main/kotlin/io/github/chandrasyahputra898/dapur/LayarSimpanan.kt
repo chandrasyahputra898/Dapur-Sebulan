@@ -2,7 +2,6 @@ package io.github.chandrasyahputra898.dapur
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import io.github.chandrasyahputra898.dapur.data.Simpanan
 import io.github.chandrasyahputra898.dapur.inti.judulSimpanan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
@@ -83,7 +83,7 @@ internal fun IsiSimpanan(gudang: GudangDapur, beriKabar: (String) -> Unit, beriK
 
     fun buka(s: Simpanan) {
         // normalizeScheme: "HTTPS://" juga cocok dengan aplikasi yang mendaftarkan "https".
-        val alamat = Uri.parse(s.tautan).normalizeScheme()
+        val alamat = s.tautan.toUri().normalizeScheme()
         if (alamat.scheme !in SKEMA_BOLEH) {
             beriKabar(tidakBisaDibuka)
             return
