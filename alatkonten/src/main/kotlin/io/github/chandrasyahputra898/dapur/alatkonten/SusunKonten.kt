@@ -9,7 +9,7 @@ data class Kesalahan(val tab: String, val baris: Int?, val pesan: String) {
 }
 
 sealed interface HasilSusun {
-    data class Berhasil(val isi: IsiKontenDb) : HasilSusun
+    data class Berhasil(val konten: KontenLembar) : HasilSusun
     data class Gagal(val kesalahan: List<Kesalahan>) : HasilSusun
 }
 
@@ -86,7 +86,8 @@ private class Penyusun(private val lembar: LembarKerja) {
         val harga = baris(HARGA_AWAL).mapNotNull { hargaAwal(Sel(HARGA_AWAL, it), tempatHarga) } +
             baris(HARGA_KG).mapNotNull { hargaKg(Sel(HARGA_KG, it), tempatHarga, bahanMenurutId) }
         return if (kesalahan.isEmpty()) {
-            HasilSusun.Berhasil(IsiKontenDb(masakan, langkah, bahan, masakanBahan, harga))
+            val isi = IsiKontenDb(masakan, langkah, bahan, masakanBahan, harga)
+            HasilSusun.Berhasil(KontenLembar(isi, emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap()))
         } else {
             HasilSusun.Gagal(kesalahan.toList())
         }

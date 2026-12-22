@@ -24,6 +24,8 @@ application {
 }
 
 dependencies {
+    // T-KN-8 menghitung lauk yang cukup dengan aturan Hari Ini yang sama.
+    implementation(project(":inti"))
     // Membaca .xlsx. Java murni dengan dua dependensi kecil (aalto-xml, commons-compress),
     // jauh lebih ringan daripada Apache POI.
     implementation(libs.fastexcel.reader)
@@ -36,9 +38,14 @@ dependencies {
 /** Lembar kerja data uji lampiran 15, diunduh dari Google Sheets sebagai .xlsx. */
 val lembarUji: File = rootProject.file("konten/data-uji.xlsx")
 
+/** Foto contoh untuk data uji (bukan foto masakan). */
+val fotoUji: File = rootProject.file("konten/foto")
+
 tasks.test {
     inputs.file(lembarUji)
+    inputs.dir(fotoUji)
     systemProperty("lembar.uji", lembarUji.absolutePath)
+    systemProperty("foto.uji", fotoUji.absolutePath)
 }
 
 // ./gradlew :alatkonten:buatKontenDb                     memakai konten/data-uji.xlsx

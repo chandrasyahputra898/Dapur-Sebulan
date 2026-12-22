@@ -8,12 +8,12 @@ class SusunKontenTest {
     private fun kesalahan(lembar: LembarKerja): List<String> =
         when (val hasil = susunKonten(lembar)) {
             is HasilSusun.Gagal -> hasil.kesalahan.map { it.toString() }
-            is HasilSusun.Berhasil -> error("Lembar seharusnya ditolak, tetapi diterima: ${hasil.isi}")
+            is HasilSusun.Berhasil -> error("Lembar seharusnya ditolak, tetapi diterima: ${hasil.konten.isi}")
         }
 
     private fun isi(lembar: LembarKerja): IsiKontenDb =
         when (val hasil = susunKonten(lembar)) {
-            is HasilSusun.Berhasil -> hasil.isi
+            is HasilSusun.Berhasil -> hasil.konten.isi
             is HasilSusun.Gagal -> error("Lembar seharusnya diterima, tetapi ditolak: ${hasil.kesalahan}")
         }
 
@@ -29,7 +29,9 @@ class SusunKontenTest {
                 LangkahDb("L1", 1, "Goreng tongkol."),
                 LangkahDb("L1", 2, "Masak dengan sambal."),
                 LangkahDb("L3", 1, "Rebus telur."),
+                LangkahDb("L3", 2, "Masak dengan bumbu merah."),
                 LangkahDb("S1", 1, "Tumis kangkung."),
+                LangkahDb("S1", 2, "Beri garam."),
             ),
             bahan = listOf(
                 BahanDb("tongkol", "Tongkol", "Lauk", "gram", "1/4 kg", 250, false),
@@ -67,8 +69,8 @@ class SusunKontenTest {
     @Test
     fun `tab dan kolom yang hilang disebut tanpa memeriksa baris`() {
         val bahanTanpaIsi = tab(
-            "id|nama|kelompok|satuan_dasar|satuan_pasar|bumbu_dapur",
-            "tongkol|Tongkol|Lauk|gram|1/4 kg|FALSE",
+            "id|nama|kelompok|satuan_dasar|satuan_pasar|bumbu_dapur|alergen",
+            "tongkol|Tongkol|Lauk|gram|1/4 kg|FALSE|",
         )
         val lembar = lembarSah().tanpa("langkah").ganti("bahan", bahanTanpaIsi)
         assertEquals(listOf("langkah: tab tidak ada", "bahan: kolom isi_per_satuan tidak ada"), kesalahan(lembar))
@@ -134,8 +136,8 @@ class SusunKontenTest {
         assertEquals(
             listOf(
                 "masakan baris 5: id \"L1\" sudah dipakai di baris 2",
-                "langkah baris 6: urutan 1 untuk L1 sudah dipakai di baris 2",
-                "langkah baris 7: masakan_id \"L9\" tidak ada di tab masakan",
+                "langkah baris 8: urutan 1 untuk L1 sudah dipakai di baris 2",
+                "langkah baris 9: masakan_id \"L9\" tidak ada di tab masakan",
                 "masakan_bahan baris 2: bahan_id \"tongkoll\" tidak ada di tab bahan",
                 "masakan_bahan baris 6: bahan garam untuk L1 sudah ada di baris 3",
                 "harga_kg baris 3: gram_per_satuan wajib diisi karena satuan dasar telur bukan gram",
@@ -143,5 +145,36 @@ class SusunKontenTest {
             ),
             kesalahan(lembar),
         )
+    }
+
+    @Test
+    fun `T-KN-7 alergen bahan dan letak baris ikut dibaca untuk pemeriksaan`() {
+        val konten = (susunKonten(lembarSah()) as HasilSusun.Berhasil).konten
+        assertEquals(
+            mapOf("tongkol" to emptySet(), "telur" to setOf("telur"), "kangkung" to emptySet(), "garam" to emptySet<String>()),
+            konten.alergenBahan,
+        )
+        assertEquals(Letak("masakan", 4), konten.letakMasakan["S1"])
+        assertEquals(Letak("bahan", 5), konten.letakBahan["garam"])
+        assertEquals(Letak("masakan_bahan", 3), konten.letakMasakanBahan["L1" to "garam"])
+        assertEquals(Letak("harga_awal", 2), konten.letakHarga["kangkung"])
+        assertEquals(Letak("harga_kg", 3), konten.letakHarga["telur"])
+    }
+
+    @Test
+    fun `alergen bahan yang tidak dikenal dan kolom alergen yang hilang ditolak`() {
+        val salahIsi = lembarSah().ganti(
+            "bahan",
+            tab(JUDUL_BAHAN, BARIS_BAHAN[0], BARIS_BAHAN[1], "kangkung|Kangkung|Sayur|gram|ikat|200|FALSE|gluten", BARIS_BAHAN[3]),
+        )
+        assertEquals(
+            listOf("bahan baris 4: alergen hanya boleh telur, kacang, udang, atau susu, tertulis \"gluten\""),
+            kesalahan(salahIsi),
+        )
+        val tanpaKolom = lembarSah().ganti(
+            "bahan",
+            tab("id|nama|kelompok|satuan_dasar|satuan_pasar|isi_per_satuan|bumbu_dapur", "tongkol|Tongkol|Lauk|gram|1/4 kg|250|FALSE"),
+        )
+        assertEquals(listOf("bahan: kolom alergen tidak ada"), kesalahan(tanpaKolom))
     }
 }

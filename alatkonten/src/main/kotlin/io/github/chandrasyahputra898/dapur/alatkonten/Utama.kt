@@ -16,8 +16,8 @@ fun main(args: Array<String>) {
             exitProcess(1)
         }
         is HasilSusun.Berhasil -> {
-            tulisKontenDb(hasil.isi, Path.of(args[1]))
-            val isi = hasil.isi
+            val isi = hasil.konten.isi
+            tulisKontenDb(isi, Path.of(args[1]))
             println(
                 "konten.db dibuat: ${isi.masakan.size} masakan, ${isi.langkah.size} langkah, " +
                     "${isi.bahan.size} bahan, ${isi.masakanBahan.size} bahan resep, ${isi.hargaAwal.size} harga.",

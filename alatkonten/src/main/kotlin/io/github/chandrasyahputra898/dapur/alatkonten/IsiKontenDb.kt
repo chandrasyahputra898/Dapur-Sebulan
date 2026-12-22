@@ -39,3 +39,17 @@ data class IsiKontenDb(
     val masakanBahan: List<MasakanBahanDb>,
     val hargaAwal: List<HargaAwalDb>,
 )
+
+/** Letak satu baris di lembar kerja, untuk pesan pemeriksaan. */
+data class Letak(val tab: String, val baris: Int)
+
+/** Hasil membaca lembar kerja: isi konten.db ditambah keterangan yang hanya dipakai pemeriksaan. */
+data class KontenLembar(
+    val isi: IsiKontenDb,
+    /** Alergen setiap bahan dari kolom alergen di tab bahan (T-KN-7). Tidak masuk konten.db. */
+    val alergenBahan: Map<String, Set<String>>,
+    val letakMasakan: Map<String, Letak>,
+    val letakBahan: Map<String, Letak>,
+    val letakMasakanBahan: Map<Pair<String, String>, Letak>,
+    val letakHarga: Map<String, Letak>,
+)
