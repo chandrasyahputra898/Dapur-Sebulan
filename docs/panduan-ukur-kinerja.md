@@ -26,6 +26,20 @@ Diukur 23 Desember 2026 di emulator `DapurSebulan_Uji` (x86_64, di komputer peng
 HP RAM 2 GB jauh lebih lambat dari emulator ini, terutama panggilan pertama MT-3. Karena itu ukuran
 di HP sungguhan tetap wajib.
 
+## Hasil di HP pemilik (bukan HP RAM 2 GB)
+
+Diukur 23 Desember 2026 di HP pemilik: Xiaomi 2409BRN2CY, Android 16, RAM 8 GB, lewat kabel USB.
+
+- MT-2 dengan `skrip/ukur-buka-dingin.ps1`, APK varian `benchmark` (diperkecil R8 seperti rilis),
+  10 kali sampai Hari Ini tampil: 682–844 ms, nilai tengah **745 ms** (batas 3000 ms).
+- APK debug yang belum dioptimalkan, pembukaan pertama sesudah dipasang: 3,3 detik. Angka APK debug
+  tidak dipakai untuk MT-2.
+- MT-3 di HP belum bisa dijalankan dari komputer: HP Xiaomi meminta persetujuan di layar HP untuk
+  memasang APK tes (`INSTALL_FAILED_USER_RESTRICTED`). Pemilik bisa menyetujuinya di HP saat menjalankan
+  langkah 1 di bawah.
+
+HP RAM 2 GB tetap perlu diukur karena jauh lebih lambat dari HP ini.
+
 ## Yang dikerjakan pemilik di HP RAM 2 GB
 
 Siapkan HP: aktifkan **Opsi pengembang** dan **Debugging USB**, sambungkan ke komputer, lalu lihat

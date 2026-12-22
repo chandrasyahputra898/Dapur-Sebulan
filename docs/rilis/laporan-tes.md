@@ -43,7 +43,24 @@ kedua pekerjaan.
 | MT-10 data tidak hilang | putar layar dan ditutup sistem di 7 layar isian | `DataTidakHilangTest` |
 | DT-4, DT-5 cadangan | hanya `pengguna.db` dicadangkan | `AturanCadanganTest`; percobaan emulator di `docs/percobaan-cadangan.md` |
 
-### Uji manual
+### Uji di HP pemilik (23 Desember 2026)
+
+Xiaomi 2409BRN2CY, Android 16, RAM 8 GB, lewat kabel USB. APK debug lalu APK `benchmark` (diperkecil
+R8 seperti rilis) dipasang sebagai pembaruan; data pemilik tetap ada.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Semua layar dibuka: Hari Ini, Detail Menu, Ubah uang, Ada bahan apa, Resep dan cari, Detail Resep, Simpanan, Pengaturan, Selera keluarga, Harga bahan, Beli dan aktivasi, Kebijakan privasi, konfirmasi Hapus semua data | tidak ada crash atau ANR, di APK debug maupun APK diperkecil R8 |
+| Area sentuh dan nama TalkBack dari layar sungguhan (uiautomator) | semua elemen yang bisa diketuk ≥ 48dp dan bernama; temuan hanya elemen yang terpotong tepi layar saat digulir |
+| Mode pesawat (MT-5): buka, Detail Menu, cari resep, masukkan kode salah | semua jalan; kode salah ditolak dengan pesan "Kodenya belum cocok" tanpa internet |
+| Proses aplikasi dimatikan sistem (MT-10): ketik kode, ke layar utama HP, `am kill`, buka lagi | layar Beli dan aktivasi dan isian kode kembali, dengan proses baru |
+| Buka dingin (MT-2), 10 kali | nilai tengah 745 ms |
+| Temuan | dua masakan bernama "Tempe orek" di daftar Resep (data uji); diperbaiki: alat konten kini menolak nama masakan atau bahan yang sama, data uji L2 menjadi "Tempe orek kecap" (commit 00bf2bd..fc92e1f) |
+
+Tidak diuji di HP ini: TalkBack yang dinyalakan, Accessibility Scanner, dan huruf 200% (mengubah
+setelan HP pemilik); MT-3 di HP (butuh persetujuan pemasangan APK tes di layar HP).
+
+### Uji manual untuk rilis
 
 Belum dijalankan untuk rilis; lihat `docs/rilis/daftar-periksa-rilis.md` bagian B dan tugas 104–110
 di lembar Tugas.
