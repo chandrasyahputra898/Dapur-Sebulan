@@ -254,6 +254,13 @@ internal abstract class PenggunaDao {
     @Query("SELECT * FROM resep_dibuka")
     abstract suspend fun resepDibuka(): List<ResepDibukaEntitas>
 
+    /** -1 kalau tautannya sudah ada (indeks unik tautan). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun simpanSimpanan(simpanan: SimpananEntitas): Long
+
+    @Query("SELECT * FROM simpanan ORDER BY id DESC")
+    abstract suspend fun simpanan(): List<SimpananEntitas>
+
     @Upsert
     abstract suspend fun simpanHargaIbu(harga: HargaIbuEntitas)
 

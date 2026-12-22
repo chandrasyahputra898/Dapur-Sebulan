@@ -160,10 +160,11 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     suspend fun hapusHargaIbu(bahan: BahanId) = dao.hapusHargaIbu(bahan.nilai)
 
     /** SM-2: simpan [tautan] saja dengan [judul]; tautan yang sudah ada tidak diubah (T-SM-3). */
-    suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan = TODO()
+    suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan =
+        if (dao.simpanSimpanan(SimpananEntitas(tautan = tautan, judul = judul, dibuatPada = tanggal)) == -1L) HasilSimpan.SUDAH_ADA else HasilSimpan.TERSIMPAN
 
     /** Semua simpanan, yang terbaru di atas. */
-    suspend fun simpanan(): List<Simpanan> = TODO()
+    suspend fun simpanan(): List<Simpanan> = dao.simpanan().map { Simpanan(it.id, it.tautan, it.judul, it.dibuatPada) }
 
     /** RS-4: resep [masakan] pernah dibuka. */
     suspend fun catatResepDibuka(masakan: MasakanId) = dao.catatResepDibuka(ResepDibukaEntitas(masakan.nilai))
