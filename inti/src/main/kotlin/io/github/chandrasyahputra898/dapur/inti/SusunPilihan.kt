@@ -31,8 +31,8 @@ fun susunPilihan(
         masakan, tanggal, uangBelanja, anggota, konten, harga, tersedia.diRumah, riwayat, laukSudahTampil,
     )
     val terpilih = pilihPasangan(pasangan, konten, tersedia, urutan)
-    if (terpilih.size < AngkaTetap.JUMLAH_PILIHAN) {
-        TODO("Status SEBAGIAN dan KURANG belum ada (tugas 46)")
+    if (terpilih.isEmpty()) {
+        TODO("Status KURANG belum ada (tugas 46)")
     }
 
     val pilihan = tambahPelengkap(
@@ -45,5 +45,6 @@ fun susunPilihan(
         tersedia = tersedia,
         urutan = urutan,
     )
-    return HasilPilihan.Lengkap(beriLabelPalingHemat(pilihan))
+    val berlabel = beriLabelPalingHemat(pilihan)
+    return if (berlabel.size == AngkaTetap.JUMLAH_PILIHAN) HasilPilihan.Lengkap(berlabel) else HasilPilihan.Sebagian(berlabel)
 }

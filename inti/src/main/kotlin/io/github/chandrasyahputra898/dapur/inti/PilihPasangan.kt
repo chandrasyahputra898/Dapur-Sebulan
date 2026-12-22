@@ -23,8 +23,12 @@ internal fun nilaiMenu(masakan: List<MasakanId>, konten: Konten, tersedia: Bahan
 /**
  * Memilih sampai tiga pasangan, satu per satu tanpa menghitung ulang pilihan sebelumnya.
  *
- * - HI-15: lauk wajib berbeda; sayur yang belum terpakai didahulukan, dan baru diulang kalau tidak
- *   ada lagi. Syarat ini didahulukan daripada nilai.
+ * - HI-14: untuk setiap pilihan, mulai lagi dari kelompok 1, lalu 2, lalu 3. Kelompok dianggap
+ *   habis kalau tidak ada pasangan dengan lauk yang belum terpilih. Di kelompok 3, menu yang paling
+ *   lama dimasak didahulukan sebelum HI-12 atau HI-13.
+ * - HI-15: lauk wajib berbeda; sayur yang belum terpakai didahulukan di dalam kelompok yang sama,
+ *   dan baru diulang kalau tidak ada lagi, tanpa pindah kelompok. Syarat ini didahulukan daripada
+ *   nilai dan tanggal dimasak.
  * - HI-12: pilihan pertama batas atas terendah, seri diputus dengan nilai tertinggi.
  * - HI-13: pilihan kedua dan ketiga nilai tertinggi; biaya tidak dipakai.
  * - HI-16: seri terakhir diputus dengan [urutan], lauk dulu lalu sayur.
@@ -42,14 +46,20 @@ internal fun pilihPasangan(
     val pertama = compareBy<Pasangan> { it.biaya.atas }.thenByDescending { nilai.getValue(it) }.then(seri)
     val berikutnya = compareByDescending<Pasangan> { nilai.getValue(it) }.then(seri)
 
+    val palingLamaDimasak = compareBy<Pasangan> { it.dimasakTerakhir }
+
     val terpilih = mutableListOf<Pasangan>()
     while (terpilih.size < AngkaTetap.JUMLAH_PILIHAN) {
         val laukTerpakai = terpilih.map { it.lauk }.toSet()
         val sayurTerpakai = terpilih.map { it.sayur }.toSet()
-        val kandidat = pasangan.filter { it.lauk !in laukTerpakai }
-        if (kandidat.isEmpty()) break
+        val kandidat = Kelompok.entries
+            .map { k -> pasangan.filter { it.kelompok == k && it.lauk !in laukTerpakai } }
+            .firstOrNull { it.isNotEmpty() }
+            ?: break
         val sayurBaru = kandidat.filter { it.sayur !in sayurTerpakai }.ifEmpty { kandidat }
-        terpilih += sayurBaru.minWith(if (terpilih.isEmpty()) pertama else berikutnya)
+        val aturan = if (terpilih.isEmpty()) pertama else berikutnya
+        val pembanding = if (kandidat.first().kelompok == Kelompok.DALAM_JEDA) palingLamaDimasak.then(aturan) else aturan
+        terpilih += sayurBaru.minWith(pembanding)
     }
     return terpilih
 }
