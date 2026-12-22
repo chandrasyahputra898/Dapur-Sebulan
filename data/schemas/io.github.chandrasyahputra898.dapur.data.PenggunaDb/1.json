@@ -1,0 +1,280 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "dedece788c6439d834862fd90ab57f7d",
+    "entities": [
+      {
+        "tableName": "pengaturan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `uang_belanja` INTEGER NOT NULL, `anggota` INTEGER NOT NULL, `pengingat_aktif` INTEGER NOT NULL, `jam_pengingat` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uangBelanja",
+            "columnName": "uang_belanja",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anggota",
+            "columnName": "anggota",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pengingatAktif",
+            "columnName": "pengingat_aktif",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jamPengingat",
+            "columnName": "jam_pengingat",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "masa_gratis",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `tanggal_mulai` TEXT NOT NULL, `tanggal_terakhir_dibuka` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalMulai",
+            "columnName": "tanggal_mulai",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalTerakhirDibuka",
+            "columnName": "tanggal_terakhir_dibuka",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "pilihan_hari",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tanggal` TEXT NOT NULL, `putaran` INTEGER NOT NULL, `urutan` INTEGER NOT NULL, `lauk_id` TEXT NOT NULL, `sayur_id` TEXT NOT NULL, `pelengkap_id` TEXT, PRIMARY KEY(`tanggal`, `urutan`))",
+        "fields": [
+          {
+            "fieldPath": "tanggal",
+            "columnName": "tanggal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "putaran",
+            "columnName": "putaran",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "urutan",
+            "columnName": "urutan",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "laukId",
+            "columnName": "lauk_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sayurId",
+            "columnName": "sayur_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pelengkapId",
+            "columnName": "pelengkap_id",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tanggal",
+            "urutan"
+          ]
+        }
+      },
+      {
+        "tableName": "riwayat_masak",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tanggal` TEXT NOT NULL, `lauk_id` TEXT NOT NULL, `sayur_id` TEXT NOT NULL, `pelengkap_id` TEXT, PRIMARY KEY(`tanggal`))",
+        "fields": [
+          {
+            "fieldPath": "tanggal",
+            "columnName": "tanggal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "laukId",
+            "columnName": "lauk_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sayurId",
+            "columnName": "sayur_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pelengkapId",
+            "columnName": "pelengkap_id",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tanggal"
+          ]
+        }
+      },
+      {
+        "tableName": "belanja_centang",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tanggal` TEXT NOT NULL, `bahan_id` TEXT NOT NULL, PRIMARY KEY(`tanggal`, `bahan_id`))",
+        "fields": [
+          {
+            "fieldPath": "tanggal",
+            "columnName": "tanggal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bahanId",
+            "columnName": "bahan_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tanggal",
+            "bahan_id"
+          ]
+        }
+      },
+      {
+        "tableName": "tidak_doyan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`jenis` TEXT NOT NULL, `ref_id` TEXT NOT NULL, PRIMARY KEY(`jenis`, `ref_id`))",
+        "fields": [
+          {
+            "fieldPath": "jenis",
+            "columnName": "jenis",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "refId",
+            "columnName": "ref_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "jenis",
+            "ref_id"
+          ]
+        }
+      },
+      {
+        "tableName": "bahan_tersedia",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`bahan_id` TEXT NOT NULL, `jenis` TEXT NOT NULL, `tanggal` TEXT NOT NULL, PRIMARY KEY(`tanggal`, `jenis`, `bahan_id`))",
+        "fields": [
+          {
+            "fieldPath": "bahanId",
+            "columnName": "bahan_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jenis",
+            "columnName": "jenis",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggal",
+            "columnName": "tanggal",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tanggal",
+            "jenis",
+            "bahan_id"
+          ]
+        }
+      },
+      {
+        "tableName": "harga_ibu",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`bahan_id` TEXT NOT NULL, `harga` INTEGER NOT NULL, `diubah_pada` TEXT NOT NULL, PRIMARY KEY(`bahan_id`))",
+        "fields": [
+          {
+            "fieldPath": "bahanId",
+            "columnName": "bahan_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "harga",
+            "columnName": "harga",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diubahPada",
+            "columnName": "diubah_pada",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "bahan_id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dedece788c6439d834862fd90ab57f7d')"
+    ]
+  }
+}

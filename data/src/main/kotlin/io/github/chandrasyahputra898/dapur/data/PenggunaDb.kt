@@ -1,0 +1,181 @@
+package io.github.chandrasyahputra898.dapur.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
+import androidx.room.Upsert
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+// Tabel pengguna.db (PRD 7.2). Kolom mengikuti urutan di PRD. aktivasi, resep_dibuka, dan
+// simpanan ditambah bersama fiturnya, lewat migrasi.
+
+/** Tabel pengaturan dan masa_gratis hanya punya satu baris. */
+internal const val BARIS_TUNGGAL = 1
+
+@Entity(tableName = "pengaturan")
+internal data class PengaturanEntitas(
+    @PrimaryKey val id: Int = BARIS_TUNGGAL,
+    @ColumnInfo(name = "uang_belanja") val uangBelanja: Int,
+    val anggota: Int,
+    @ColumnInfo(name = "pengingat_aktif") val pengingatAktif: Boolean,
+    @ColumnInfo(name = "jam_pengingat") val jamPengingat: LocalTime,
+)
+
+@Entity(tableName = "masa_gratis")
+internal data class MasaGratisEntitas(
+    @PrimaryKey val id: Int = BARIS_TUNGGAL,
+    @ColumnInfo(name = "tanggal_mulai") val tanggalMulai: LocalDate,
+    @ColumnInfo(name = "tanggal_terakhir_dibuka") val tanggalTerakhirDibuka: LocalDate,
+)
+
+@Entity(tableName = "pilihan_hari", primaryKeys = ["tanggal", "urutan"])
+internal data class PilihanHariEntitas(
+    val tanggal: LocalDate,
+    val putaran: Int,
+    val urutan: Int,
+    @ColumnInfo(name = "lauk_id") val laukId: String,
+    @ColumnInfo(name = "sayur_id") val sayurId: String,
+    @ColumnInfo(name = "pelengkap_id") val pelengkapId: String?,
+)
+
+/** Satu menu yang dimasak per tanggal (HI-22). */
+@Entity(tableName = "riwayat_masak")
+internal data class RiwayatMasakEntitas(
+    @PrimaryKey val tanggal: LocalDate,
+    @ColumnInfo(name = "lauk_id") val laukId: String,
+    @ColumnInfo(name = "sayur_id") val sayurId: String,
+    @ColumnInfo(name = "pelengkap_id") val pelengkapId: String?,
+)
+
+@Entity(tableName = "belanja_centang", primaryKeys = ["tanggal", "bahan_id"])
+internal data class BelanjaCentangEntitas(
+    val tanggal: LocalDate,
+    @ColumnInfo(name = "bahan_id") val bahanId: String,
+)
+
+/** [jenis] masakan atau bahan. */
+@Entity(tableName = "tidak_doyan", primaryKeys = ["jenis", "ref_id"])
+internal data class TidakDoyanEntitas(
+    val jenis: String,
+    @ColumnInfo(name = "ref_id") val refId: String,
+)
+
+/** [jenis] rumah atau dijual. */
+@Entity(tableName = "bahan_tersedia", primaryKeys = ["tanggal", "jenis", "bahan_id"])
+internal data class BahanTersediaEntitas(
+    @ColumnInfo(name = "bahan_id") val bahanId: String,
+    val jenis: String,
+    val tanggal: LocalDate,
+)
+
+@Entity(tableName = "harga_ibu")
+internal data class HargaIbuEntitas(
+    @PrimaryKey @ColumnInfo(name = "bahan_id") val bahanId: String,
+    val harga: Int,
+    @ColumnInfo(name = "diubah_pada") val diubahPada: LocalDate,
+)
+
+internal const val JENIS_MASAKAN = "masakan"
+internal const val JENIS_BAHAN = "bahan"
+internal const val TERSEDIA_RUMAH = "rumah"
+internal const val TERSEDIA_DIJUAL = "dijual"
+
+/** DT-3: tanggal disimpan sebagai teks YYYY-MM-DD, jam sebagai HH:mm. */
+internal class PengubahWaktu {
+    @TypeConverter
+    fun keTeks(tanggal: LocalDate): String = tanggal.toString()
+
+    @TypeConverter
+    fun keTanggal(teks: String): LocalDate = LocalDate.parse(teks)
+
+    @TypeConverter
+    fun keTeks(jam: LocalTime): String = jam.format(FORMAT_JAM)
+
+    @TypeConverter
+    fun keJam(teks: String): LocalTime = LocalTime.parse(teks, FORMAT_JAM)
+
+    private companion object {
+        val FORMAT_JAM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+    }
+}
+
+@Dao
+internal abstract class PenggunaDao {
+    @Query("SELECT * FROM pengaturan WHERE id = $BARIS_TUNGGAL")
+    abstract suspend fun pengaturan(): PengaturanEntitas?
+
+    @Upsert
+    abstract suspend fun simpan(pengaturan: PengaturanEntitas)
+
+    @Query("SELECT * FROM masa_gratis WHERE id = $BARIS_TUNGGAL")
+    abstract suspend fun masaGratis(): MasaGratisEntitas?
+
+    @Upsert
+    abstract suspend fun simpan(masaGratis: MasaGratisEntitas)
+
+    @Query("SELECT * FROM pilihan_hari WHERE tanggal = :tanggal ORDER BY urutan")
+    abstract suspend fun pilihanHari(tanggal: LocalDate): List<PilihanHariEntitas>
+
+    @Query("DELETE FROM pilihan_hari WHERE tanggal = :tanggal")
+    protected abstract suspend fun hapusPilihanHari(tanggal: LocalDate)
+
+    @Upsert
+    protected abstract suspend fun simpanPilihan(pilihan: List<PilihanHariEntitas>)
+
+    /** HI-19: pilihan satu tanggal selalu diganti utuh. */
+    @Transaction
+    open suspend fun gantiPilihanHari(tanggal: LocalDate, pilihan: List<PilihanHariEntitas>) {
+        hapusPilihanHari(tanggal)
+        simpanPilihan(pilihan)
+    }
+
+    @Query("SELECT * FROM riwayat_masak ORDER BY tanggal")
+    abstract suspend fun riwayat(): List<RiwayatMasakEntitas>
+
+    @Upsert
+    abstract suspend fun catat(riwayat: RiwayatMasakEntitas)
+
+    @Query("DELETE FROM riwayat_masak WHERE tanggal = :tanggal")
+    abstract suspend fun hapusRiwayat(tanggal: LocalDate)
+
+    @Query("SELECT bahan_id FROM belanja_centang WHERE tanggal = :tanggal")
+    abstract suspend fun centang(tanggal: LocalDate): List<String>
+
+    @Upsert
+    abstract suspend fun centang(centang: BelanjaCentangEntitas)
+
+    @Query("DELETE FROM belanja_centang WHERE tanggal = :tanggal AND bahan_id = :bahanId")
+    abstract suspend fun hapusCentang(tanggal: LocalDate, bahanId: String)
+
+    @Query("SELECT * FROM tidak_doyan")
+    abstract suspend fun tidakDoyan(): List<TidakDoyanEntitas>
+
+    @Query("SELECT * FROM bahan_tersedia WHERE tanggal = :tanggal")
+    abstract suspend fun bahanTersedia(tanggal: LocalDate): List<BahanTersediaEntitas>
+
+    @Query("SELECT * FROM harga_ibu")
+    abstract suspend fun hargaIbu(): List<HargaIbuEntitas>
+}
+
+/** Skema diekspor ke data/schemas; setiap perubahan versi wajib punya migrasi dan tesnya (T-DT-1). */
+@Database(
+    entities = [
+        PengaturanEntitas::class, MasaGratisEntitas::class, PilihanHariEntitas::class, RiwayatMasakEntitas::class,
+        BelanjaCentangEntitas::class, TidakDoyanEntitas::class, BahanTersediaEntitas::class, HargaIbuEntitas::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+@TypeConverters(PengubahWaktu::class)
+internal abstract class PenggunaDb : RoomDatabase() {
+    abstract fun dao(): PenggunaDao
+}

@@ -1,6 +1,7 @@
 package io.github.chandrasyahputra898.dapur.data
 
 import android.content.Context
+import androidx.room.Room
 import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.Konten
@@ -27,40 +28,96 @@ data class PilihanTersimpan(val urutan: Int, val lauk: MasakanId, val sayur: Mas
 /** Pilihan satu tanggal (HI-19). [putaran] bertambah setiap kali Ganti ditekan. */
 data class PilihanHari(val tanggal: LocalDate, val putaran: Int, val pilihan: List<PilihanTersimpan>)
 
+/** Nama berkas pengguna.db. Tidak pernah dihapus atau diganti saat pembaruan (PRD 7.2). */
+internal const val BERKAS_PENGGUNA = "pengguna.db"
+
 /**
  * pengguna.db milik ibu (PRD 7.2): tidak pernah dihapus saat pembaruan. Baris yang menunjuk
  * masakan atau bahan yang sudah tidak ada di konten diabaikan saat dibaca (DT-2).
  */
-class SumberPengguna private constructor() : AutoCloseable {
-    suspend fun pengaturan(): Pengaturan? = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun simpanPengaturan(pengaturan: Pengaturan): Unit = TODO("pengguna.db belum dibuat (tugas 52)")
+class SumberPengguna private constructor(private val db: PenggunaDb) : AutoCloseable {
+    private val dao = db.dao()
 
-    suspend fun masaGratis(): MasaGratis? = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun simpanMasaGratis(masaGratis: MasaGratis): Unit = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun pengaturan(): Pengaturan? =
+        dao.pengaturan()?.let { Pengaturan(it.uangBelanja, it.anggota, it.pengingatAktif, it.jamPengingat) }
 
-    /** Pilihan tersimpan untuk [tanggal], tanpa kartu yang menunjuk masakan terhapus. Null kalau belum ada. */
-    suspend fun pilihanHari(tanggal: LocalDate, konten: Konten): PilihanHari? = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun simpanPengaturan(pengaturan: Pengaturan) = with(pengaturan) {
+        dao.simpan(PengaturanEntitas(uangBelanja = uangBelanja, anggota = anggota, pengingatAktif = pengingatAktif, jamPengingat = jamPengingat))
+    }
 
-    /** Mengganti seluruh pilihan untuk tanggalnya. */
-    suspend fun simpanPilihanHari(pilihan: PilihanHari): Unit = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun masaGratis(): MasaGratis? = dao.masaGratis()?.let { MasaGratis(it.tanggalMulai, it.tanggalTerakhirDibuka) }
 
-    /** Riwayat masak untuk masa jeda (HI-10), tanpa baris yang lauk atau sayurnya terhapus. */
-    suspend fun riwayat(konten: Konten): List<MenuDimasak> = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun catatMasak(menu: MenuDimasak): Unit = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun hapusMasak(tanggal: LocalDate): Unit = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun simpanMasaGratis(masaGratis: MasaGratis) =
+        dao.simpan(MasaGratisEntitas(tanggalMulai = masaGratis.tanggalMulai, tanggalTerakhirDibuka = masaGratis.tanggalTerakhirDibuka))
+
+    /**
+     * Pilihan tersimpan untuk [tanggal]. Kartu yang lauk atau sayurnya terhapus diabaikan dan
+     * pelengkap yang terhapus dilepas (DT-2). Null kalau tidak ada kartu yang tersisa.
+     */
+    suspend fun pilihanHari(tanggal: LocalDate, konten: Konten): PilihanHari? {
+        val ada = konten.idMasakan()
+        val pilihan = dao.pilihanHari(tanggal).filter { it.laukId in ada && it.sayurId in ada }
+        if (pilihan.isEmpty()) return null
+        return PilihanHari(
+            tanggal,
+            pilihan.first().putaran,
+            pilihan.map { PilihanTersimpan(it.urutan, MasakanId(it.laukId), MasakanId(it.sayurId), it.pelengkapId.takeIf { id -> id in ada }?.let(::MasakanId)) },
+        )
+    }
+
+    /** Mengganti seluruh pilihan untuk tanggalnya (HI-19). */
+    suspend fun simpanPilihanHari(pilihan: PilihanHari) = dao.gantiPilihanHari(
+        pilihan.tanggal,
+        pilihan.pilihan.map { PilihanHariEntitas(pilihan.tanggal, pilihan.putaran, it.urutan, it.lauk.nilai, it.sayur.nilai, it.pelengkap?.nilai) },
+    )
+
+    /** Riwayat masak untuk masa jeda (HI-10). Baris yang lauk atau sayurnya terhapus diabaikan (DT-2). */
+    suspend fun riwayat(konten: Konten): List<MenuDimasak> {
+        val ada = konten.idMasakan()
+        return dao.riwayat().filter { it.laukId in ada && it.sayurId in ada }.map {
+            MenuDimasak(it.tanggal, MasakanId(it.laukId), MasakanId(it.sayurId), it.pelengkapId.takeIf { id -> id in ada }?.let(::MasakanId))
+        }
+    }
+
+    /** Satu menu per tanggal: mencatat lagi di tanggal yang sama menggantinya (HI-22). */
+    suspend fun catatMasak(menu: MenuDimasak) =
+        dao.catat(RiwayatMasakEntitas(menu.tanggal, menu.lauk.nilai, menu.sayur.nilai, menu.pelengkap?.nilai))
+
+    suspend fun hapusMasak(tanggal: LocalDate) = dao.hapusRiwayat(tanggal)
 
     /** Bahan yang dicentang di daftar belanja [tanggal]. */
-    suspend fun centangBelanja(tanggal: LocalDate, konten: Konten): Set<BahanId> = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean): Unit = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun centangBelanja(tanggal: LocalDate, konten: Konten): Set<BahanId> =
+        konten.idBahan().let { ada -> dao.centang(tanggal).filter { it in ada }.map(::BahanId).toSet() }
+
+    suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean) =
+        if (dicentang) dao.centang(BelanjaCentangEntitas(tanggal, bahan.nilai)) else dao.hapusCentang(tanggal, bahan.nilai)
 
     /** Masukan aturan yang diisi di tahap 3; tabelnya sudah ada supaya skema tidak berubah. */
-    suspend fun tidakDoyan(konten: Konten): TidakDoyan = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun bahanTersedia(tanggal: LocalDate, konten: Konten): BahanTersedia = TODO("pengguna.db belum dibuat (tugas 52)")
-    suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun tidakDoyan(konten: Konten): TidakDoyan {
+        val baris = dao.tidakDoyan()
+        val masakan = konten.idMasakan().let { ada -> baris.filter { it.jenis == JENIS_MASAKAN && it.refId in ada } }
+        val bahan = konten.idBahan().let { ada -> baris.filter { it.jenis == JENIS_BAHAN && it.refId in ada } }
+        return TidakDoyan(masakan.map { MasakanId(it.refId) }.toSet(), bahan.map { BahanId(it.refId) }.toSet())
+    }
 
-    override fun close() = TODO("pengguna.db belum dibuat (tugas 52)")
+    suspend fun bahanTersedia(tanggal: LocalDate, konten: Konten): BahanTersedia {
+        val ada = konten.idBahan()
+        val baris = dao.bahanTersedia(tanggal).filter { it.bahanId in ada }
+        fun jenis(nama: String) = baris.filter { it.jenis == nama }.map { BahanId(it.bahanId) }.toSet()
+        return BahanTersedia(diRumah = jenis(TERSEDIA_RUMAH), dijual = jenis(TERSEDIA_DIJUAL))
+    }
+
+    suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> =
+        konten.idBahan().let { ada -> dao.hargaIbu().filter { it.bahanId in ada }.associate { BahanId(it.bahanId) to it.harga } }
+
+    override fun close() = db.close()
 
     companion object {
-        fun buka(context: Context): SumberPengguna = TODO("pengguna.db belum dibuat (tugas 52)")
+        fun buka(context: Context): SumberPengguna =
+            SumberPengguna(Room.databaseBuilder(context, PenggunaDb::class.java, BERKAS_PENGGUNA).build())
     }
 }
+
+private fun Konten.idMasakan(): Set<String> = masakan.map { it.id.nilai }.toSet()
+
+private fun Konten.idBahan(): Set<String> = bahan.map { it.id.nilai }.toSet()

@@ -102,7 +102,8 @@ class SumberPenggunaTest {
 
     @Test
     fun `DT-2 baris yang menunjuk masakan atau bahan terhapus diabaikan tanpa crash`() {
-        SumberPengguna.buka(context).close()
+        // Room membuat berkasnya saat pertama kali dipakai.
+        pakai { pengaturan() }
         // Isi dari versi lama: L9, S9, P9, dan bawang sudah tidak ada di konten.
         SQLiteDatabase.openDatabase(context.getDatabasePath("pengguna.db").path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
             listOf(
