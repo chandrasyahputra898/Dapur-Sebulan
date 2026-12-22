@@ -1,0 +1,52 @@
+package io.github.chandrasyahputra898.dapur.alatkonten
+
+/** Tab dari teks: kolom dipisah "|", baris pertama data bernomor 2 seperti di Google Sheets. */
+internal fun tab(judul: String, vararg baris: String): Tab {
+    val kolom = judul.split("|")
+    return Tab(kolom, baris.mapIndexed { i, isi -> Baris(i + 2, kolom.zip(isi.split("|")).toMap()) })
+}
+
+internal fun LembarKerja.ganti(nama: String, tabBaru: Tab) = LembarKerja(tab + (nama to tabBaru))
+
+internal fun LembarKerja.tanpa(nama: String) = LembarKerja(tab - nama)
+
+internal const val JUDUL_MASAKAN = "id|nama|jenis|waktu_menit|pedas|asal_daerah|foto|alergen"
+internal const val JUDUL_LANGKAH = "masakan_id|urutan|teks"
+internal const val JUDUL_BAHAN = "id|nama|kelompok|satuan_dasar|satuan_pasar|isi_per_satuan|bumbu_dapur"
+internal const val JUDUL_MASAKAN_BAHAN = "masakan_id|bahan_id|jumlah|pengganti"
+internal const val JUDUL_HARGA_AWAL = "bahan_id|bawah|atas|sumber|tanggal"
+internal const val JUDUL_HARGA_KG = "bahan_id|terendah_per_kg|tertinggi_per_kg|gram_per_satuan|sumber|tanggal"
+
+internal val BARIS_MASAKAN = arrayOf(
+    "L1|Tongkol balado|lauk|30|2|Sumatera Barat|L1.webp|",
+    "L3|Telur bumbu merah|lauk|25.0|2|Jawa Timur|L3.webp|Telur",
+    "S1|Tumis kangkung|sayur|15|1|DKI Jakarta|S1.webp|",
+)
+internal val BARIS_LANGKAH = arrayOf("L1|1|Goreng tongkol.", "L1|2|Masak dengan sambal.", "L3|1|Rebus telur.", "S1|1|Tumis kangkung.")
+internal val BARIS_BAHAN = arrayOf(
+    "tongkol|Tongkol|Lauk|gram|1/4 kg|250|FALSE",
+    "telur|Telur|Lauk|butir|1/4 kg|4|FALSE",
+    "kangkung|Kangkung|Sayur|gram|ikat|200|FALSE",
+    "garam|Garam|Bumbu dapur|gram|bungkus|250|TRUE",
+)
+internal val BARIS_MASAKAN_BAHAN = arrayOf("L1|tongkol|500|ikan kembung", "L1|garam|5|", "L3|telur|4|", "S1|kangkung|400|bayam")
+internal val BARIS_HARGA_AWAL = arrayOf("kangkung|2500|3000|Survei pasar|2026-12-20")
+
+/** 46363 adalah 7 Desember 2026 sebagai angka tanggal Google Sheets. */
+internal val BARIS_HARGA_KG = arrayOf(
+    "tongkol|39792|39792||SISP Kemendag|46363",
+    "telur|27149|29000|250|Info Pangan Jakarta, PIHPS BI, SISP Kemendag|2026-12-19",
+)
+
+/** Lembar kerja kecil yang sah, ditambah tab lain yang harus diabaikan. */
+internal fun lembarSah() = LembarKerja(
+    mapOf(
+        "petunjuk" to tab("Lembar kerja konten", "Isi saat ini: data uji"),
+        "masakan" to tab(JUDUL_MASAKAN, *BARIS_MASAKAN),
+        "langkah" to tab(JUDUL_LANGKAH, *BARIS_LANGKAH),
+        "bahan" to tab(JUDUL_BAHAN, *BARIS_BAHAN),
+        "masakan_bahan" to tab(JUDUL_MASAKAN_BAHAN, *BARIS_MASAKAN_BAHAN),
+        "harga_awal" to tab(JUDUL_HARGA_AWAL, *BARIS_HARGA_AWAL),
+        "harga_kg" to tab(JUDUL_HARGA_KG, *BARIS_HARGA_KG),
+    ),
+)

@@ -1,0 +1,145 @@
+package io.github.chandrasyahputra898.dapur.alatkonten
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.LocalDate
+
+class SusunKontenTest {
+    private fun kesalahan(lembar: LembarKerja): List<String> =
+        when (val hasil = susunKonten(lembar)) {
+            is HasilSusun.Gagal -> hasil.kesalahan.map { it.toString() }
+            is HasilSusun.Berhasil -> error("Lembar seharusnya ditolak, tetapi diterima: ${hasil.isi}")
+        }
+
+    private fun isi(lembar: LembarKerja): IsiKontenDb =
+        when (val hasil = susunKonten(lembar)) {
+            is HasilSusun.Berhasil -> hasil.isi
+            is HasilSusun.Gagal -> error("Lembar seharusnya diterima, tetapi ditolak: ${hasil.kesalahan}")
+        }
+
+    @Test
+    fun `lembar kerja yang sah menjadi isi semua tabel konten db`() {
+        val diharapkan = IsiKontenDb(
+            masakan = listOf(
+                MasakanDb("L1", "Tongkol balado", "lauk", 30, 2, "Sumatera Barat", "L1.webp", ""),
+                MasakanDb("L3", "Telur bumbu merah", "lauk", 25, 2, "Jawa Timur", "L3.webp", "telur"),
+                MasakanDb("S1", "Tumis kangkung", "sayur", 15, 1, "DKI Jakarta", "S1.webp", ""),
+            ),
+            langkah = listOf(
+                LangkahDb("L1", 1, "Goreng tongkol."),
+                LangkahDb("L1", 2, "Masak dengan sambal."),
+                LangkahDb("L3", 1, "Rebus telur."),
+                LangkahDb("S1", 1, "Tumis kangkung."),
+            ),
+            bahan = listOf(
+                BahanDb("tongkol", "Tongkol", "Lauk", "gram", "1/4 kg", 250, false),
+                BahanDb("telur", "Telur", "Lauk", "butir", "1/4 kg", 4, false),
+                BahanDb("kangkung", "Kangkung", "Sayur", "gram", "ikat", 200, false),
+                BahanDb("garam", "Garam", "Bumbu dapur", "gram", "bungkus", 250, true),
+            ),
+            masakanBahan = listOf(
+                MasakanBahanDb("L1", "tongkol", 500, "ikan kembung"),
+                MasakanBahanDb("L1", "garam", 5, null),
+                MasakanBahanDb("L3", "telur", 4, null),
+                MasakanBahanDb("S1", "kangkung", 400, "bayam"),
+            ),
+            hargaAwal = listOf(
+                HargaAwalDb("kangkung", 2_500, 3_000, "Survei pasar", LocalDate.of(2026, 12, 20)),
+                HargaAwalDb("tongkol", 8_900, 11_000, "SISP Kemendag", LocalDate.of(2026, 12, 7)),
+                HargaAwalDb("telur", 6_100, 8_000, "Info Pangan Jakarta, PIHPS BI, SISP Kemendag", LocalDate.of(2026, 12, 19)),
+            ),
+        )
+        assertEquals(diharapkan, isi(lembarSah()))
+    }
+
+    @Test
+    fun `T-KN-9 harga per kg di lembar kerja dihitung menjadi harga per satuan pasar`() {
+        val tongkol = isi(lembarSah()).hargaAwal.single { it.bahanId == "tongkol" }
+        assertEquals(8_900 to 11_000, tongkol.bawah to tongkol.atas)
+    }
+
+    @Test
+    fun `tab harga_kg boleh tidak ada`() {
+        val lembar = lembarSah().tanpa("harga_kg")
+        assertEquals(listOf("kangkung"), isi(lembar).hargaAwal.map { it.bahanId })
+    }
+
+    @Test
+    fun `tab dan kolom yang hilang disebut tanpa memeriksa baris`() {
+        val bahanTanpaIsi = tab(
+            "id|nama|kelompok|satuan_dasar|satuan_pasar|bumbu_dapur",
+            "tongkol|Tongkol|Lauk|gram|1/4 kg|FALSE",
+        )
+        val lembar = lembarSah().tanpa("langkah").ganti("bahan", bahanTanpaIsi)
+        assertEquals(listOf("langkah: tab tidak ada", "bahan: kolom isi_per_satuan tidak ada"), kesalahan(lembar))
+    }
+
+    @Test
+    fun `isi sel yang salah menyebut tab, baris, dan isinya`() {
+        val lembar = lembarSah()
+            .ganti(
+                "masakan",
+                tab(
+                    JUDUL_MASAKAN,
+                    "L1|Tongkol balado|Lauk pauk|30|4|Sumatera Barat|L1.webp|",
+                    "L3|Telur bumbu merah|lauk|25|2|Jawa Timur|L3.webp|telur, gluten",
+                    BARIS_MASAKAN[2],
+                ),
+            )
+            .ganti("langkah", tab(JUDUL_LANGKAH, "L1|1|", *BARIS_LANGKAH.drop(1).toTypedArray()))
+            .ganti(
+                "bahan",
+                tab(JUDUL_BAHAN, BARIS_BAHAN[0], BARIS_BAHAN[1], "kangkung|Kangkung|Sayur|kg|ikat|200|ya", BARIS_BAHAN[3]),
+            )
+            .ganti(
+                "masakan_bahan",
+                tab(JUDUL_MASAKAN_BAHAN, BARIS_MASAKAN_BAHAN[0], "L1|garam|2,5|", BARIS_MASAKAN_BAHAN[2], BARIS_MASAKAN_BAHAN[3]),
+            )
+            .ganti("harga_awal", tab(JUDUL_HARGA_AWAL, "kangkung|2500|3000|Survei pasar|20/12/2026"))
+        assertEquals(
+            listOf(
+                "masakan baris 2: jenis harus lauk, sayur, atau pelengkap, tertulis \"Lauk pauk\"",
+                "masakan baris 2: pedas harus 0 sampai 3, tertulis \"4\"",
+                "masakan baris 3: alergen hanya boleh telur, kacang, udang, atau susu, tertulis \"gluten\"",
+                "langkah baris 2: teks kosong",
+                "bahan baris 4: satuan_dasar harus gram, ml, atau butir, tertulis \"kg\"",
+                "bahan baris 4: bumbu_dapur harus TRUE atau FALSE, tertulis \"ya\"",
+                "masakan_bahan baris 3: jumlah harus bilangan bulat, tertulis \"2,5\"",
+                "harga_awal baris 2: tanggal harus YYYY-MM-DD, tertulis \"20/12/2026\"",
+            ),
+            kesalahan(lembar),
+        )
+    }
+
+    @Test
+    fun `DT-1 id ganda dan rujukan yang tidak ada ditolak`() {
+        val lembar = lembarSah()
+            .ganti("masakan", tab(JUDUL_MASAKAN, *BARIS_MASAKAN, "L1|Tongkol lagi|lauk|30|2|Jawa Barat|L1b.webp|"))
+            .ganti("langkah", tab(JUDUL_LANGKAH, *BARIS_LANGKAH, "L1|1|Ulang.", "L9|1|Tidak ada."))
+            .ganti(
+                "masakan_bahan",
+                tab(JUDUL_MASAKAN_BAHAN, "L1|tongkoll|500|", *BARIS_MASAKAN_BAHAN.drop(1).toTypedArray(), "L1|garam|7|"),
+            )
+            .ganti(
+                "harga_kg",
+                tab(
+                    JUDUL_HARGA_KG,
+                    BARIS_HARGA_KG[0],
+                    "telur|27149|29000||SISP Kemendag|2026-12-19",
+                    "kangkung|10000|12000||Survei pasar|2026-12-20",
+                ),
+            )
+        assertEquals(
+            listOf(
+                "masakan baris 5: id \"L1\" sudah dipakai di baris 2",
+                "langkah baris 6: urutan 1 untuk L1 sudah dipakai di baris 2",
+                "langkah baris 7: masakan_id \"L9\" tidak ada di tab masakan",
+                "masakan_bahan baris 2: bahan_id \"tongkoll\" tidak ada di tab bahan",
+                "masakan_bahan baris 6: bahan garam untuk L1 sudah ada di baris 3",
+                "harga_kg baris 3: gram_per_satuan wajib diisi karena satuan dasar telur bukan gram",
+                "harga_kg baris 4: harga kangkung sudah ada di harga_awal baris 2",
+            ),
+            kesalahan(lembar),
+        )
+    }
+}
