@@ -162,6 +162,20 @@ private fun KerangkaUtama(
     BackHandler(enabled = tab != TabUtama.HARI_INI) { ubahTab(TabUtama.HARI_INI) }
     val batalkan = stringResource(R.string.batalkan)
     val lingkup = rememberCoroutineScope()
+    val beriKabar: (String) -> Unit = { pesan -> lingkup.launch { kabar.showSnackbar(pesan) } }
+    // SK-3 dan SM-5: Batalkan hanya selama 5 detik.
+    val beriKabarBatal: (String, suspend () -> Unit) -> Unit = { pesan, onBatal ->
+        lingkup.launch {
+            kabar.currentSnackbarData?.dismiss()
+            val batas = launch {
+                delay(LAMA_BATALKAN_MS)
+                kabar.currentSnackbarData?.dismiss()
+            }
+            val hasil = kabar.showSnackbar(pesan, actionLabel = batalkan, duration = SnackbarDuration.Indefinite)
+            batas.cancel()
+            if (hasil == SnackbarResult.ActionPerformed) onBatal()
+        }
+    }
     var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var belanja by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var adaBahan by rememberSaveable { mutableStateOf(false) }
@@ -259,20 +273,8 @@ private fun KerangkaUtama(
                     anggota = utama.anggota,
                     gudang = gudang,
                     onUangBerubah = onUangBerubah,
-                    beriKabar = { pesan -> lingkup.launch { kabar.showSnackbar(pesan) } },
-                    // SK-3: Batalkan hanya selama 5 detik.
-                    beriKabarBatal = { pesan, onBatal ->
-                        lingkup.launch {
-                            kabar.currentSnackbarData?.dismiss()
-                            val batas = launch {
-                                delay(LAMA_BATALKAN_MS)
-                                kabar.currentSnackbarData?.dismiss()
-                            }
-                            val hasil = kabar.showSnackbar(pesan, actionLabel = batalkan, duration = SnackbarDuration.Indefinite)
-                            batas.cancel()
-                            if (hasil == SnackbarResult.ActionPerformed) onBatal()
-                        }
-                    },
+                    beriKabar = beriKabar,
+                    beriKabarBatal = beriKabarBatal,
                     bukaSeleraKeluarga = { selera = true },
                     bukaDetail = { detail = it },
                     bukaBelanja = { belanja = it },
@@ -286,7 +288,7 @@ private fun KerangkaUtama(
                     bukaSeleraKeluarga = { selera = true },
                     bukaHargaBahan = { hargaBahan = true },
                 )
-                else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
+                TabUtama.SIMPANAN -> IsiSimpanan(gudang = gudang, beriKabar = beriKabar, beriKabarBatal = beriKabarBatal)
             }
         }
     }

@@ -165,8 +165,10 @@
     <string name="simpanan_kosong">Belum ada yang disimpan</string>
     <string name="simpanan_kosong_keterangan">Video masak dari YouTube atau TikTok bisa dikumpulkan di sini, supaya tidak tercecer.</string>
     <string name="cara_simpan_1">Buka videonya di YouTube atau TikTok.</string>
-    <string name="cara_simpan_2">Tekan tombol <b>Bagikan</b>.</string>
-    <string name="cara_simpan_3">Pilih <b>Dapur Sebulan</b>.</string>
+    <string name="cara_simpan_2">Tekan tombol %1$s.</string>
+    <string name="kata_bagikan">Bagikan</string>
+    <!-- %1$s: nama aplikasi, ditulis tebal. -->
+    <string name="cara_simpan_3">Pilih %1$s.</string>
     <string name="cara_menambah_simpanan">Cara menambah simpanan</string>
     <string name="mengerti">Mengerti</string>
     <string name="hapus_simpanan">Hapus %1$s</string>

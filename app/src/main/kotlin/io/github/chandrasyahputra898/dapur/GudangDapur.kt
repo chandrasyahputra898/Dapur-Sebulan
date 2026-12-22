@@ -3,6 +3,7 @@ package io.github.chandrasyahputra898.dapur
 import android.content.Context
 import io.github.chandrasyahputra898.dapur.data.HasilSimpan
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.data.Simpanan
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.PilihanHari
@@ -90,6 +91,15 @@ interface GudangDapur {
 
     /** SM-2: simpan [tautan] saja dengan [judul]; tautan yang sudah ada tidak diubah (T-SM-3). */
     suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan
+
+    /** Semua simpanan, yang terbaru di atas (44-Simpanan). */
+    suspend fun simpanan(): List<Simpanan>
+
+    /** SM-5: hapus satu simpanan. */
+    suspend fun hapusSimpanan(id: Long)
+
+    /** SM-5: Batalkan hapus; simpanan kembali di tempatnya. */
+    suspend fun pulihkanSimpanan(simpanan: Simpanan)
 
     /** Harga yang dibetulkan ibu per bahan (HG-2). */
     suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int>
@@ -211,6 +221,12 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     override suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan =
         pengguna { it.simpanTautan(tautan, judul, tanggal) }
+
+    override suspend fun simpanan(): List<Simpanan> = pengguna { it.simpanan() }
+
+    override suspend fun hapusSimpanan(id: Long) = pengguna { it.hapusSimpanan(id) }
+
+    override suspend fun pulihkanSimpanan(simpanan: Simpanan) = pengguna { it.pulihkanSimpanan(simpanan) }
 
     override suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int> = pengguna { it.hargaIbu(konten.konten) }
 

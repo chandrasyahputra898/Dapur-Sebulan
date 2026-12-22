@@ -74,8 +74,8 @@ class SimpananTest {
             aturan.tungguTampil(hasText(teks(R.string.simpanan_kosong)))
             aturan.onNodeWithText(teks(R.string.simpanan_kosong_keterangan)).assertIsDisplayed()
             aturan.onNodeWithText(teks(R.string.cara_simpan_1)).performScrollTo().assertIsDisplayed()
-            aturan.onNodeWithText(teks(R.string.cara_simpan_2), substring = true).performScrollTo().assertIsDisplayed()
-            aturan.onNodeWithText(teks(R.string.cara_simpan_3), substring = true).performScrollTo().assertIsDisplayed()
+            aturan.onNodeWithText(teks(R.string.cara_simpan_2, teks(R.string.kata_bagikan))).performScrollTo().assertIsDisplayed()
+            aturan.onNodeWithText(teks(R.string.cara_simpan_3, teks(R.string.nama_aplikasi))).performScrollTo().assertIsDisplayed()
             aturan.periksaMt7("Simpanan kosong")
         }
     }

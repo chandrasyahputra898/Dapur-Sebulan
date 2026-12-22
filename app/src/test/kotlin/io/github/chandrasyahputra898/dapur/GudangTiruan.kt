@@ -77,4 +77,10 @@ internal class GudangTiruan(
 
     override suspend fun simpanTautan(tautan: String, judul: String, tanggal: java.time.LocalDate) =
         io.github.chandrasyahputra898.dapur.data.HasilSimpan.TERSIMPAN
+
+    override suspend fun simpanan(): List<io.github.chandrasyahputra898.dapur.data.Simpanan> = emptyList()
+
+    override suspend fun hapusSimpanan(id: Long) = Unit
+
+    override suspend fun pulihkanSimpanan(simpanan: io.github.chandrasyahputra898.dapur.data.Simpanan) = Unit
 }
