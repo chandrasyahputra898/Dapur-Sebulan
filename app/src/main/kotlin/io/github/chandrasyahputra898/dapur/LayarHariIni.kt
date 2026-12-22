@@ -1,6 +1,10 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
+import io.github.chandrasyahputra898.dapur.inti.Menu
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -100,16 +104,21 @@ internal fun IsiHariIni(
     onUangBerubah: (Int) -> Unit,
     beriKabar: (String) -> Unit,
     bukaSeleraKeluarga: () -> Unit,
+    bukaDetail: (DetailTerbuka) -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
+    // HI-23: menu yang sudah dipilih hari ini; selama ada, pilihan tidak ditampilkan atau dihitung ulang.
+    var dipilih by remember { mutableStateOf<Pilihan?>(null) }
     // Mencegah Ganti atau Simpan diproses dua kali karena ditekan beruntun.
     var sibuk by remember { mutableStateOf(false) }
     var ubahUang by rememberSaveable { mutableStateOf(false) }
     val lingkup = rememberCoroutineScope()
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal) {
-        hasil = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) }
+        val menu = withContext(Dispatchers.IO) { gudang.menuDipilih(tanggal, konten) }
+        dipilih = menu
+        if (menu == null) hasil = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) }
         // AW-5: masa gratis dimulai saat Hari Ini pertama kali menampilkan hasil, apa pun statusnya.
         withContext(Dispatchers.IO) { gudang.catatHariIniTampil() }
     }
@@ -128,21 +137,39 @@ internal fun IsiHariIni(
             }
         }
     }
+    dipilih?.let { menu ->
+        MenuSudahDipilih(
+            pilihan = menu,
+            konten = konten,
+            onGantiMenu = {
+                kerjakan { untuk ->
+                    withContext(Dispatchers.IO) { gudang.gantiMenu(untuk) }
+                    dipilih = null
+                    withContext(Dispatchers.IO) { gudang.pilihanHariIni(untuk, konten) }
+                }
+            },
+        )
+        return
+    }
+    val kartu: @Composable (Pilihan) -> Unit = { p ->
+        KartuMenu(p, konten, onPilih = { bukaDetail(DetailTerbuka(Menu(p.lauk, p.sayur, p.pelengkap), tanggal)) })
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        KepalaTab(judul = stringResource(R.string.judul_hari_ini))
         BarisUangBelanja(uangBelanja, anggota, onUbah = { ubahUang = true })
         when (val h = hasil) {
-            is HasilPilihan.Lengkap -> h.pilihan.forEach { KartuMenu(it, konten) }
+            is HasilPilihan.Lengkap -> h.pilihan.forEach { kartu(it) }
             is HasilPilihan.Sebagian -> {
                 Text(
                     text = stringResource(R.string.pilihan_sedikit),
                     style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold),
                     color = WarnaDapur.ArangLogo,
                 )
-                h.pilihan.forEach { KartuMenu(it, konten) }
+                h.pilihan.forEach { kartu(it) }
             }
             is HasilPilihan.Kurang -> {
                 KotakUangKurang(h.kekuranganRupiah)
-                KartuMenu(h.menu, konten)
+                kartu(h.menu)
             }
             is HasilPilihan.Habis -> SemuaTidakDoyan(h, bukaSeleraKeluarga)
             null -> Unit
@@ -246,7 +273,7 @@ private fun LembarUbahUang(uangSekarang: Int, onTutup: () -> Unit, onSimpan: (In
 
 /** Tombol putih bergaris tegas (Ubah, Ganti pilihan) sesuai Panduan Gaya. */
 @Composable
-private fun TombolGaris(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, ikon: Int? = null, keterangan: String? = null) {
+internal fun TombolGaris(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, ikon: Int? = null, keterangan: String? = null) {
     OutlinedButton(
         onClick = onClick,
         shape = SUDUT,
@@ -262,6 +289,34 @@ private fun TombolGaris(teks: String, onClick: () -> Unit, modifier: Modifier = 
             Spacer(modifier = Modifier.width(8.dp))
         }
         Text(text = teks, style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold))
+    }
+}
+
+/** 05-Menu-Sudah-Dipilih: menu hari ini, perkiraan belanjanya, dan tombol Ganti menu (HI-23). */
+@Composable
+private fun MenuSudahDipilih(pilihan: Pilihan, konten: KontenBawaan, onGantiMenu: () -> Unit) {
+    val menu = Menu(pilihan.lauk, pilihan.sayur, pilihan.pelengkap)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        KepalaTab(judul = stringResource(R.string.judul_menu_siap))
+        FotoBesarMenu(menu, konten)
+        DaftarMasakanMenu(menu, konten) {
+            HorizontalDivider(color = WarnaDapur.GarisLembut)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val gaya = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold)
+                Text(text = stringResource(R.string.perkiraan_belanja), style = gaya, color = WarnaDapur.TeksRedup, modifier = Modifier.weight(1f))
+                Text(text = tampilkanBiaya(pilihan.biaya), style = gaya, color = WarnaDapur.ArangLogo)
+            }
+        }
+        // Tombol "Buka daftar belanja" menyusul bersama layar Daftar Belanja (tugas 60).
+        TombolGaris(
+            teks = stringResource(R.string.ganti_menu),
+            ikon = R.drawable.ikon_ganti,
+            onClick = onGantiMenu,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        )
     }
 }
 
@@ -382,40 +437,63 @@ private fun BarisUangBelanja(uangBelanja: Int, anggota: Int, onUbah: () -> Unit)
     }
 }
 
-/** Satu kartu menu: foto, nama masakan, biaya, dan label "Paling hemat" (HI-6, HI-18). */
+/**
+ * Satu kartu menu: foto, nama masakan, biaya, dan label "Paling hemat" (HI-6, HI-18). Bagian atas
+ * dan tombol Pilih menu ini sama-sama membuka Detail Menu; tombol Tidak doyan menyusul (tugas 67).
+ */
 @Composable
-private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan) {
+private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan, onPilih: () -> Unit) {
     val bentuk = RoundedCornerShape(20.dp)
-    Row(
+    val labelPilih = stringResource(R.string.pilih_menu_ini)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(TAG_KARTU_MENU)
-            .semantics(mergeDescendants = true) {}
-            .background(WarnaDapur.Putih, bentuk)
-            .border(1.dp, WarnaDapur.GarisLembut, bentuk)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .clip(bentuk)
+            .background(WarnaDapur.Putih)
+            .border(1.dp, WarnaDapur.GarisLembut, bentuk),
     ) {
-        FotoMenu(pilihan, konten)
-        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            listOfNotNull(pilihan.lauk, pilihan.sayur, pilihan.pelengkap).forEach { id ->
-                Text(text = konten.nama(id), style = HurufDapur.namaMasakan, color = WarnaDapur.ArangLogo)
-            }
-            Text(
-                text = tampilkanBiaya(pilihan.biaya),
-                style = HurufDapur.isi.copy(fontSize = 18.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold),
-                color = WarnaDapur.TeksRedup,
-            )
-            if (pilihan.palingHemat) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(TAG_KARTU_MENU)
+                .clickable(onClickLabel = labelPilih, onClick = onPilih)
+                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            FotoMenu(pilihan, konten)
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                listOfNotNull(pilihan.lauk, pilihan.sayur, pilihan.pelengkap).forEach { id ->
+                    Text(text = konten.nama(id), style = HurufDapur.namaMasakan, color = WarnaDapur.ArangLogo)
+                }
                 Text(
-                    text = stringResource(R.string.paling_hemat),
-                    style = HurufDapur.keterangan.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
-                    color = WarnaDapur.ArangLogo,
-                    modifier = Modifier
-                        .background(WarnaDapur.KuningLogo, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 9.dp, vertical = 2.dp),
+                    text = tampilkanBiaya(pilihan.biaya),
+                    style = HurufDapur.isi.copy(fontSize = 18.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold),
+                    color = WarnaDapur.TeksRedup,
                 )
+                if (pilihan.palingHemat) {
+                    Text(
+                        text = stringResource(R.string.paling_hemat),
+                        style = HurufDapur.keterangan.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
+                        color = WarnaDapur.ArangLogo,
+                        modifier = Modifier
+                            .background(WarnaDapur.KuningLogo, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 9.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .background(WarnaDapur.LatarTerpilih)
+                    .clickable(role = Role.Button, onClick = onPilih)
+                    .padding(horizontal = 18.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = labelPilih, style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = WarnaDapur.CokelatTepiPanci)
             }
         }
     }
@@ -432,7 +510,7 @@ private fun FotoMenu(pilihan: Pilihan, konten: KontenBawaan) {
 }
 
 @Composable
-private fun FotoMasakan(berkas: String?, ukuran: Dp, modifier: Modifier = Modifier) {
+internal fun FotoMasakan(berkas: String?, ukuran: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val sisiPx = with(LocalDensity.current) { ukuran.roundToPx() }
     val gambar by produceState<ImageBitmap?>(initialValue = null, berkas, sisiPx) {
@@ -464,4 +542,4 @@ private fun bacaFoto(context: Context, berkas: String, sisiPx: Int): ImageBitmap
     context.assets.open(jalur).use { BitmapFactory.decodeStream(it, null, pilihan) }?.asImageBitmap()
 }.getOrNull()
 
-private fun KontenBawaan.nama(id: MasakanId): String = konten.masakan.first { it.id == id }.nama
+internal fun KontenBawaan.nama(id: MasakanId): String = konten.masakan.first { it.id == id }.nama

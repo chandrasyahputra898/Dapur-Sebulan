@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
@@ -180,7 +181,7 @@ class UbahDanGantiTest {
         assertNotEquals(kartu(awal), kartu(pertama.hasil))
         bukaAplikasi().use {
             tungguKartu(kartu(awal))
-            tombolGanti().performClick()
+            tombolGanti().performScrollTo().performClick()
             tungguKartu(kartu(pertama.hasil))
         }
         val tersimpan = pakaiPengguna { it.pilihanHari(hari, konten.konten) }!!
@@ -207,7 +208,7 @@ class UbahDanGantiTest {
         bukaAplikasi().use {
             tungguKartu(kartu(susun(hari, 40_000)))
             urutanHasil.forEachIndexed { i, g ->
-                tombolGanti().performClick()
+                tombolGanti().performScrollTo().performClick()
                 tungguKartu(kartu(g.hasil))
                 if (!g.diulang) aturan.onAllNodesWithText(teks(R.string.kabar_ulang_dari_awal)).assertCountEquals(0)
                 else aturan.tungguTampil(hasText(teks(R.string.kabar_ulang_dari_awal)))
@@ -222,7 +223,7 @@ class UbahDanGantiTest {
         val awal = susun(hari, 40_000)
         bukaAplikasi().use {
             tungguKartu(kartu(awal))
-            tombolGanti().performClick()
+            tombolGanti().performScrollTo().performClick()
             tungguKartu(kartu(ganti(awal, emptySet(), putaran = 1).hasil))
             bukaUbahUang()
             pilihanCepat(30_000).performClick()

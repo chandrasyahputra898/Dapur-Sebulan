@@ -121,7 +121,7 @@ class DetailMenuTest {
             aturan.periksaMt7("Detail Menu")
             aturan.onNodeWithContentDescription(teks(R.string.kembali)).performClick()
             aturan.tungguTampil(judul(R.string.judul_hari_ini))
-            assertEquals(3, teksDiTag(TAG_KARTU_MENU).size)
+            tungguKartu()
         }
     }
 
@@ -136,7 +136,7 @@ class DetailMenuTest {
             periksaDetail(pilihan[2])
             layar.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             aturan.tungguTampil(judul(R.string.judul_hari_ini))
-            assertEquals(3, teksDiTag(TAG_KARTU_MENU).size)
+            tungguKartu()
         }
     }
 
@@ -178,7 +178,7 @@ class DetailMenuTest {
             val awal = teksDiTag(TAG_KARTU_MENU)
             bukaDetail(urutan!!)
             masakIni()
-            aturan.onNode(tombol(teks(R.string.ganti_menu))).performClick()
+            aturan.onNode(tombol(teks(R.string.ganti_menu))).performScrollTo().performClick()
             tungguKartu()
             // Pilihan hari itu tidak disusun ulang.
             assertEquals(awal, teksDiTag(TAG_KARTU_MENU))

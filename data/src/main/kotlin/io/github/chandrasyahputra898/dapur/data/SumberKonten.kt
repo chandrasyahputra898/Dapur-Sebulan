@@ -53,7 +53,8 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
         val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) }
         val harga = dao.hargaAwal().associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) }
         val foto = barisMasakan.associate { MasakanId(it.id) to it.foto }
-        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto, info = emptyMap())
+        val info = barisMasakan.associate { MasakanId(it.id) to InfoMasakan(it.waktuMenit, it.pedas) }
+        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto, info)
     }
 
     override fun close() = db.close()

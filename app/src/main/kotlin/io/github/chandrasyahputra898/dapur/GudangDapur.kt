@@ -21,6 +21,7 @@ import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.denganHargaIbu
 import io.github.chandrasyahputra898.dapur.inti.gantiPilihan as susunGanti
+import io.github.chandrasyahputra898.dapur.inti.hitungBelanja
 import io.github.chandrasyahputra898.dapur.inti.laukDiKartu
 import io.github.chandrasyahputra898.dapur.inti.pilihanDariSimpanan
 import io.github.chandrasyahputra898.dapur.inti.susunPilihan
@@ -141,13 +142,24 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         hasil
     }
 
-    override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): Belanja = TODO("tugas 58")
+    override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): Belanja = pengguna { p ->
+        val m = p.masukan(tanggal, konten)
+        hitungBelanja(listOfNotNull(menu.lauk, menu.sayur, menu.pelengkap), m.pengaturan.anggota, konten.konten, m.harga, m.tersedia.diRumah)
+    }
 
-    override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = TODO("tugas 58")
+    override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = pengguna { p ->
+        val dimasak = p.riwayat(konten.konten).firstOrNull { it.tanggal == tanggal } ?: return@pengguna null
+        val m = p.masukan(tanggal, konten)
+        val masakan = listOfNotNull(dimasak.lauk, dimasak.sayur, dimasak.pelengkap)
+        val biaya = hitungBelanja(masakan, m.pengaturan.anggota, konten.konten, m.harga, m.tersedia.diRumah).biaya
+        Pilihan(dimasak.lauk, dimasak.sayur, dimasak.pelengkap, biaya, palingHemat = false)
+    }
 
-    override suspend fun masakIni(tanggal: LocalDate, menu: Menu): Unit = TODO("tugas 58")
+    override suspend fun masakIni(tanggal: LocalDate, menu: Menu) = pengguna {
+        it.catatMasak(MenuDimasak(tanggal, menu.lauk, menu.sayur, menu.pelengkap))
+    }
 
-    override suspend fun gantiMenu(tanggal: LocalDate): Unit = TODO("tugas 58")
+    override suspend fun gantiMenu(tanggal: LocalDate) = pengguna { it.hapusMasak(tanggal) }
 
     /** Masukan aturan dari pengguna.db untuk [tanggal]. */
     private class Masukan(

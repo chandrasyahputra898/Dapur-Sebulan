@@ -93,6 +93,21 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     BackHandler(enabled = tab != TabUtama.HARI_INI) { tab = TabUtama.HARI_INI }
     val kabar = remember { SnackbarHostState() }
     val lingkup = rememberCoroutineScope()
+    var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
+
+    detail?.let { d ->
+        BackHandler { detail = null }
+        LayarDetailMenu(
+            detail = d,
+            konten = utama.konten,
+            anggota = utama.anggota,
+            gudang = gudang,
+            onKembali = { detail = null },
+            // HI-22: Daftar Belanja menyusul (tugas 60); sementara kembali ke Hari Ini yang kini menampilkan menunya.
+            onSudahDimasak = { detail = null },
+        )
+        return
+    }
 
     Scaffold(
         containerColor = WarnaDapur.LatarLayar,
@@ -131,7 +146,8 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            KepalaTab(judul = stringResource(tab.judul))
+            // Judul Hari Ini ditulis IsiHariIni karena berubah setelah menu dipilih (05-Menu-Sudah-Dipilih).
+            if (tab != TabUtama.HARI_INI) KepalaTab(judul = stringResource(tab.judul))
             when (tab) {
                 TabUtama.HARI_INI -> IsiHariIni(
                     konten = utama.konten,
@@ -142,6 +158,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     beriKabar = { pesan -> lingkup.launch { kabar.showSnackbar(pesan) } },
                     // Selera Keluarga dibangun di tahap 3 sebagai bagian Pengaturan (tugas 68).
                     bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
+                    bukaDetail = { detail = it },
                 )
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }
@@ -151,7 +168,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
 
 /** Panci kiri atas dan judul layar, sama di empat tab utama (Panduan Gaya). */
 @Composable
-private fun KepalaTab(judul: String) {
+internal fun KepalaTab(judul: String) {
     Row(
         modifier = Modifier.heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
