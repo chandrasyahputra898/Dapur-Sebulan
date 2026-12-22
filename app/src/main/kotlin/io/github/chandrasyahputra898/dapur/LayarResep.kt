@@ -49,6 +49,10 @@ import kotlinx.coroutines.withContext
 /** Tanda setiap baris di daftar Resep, untuk tes. */
 internal const val TAG_BARIS_RESEP = "baris_resep"
 
+/** Tanda setiap baris bahan dan setiap langkah di Detail Resep, untuk tes. */
+internal const val TAG_BAHAN_RESEP = "bahan_resep"
+internal const val TAG_LANGKAH_RESEP = "langkah_resep"
+
 /**
  * Isi tab Resep (40-Resep, 41-Cari-Resep, 42-Resep-Tidak-Ada): semua resep di konten.db per jenis,
  * dengan pencarian nama yang tidak membedakan huruf besar dan kecil (RS-1). Masakan tidak doyan,

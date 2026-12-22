@@ -138,6 +138,18 @@
     <string name="resep_belum_ada">Resep itu belum ada, Bu</string>
     <string name="coba_nama_pendek">Coba ketik nama yang lebih pendek, misalnya “tempe”.</string>
     <string name="lihat_semua_resep">Lihat semua resep</string>
+    <!-- 06-Detail-Resep dan 43-Resep-Alergi (RS-2, RS-3, SK-1, SK-4) -->
+    <string name="dari_daerah">Dari %1$s</string>
+    <string name="mengandung_alergen">Mengandung %1$s.</string>
+    <string name="periksa_alergi">Periksa lagi bahannya kalau ada keluarga yang alergi.</string>
+    <string name="judul_bahan">Bahan</string>
+    <string name="bumbu_secukupnya">%1$s secukupnya</string>
+    <string name="bisa_diganti">%1$s bisa diganti %2$s.</string>
+    <string name="cara_masak">Cara masak</string>
+    <string name="layar_tetap_menyala">Layar HP tetap menyala selama resep ini dibuka.</string>
+    <string name="keluarga_tidak_doyan">Keluarga tidak doyan</string>
+    <string name="sudah_ditandai_tidak_doyan">Ditandai tidak doyan, jadi tidak muncul di pilihan menu.</string>
+    <string name="batalkan_tanda">Batalkan tanda</string>
     <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
     <string name="harga_bahan">Harga bahan</string>
     <string name="harga_wilayah">Jabodetabek, %1$s</string>
