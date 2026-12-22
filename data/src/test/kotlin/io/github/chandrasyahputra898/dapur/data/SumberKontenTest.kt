@@ -124,7 +124,8 @@ class SumberKontenTest {
     @Test
     fun `BY-10 tabel kode_aktivasi ada di konten db dan bisa dibaca`() {
         val daftar = SumberKonten.buka(context, 1L).use { runBlocking { it.kodeAktivasi() } }
-        // Isinya dibuat di tugas 93; setiap baris berlaku paling sedikit sebulan.
-        daftar.forEach { assertTrue(it.berlakuSampai > it.berlakuDari) }
+        // konten/sidik-kode.csv dari :alatkode (tugas 93): kode 36 bulan, masing-masing berlaku dua bulan.
+        assertTrue(daftar.size >= 36)
+        daftar.forEach { assertTrue(it.berlakuSampai > it.berlakuDari.plusMonths(1)) }
     }
 }

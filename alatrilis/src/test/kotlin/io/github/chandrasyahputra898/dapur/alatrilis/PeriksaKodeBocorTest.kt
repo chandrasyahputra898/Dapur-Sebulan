@@ -99,3 +99,56 @@ class PeriksaKodeBocorTest {
         assertTrue(temuan[1], temuan[1].contains("assets/kode-aktivasi-2027.csv"))
     }
 }
+
+class KodeBocorUtamaTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun `tanpa daftar kode hanya nama berkas yang diperiksa dan catatannya dicetak`() {
+        val akar = folder.newFolder().also { r ->
+            val proses = ProcessBuilder("git", "init", "-q").directory(r).start()
+            check(proses.waitFor() == 0)
+        }
+        val folderApk = folder.newFolder("apk")
+        ZipOutputStream(Files.newOutputStream(File(folderApk, "app-release.apk").toPath())).use { zip ->
+            zip.putNextEntry(ZipEntry("assets/konten.db"))
+            zip.write("sidik".toByteArray())
+            zip.closeEntry()
+        }
+        val hasil = jalankanKodeBocor(
+            listOf("--apk", folderApk.path, "--akar", akar.path, "--kode", File(folder.root, "tidak-ada").path),
+        )
+        assertEquals(emptyList<String>(), hasil.temuan)
+        assertTrue(hasil.catatan, hasil.catatan.contains("hanya nama berkas"))
+    }
+
+    @Test
+    fun `daftar kode dari beberapa folder dibaca semua dan kode yang bocor ke APK ditemukan`() {
+        val akar = folder.newFolder().also { check(ProcessBuilder("git", "init", "-q").directory(it).start().waitFor() == 0) }
+        val satu = folder.newFolder("satu").also {
+            File(it, "kode-aktivasi-2027-02-2027-02.csv").writeText("bulan,kode,berlaku_dari,berlaku_sampai\n2027-02,KPRT-7MXQ-4WNE,2027-02-01,2027-03-31\n")
+        }
+        val dua = folder.newFolder("dua").also {
+            File(it, "kode-aktivasi-2027-03-2027-03.csv").writeText("bulan,kode,berlaku_dari,berlaku_sampai\n2027-03,HJKL-2345-MNPQ,2027-03-01,2027-04-30\n")
+        }
+        val apk = File(folder.newFolder("apk"), "app-release.apk")
+        ZipOutputStream(Files.newOutputStream(apk.toPath())).use { zip ->
+            zip.putNextEntry(ZipEntry("assets/konten.db"))
+            zip.write("HJKL2345MNPQ".toByteArray())
+            zip.closeEntry()
+        }
+        val tidakAda = File(folder.root, "tidak-ada").path
+        val hasil = jalankanKodeBocor(
+            listOf("--apk", apk.path, "--akar", akar.path, "--kode", listOf(satu.path, tidakAda, dua.path).joinToString(File.pathSeparator)),
+        )
+        assertTrue(hasil.catatan, hasil.catatan.contains("2 kode asli"))
+        assertEquals(listOf("[T-BY-14] kode asli bulan 2027-03 ada di APK: assets/konten.db"), hasil.temuan)
+    }
+
+    @Test
+    fun `APK yang tidak ada ditolak`() {
+        val hasil = runCatching { jalankanKodeBocor(listOf("--apk", folder.newFolder("kosong").path, "--akar", folder.root.path, "--kode", folder.root.path)) }
+        assertTrue(hasil.exceptionOrNull() is IllegalArgumentException)
+    }
+}

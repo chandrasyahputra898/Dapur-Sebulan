@@ -48,17 +48,22 @@ fun periksaKonten(
     idRilisSebelumnya: String? = null,
     tanggalRilis: LocalDate? = null,
     aturan: AturanPeriksa = AturanPeriksa(),
+    hariIni: LocalDate = LocalDate.now(),
 ): List<Kesalahan> {
     val pemeriksa = Pemeriksa(konten, folderFoto, aturan)
     val perBaris = pemeriksa.masakan() + pemeriksa.bahan() + pemeriksa.bahanResep() + pemeriksa.harga(tanggalRilis)
     val adaPelanggaranHarga = perBaris.any { k -> listOf(3, 4, 5).any { k.pesan.startsWith("[T-KN-$it]") } }
-    return perBaris + pemeriksa.laukCukup(adaPelanggaranHarga) + idRilisSebelumnya?.let { periksaIdRilis(it, konten.isi) }.orEmpty()
+    return perBaris + pemeriksa.laukCukup(adaPelanggaranHarga) + idRilisSebelumnya?.let { periksaIdRilis(it, konten.isi, tanggalRilis ?: hariIni) }.orEmpty()
 }
 
-/** Isi berkas id rilis: satu baris "masakan <id>" atau "bahan <id>" untuk setiap id. */
+/**
+ * Isi berkas id rilis: satu baris "masakan <id>" atau "bahan <id>" untuk setiap id, dan
+ * "kode <sidik> <berlaku sampai>" untuk setiap kode aktivasi (BY-10).
+ */
 fun tulisIdRilis(isi: IsiKontenDb): String = buildString {
     isi.masakan.forEach { append("masakan ").append(it.id).append('\n') }
     isi.bahan.forEach { append("bahan ").append(it.id).append('\n') }
+    isi.kodeAktivasi.forEach { append("kode ").append(it.sidik).append(' ').append(it.berlakuSampai).append('\n') }
 }
 
 private fun salah(letak: Letak, kode: Int, pesan: String) = Kesalahan(letak.tab, letak.baris, "[T-KN-$kode] $pesan")
@@ -175,24 +180,37 @@ private class Pemeriksa(private val konten: KontenLembar, private val folderFoto
 }
 
 /** T-KN-1: setiap id di rilis sebelumnya masih ada. */
-private fun periksaIdRilis(teks: String, isi: IsiKontenDb): List<Kesalahan> {
+/**
+ * T-KN-1: id masakan dan bahan rilis sebelumnya tidak boleh hilang. BY-10: kode aktivasi rilis
+ * sebelumnya juga tidak, kecuali masanya sudah lewat pada [hariIni], karena mungkin sudah dibagikan.
+ */
+private fun periksaIdRilis(teks: String, isi: IsiKontenDb, hariIni: LocalDate): List<Kesalahan> {
     val ada = mapOf(
         "masakan" to isi.masakan.map { it.id }.toSet(),
         "bahan" to isi.bahan.map { it.id }.toSet(),
     )
+    val sidikAda = isi.kodeAktivasi.map { it.sidik }.toSet()
     return teks.lines().withIndex().mapNotNull { (i, mentah) ->
         val letak = Letak(TAB_ID_RILIS, i + 1)
         val baris = mentah.trim()
         if (baris.isEmpty() || baris.startsWith("#")) return@mapNotNull null
         val bagian = baris.split(Regex("""\s+"""))
         val daftar = ada[bagian[0]]
+        val sampai = if (bagian[0] == "kode" && bagian.size == 3) runCatching { LocalDate.parse(bagian[2]) }.getOrNull() else null
         when {
-            bagian.size != 2 || daftar == null -> salah(letak, 1, "baris harus berbentuk \"masakan <id>\" atau \"bahan <id>\"")
+            sampai != null -> if (bagian[1] !in sidikAda && !sampai.isBefore(hariIni)) {
+                salah(letak, 1, "kode bersidik ${bagian[1].take(8)}… berlaku sampai $sampai ada di rilis sebelumnya tetapi hilang")
+            } else {
+                null
+            }
+            bagian.size != 2 || daftar == null -> salah(letak, 1, BENTUK_ID_RILIS)
             bagian[1] !in daftar -> salah(letak, 1, "${bagian[0]} ${bagian[1]} ada di rilis sebelumnya tetapi hilang")
             else -> null
         }
     }
 }
+
+private const val BENTUK_ID_RILIS = "baris harus berbentuk \"masakan <id>\", \"bahan <id>\", atau \"kode <sidik> <berlaku sampai>\""
 
 /** Ukuran dalam KB, dibulatkan naik supaya 80,1 KB tidak tertulis 80 KB. */
 private fun kb(byte: Long): Long = (byte + 1023) / 1024

@@ -122,6 +122,19 @@ dependencies {
 
 val berkasIzinRilis = file("izin-rilis.properties")
 
+// T-BY-14: folder daftar kode pemilik: rahasia/kode-aktivasi (bawaan :alatkode, diabaikan git) dan
+// folder di luar repositori. -PfolderKode atau DAPUR_FOLDER_KODE menambah folder lain (pisahkan dengan
+// pemisah jalur sistem). Di CI foldernya tidak ada, jadi hanya nama berkas daftar kode yang diperiksa.
+val folderKode: Provider<String> = providers.gradleProperty("folderKode")
+    .orElse(providers.environmentVariable("DAPUR_FOLDER_KODE"))
+    .orElse("")
+    .map { tambahan ->
+        (listOf(rootProject.file("rahasia/kode-aktivasi").path, File(System.getProperty("user.home"), "DapurSebulan-rahasia/kode-aktivasi").path) + tambahan)
+            .filter { it.isNotBlank() }
+            .joinToString(File.pathSeparator)
+    }
+val akarRepositori: File = rootDir
+
 androidComponents {
     onVariants(selector().withBuildType("release")) { varian ->
         val manifest = varian.artifacts.get(SingleArtifact.MERGED_MANIFEST)
@@ -141,5 +154,17 @@ androidComponents {
             })
         }
         tasks.named("check") { dependsOn(periksa) }
+        val apk = varian.artifacts.get(SingleArtifact.APK)
+        val bocor = tasks.register<JavaExec>("periksaKodeBocor") {
+            group = "verification"
+            description = "T-BY-14: kode aktivasi asli tidak ada di APK rilis maupun di repositori dan riwayatnya."
+            classpath = alatRilis
+            mainClass.set("io.github.chandrasyahputra898.dapur.alatrilis.KodeBocorKt")
+            inputs.dir(apk)
+            argumentProviders.add(CommandLineArgumentProvider {
+                listOf("--apk", apk.get().asFile.absolutePath, "--akar", akarRepositori.absolutePath, "--kode", folderKode.get())
+            })
+        }
+        tasks.named("check") { dependsOn(bocor) }
     }
 }

@@ -58,17 +58,22 @@ val lembar: Provider<File> = providers.gradleProperty("lembar").map { rootProjec
 val foto: Provider<File> = providers.gradleProperty("foto").map { rootProject.file(it) }.orElse(fotoUji)
 val idRilisSebelumnya: File = rootProject.file("konten/id-rilis.txt")
 
+/** BY-10: daftar sidik kode aktivasi dari :alatkode; hanya sidik, kode aslinya tidak pernah ada di repositori. */
+val sidikKode: File = rootProject.file("konten/sidik-kode.csv")
+
 /** Alat konten dengan lembar, foto, dan id rilis sebelumnya, ditambah [tambahan]. */
 fun JavaExec.jalankanAlatKonten(tambahan: () -> List<String>) {
     group = "konten"
     inputs.file(lembar)
     inputs.dir(foto)
     inputs.files(idRilisSebelumnya)
+    inputs.files(sidikKode)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)
     argumentProviders.add(CommandLineArgumentProvider {
         val idRilis = if (idRilisSebelumnya.isFile) listOf("--id-rilis", idRilisSebelumnya.absolutePath) else emptyList()
-        listOf(lembar.get().absolutePath, "--foto", foto.get().absolutePath) + idRilis + tambahan()
+        val sidik = if (sidikKode.isFile) listOf("--sidik", sidikKode.absolutePath) else emptyList()
+        listOf(lembar.get().absolutePath, "--foto", foto.get().absolutePath) + idRilis + sidik + tambahan()
     })
 }
 

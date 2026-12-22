@@ -1,6 +1,9 @@
 package io.github.chandrasyahputra898.dapur.alatkonten
 
 import io.github.chandrasyahputra898.dapur.alatkode.SidikBulan
+import java.time.YearMonth
+import io.github.chandrasyahputra898.dapur.inti.masaKode
+import io.github.chandrasyahputra898.dapur.alatkode.bacaSidik
 import java.io.IOException
 import java.io.PrintStream
 import java.nio.file.Files
@@ -46,9 +49,12 @@ fun jalankan(args: List<String>, keluar: PrintStream, galat: PrintStream): Int {
             is HasilSusun.Gagal -> hasil.kesalahan
             is HasilSusun.Berhasil -> {
                 val idRilis = pilihan["--id-rilis"]?.let { Files.readString(Path.of(it)) }
-                val temuan = periksaKonten(hasil.konten, Path.of(foto), idRilis, tanggalRilis)
+                val sidik = pilihan["--sidik"]?.let { bacaSidik(Path.of(it)) }.orEmpty()
+                val konten = hasil.konten.copy(isi = hasil.konten.isi.copy(kodeAktivasi = sidik.map { it.sidik }))
+                val temuanSidik = periksaDaftarSidik(sidik) + tanggalRilis?.let { periksaSidikRilis(sidik, it) }.orEmpty()
+                val temuan = periksaKonten(konten, Path.of(foto), idRilis, tanggalRilis) + temuanSidik
                 if (temuan.isEmpty()) {
-                    tulisHasil(hasil.konten.isi, pilihan, tanggalRilis, keluar)
+                    tulisHasil(konten.isi, pilihan, tanggalRilis, keluar)
                     return 0
                 }
                 temuan
@@ -67,7 +73,8 @@ private fun tulisHasil(isi: IsiKontenDb, pilihan: Map<String, String>, tanggalRi
     val diperiksa = if (tanggalRilis == null) "T-KN-1 sampai T-KN-8" else "T-KN-1 sampai T-KN-8 dan T-KN-10"
     keluar.println(
         "Konten lulus $diperiksa: ${isi.masakan.size} masakan, ${isi.langkah.size} langkah, " +
-            "${isi.bahan.size} bahan, ${isi.masakanBahan.size} bahan resep, ${isi.hargaAwal.size} harga.",
+            "${isi.bahan.size} bahan, ${isi.masakanBahan.size} bahan resep, ${isi.hargaAwal.size} harga, " +
+            "${isi.kodeAktivasi.size} sidik kode aktivasi.",
     )
     pilihan["--db"]?.let {
         tulisKontenDb(isi, Path.of(it))
@@ -94,7 +101,24 @@ private fun bacaPilihan(args: List<String>): Map<String, String>? {
 }
 
 /** BY-10: sidik 64 huruf heksadesimal dan masa berlaku sesuai bulannya; temuan tanpa memuat sidiknya. */
-fun periksaDaftarSidik(daftar: List<SidikBulan>): List<String> = TODO()
+fun periksaDaftarSidik(daftar: List<SidikBulan>): List<String> = daftar.mapNotNull { (bulan, s) ->
+    when {
+        !POLA_SIDIK.matches(s.sidik) -> "[BY-10] sidik bulan $bulan bukan SHA-256 (64 huruf heksadesimal kecil)"
+        masaKode(bulan, s.sidik) != s -> "[BY-10] masa berlaku kode bulan $bulan harus ${bulan.atDay(1)} sampai ${bulan.plusMonths(1).atEndOfMonth()}"
+        else -> null
+    }
+} + daftar.groupBy { it.bulan }.filterValues { it.size > 1 }.keys.map { "[BY-10] bulan $it punya lebih dari satu kode" }
 
 /** BY-10: setiap rilis memuat kode untuk 36 bulan sejak bulan [tanggalRilis]. */
-fun periksaSidikRilis(daftar: List<SidikBulan>, tanggalRilis: LocalDate): List<String> = TODO()
+fun periksaSidikRilis(daftar: List<SidikBulan>, tanggalRilis: LocalDate): List<String> {
+    val ada = daftar.map { it.bulan }.toSet()
+    val awal = YearMonth.from(tanggalRilis)
+    return (0L until BULAN_KODE_RILIS).map { awal.plusMonths(it) }.filter { it !in ada }.map {
+        "[BY-10] kode bulan $it belum ada; jalankan ./gradlew :alatkode:run --args=\"--mulai $awal --bulan $BULAN_KODE_RILIS --kode <folder di luar repositori>\""
+    }
+}
+
+private val POLA_SIDIK = Regex("[0-9a-f]{64}")
+
+/** BY-10: setiap rilis memuat kode untuk 36 bulan ke depan. */
+private const val BULAN_KODE_RILIS = 36L

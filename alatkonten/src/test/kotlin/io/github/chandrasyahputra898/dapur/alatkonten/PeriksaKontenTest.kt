@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur.alatkonten
 
+import io.github.chandrasyahputra898.dapur.inti.SidikKode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -187,7 +188,7 @@ class PeriksaKontenTest {
             listOf(
                 "id rilis baris 3: [T-KN-1] masakan L2 ada di rilis sebelumnya tetapi hilang",
                 "id rilis baris 5: [T-KN-1] bahan bawang ada di rilis sebelumnya tetapi hilang",
-                "id rilis baris 6: [T-KN-1] baris harus berbentuk \"masakan <id>\" atau \"bahan <id>\"",
+                "id rilis baris 6: [T-KN-1] baris harus berbentuk \"masakan <id>\", \"bahan <id>\", atau \"kode <sidik> <berlaku sampai>\"",
             ),
             periksa(idRilis = idRilis),
         )
@@ -202,5 +203,35 @@ class PeriksaKontenTest {
             catatan,
         )
         assertEquals(emptyList<String>(), periksa(idRilis = catatan))
+    }
+
+    private val sidikA = "a".repeat(64)
+    private val sidikB = "b".repeat(64)
+    private val sidikC = "c".repeat(64)
+
+    private fun denganKode(vararg sidik: String): KontenLembar {
+        val konten = (susunKonten(lembarSah()) as HasilSusun.Berhasil).konten
+        val kode = sidik.map { SidikKode(it, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 2, 28)) }
+        return konten.copy(isi = konten.isi.copy(kodeAktivasi = kode))
+    }
+
+    @Test
+    fun `BY-10 catatan id rilis memuat sidik kode dan masa berlakunya`() {
+        val catatan = tulisIdRilis(denganKode(sidikA).isi)
+        assertEquals(true, catatan.endsWith("bahan garam\nkode $sidikA 2027-02-28\n"))
+    }
+
+    @Test
+    fun `BY-10 kode yang pernah dibagikan tidak boleh hilang selama masanya belum lewat`() {
+        val idRilis = "masakan L1\nkode $sidikA 2027-02-28\nkode $sidikB 2027-01-14\nkode $sidikC 2027-02-28\nkode $sidikA kemarin\n"
+        val temuan = periksaKonten(denganKode(sidikC), folderFoto(), idRilis, aturan = longgar, hariIni = LocalDate.of(2027, 1, 15))
+            .map { it.toString() }
+        assertEquals(
+            listOf(
+                "id rilis baris 2: [T-KN-1] kode bersidik aaaaaaaa… berlaku sampai 2027-02-28 ada di rilis sebelumnya tetapi hilang",
+                "id rilis baris 5: [T-KN-1] baris harus berbentuk \"masakan <id>\", \"bahan <id>\", atau \"kode <sidik> <berlaku sampai>\"",
+            ),
+            temuan,
+        )
     }
 }
