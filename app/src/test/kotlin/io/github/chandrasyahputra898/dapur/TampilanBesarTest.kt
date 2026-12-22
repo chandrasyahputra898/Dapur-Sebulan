@@ -4,12 +4,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import org.junit.After
 import org.junit.Before
@@ -105,6 +107,8 @@ class TampilanBesarTest {
             aturan.onAllNodes(hasTestTag(TAG_BARIS_RESEP) and hasClickAction())[0].performClick()
             aturan.waitForIdle()
             aturan.periksaTidakTerpotong("Detail Resep")
+            aturan.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(teks(R.string.kembali)))).performClick()
+            aturan.tungguTampil(hasTestTag(TAG_BARIS_RESEP))
             bukaTab(R.string.tab_simpanan)
             aturan.tungguTampil(judul(R.string.judul_simpanan))
             aturan.periksaTidakTerpotong("Simpanan")
@@ -124,6 +128,48 @@ class TampilanBesarTest {
                 aturan.waitForIdle()
                 aturan.periksaTidakTerpotong(teks(baris))
             }
+        }
+    }
+
+    private fun bukaPengaturan() {
+        aturan.tungguTampil(hasTestTag(TAG_KARTU_MENU))
+        bukaTab(R.string.tab_pengaturan)
+        aturan.tungguTampil(judul(R.string.judul_pengaturan))
+    }
+
+    @Test
+    fun `MT-6 Hapus semua data, Kebijakan privasi, dan kode salah`() {
+        sudahDijawab()
+        bukaAplikasi().use {
+            bukaPengaturan()
+            aturan.onNode(hasText(teks(R.string.hapus_semua_data_saya)) and hasClickAction()).performScrollTo().performClick()
+            aturan.tungguTampil(judul(R.string.hapus_semua_data_judul))
+            aturan.periksaTidakTerpotong("Hapus semua data")
+        }
+        bukaAplikasi().use {
+            bukaPengaturan()
+            aturan.onNode(hasText(teks(R.string.kebijakan_privasi)) and hasClickAction()).performScrollTo().performClick()
+            aturan.waitForIdle()
+            aturan.periksaTidakTerpotong("Kebijakan privasi")
+        }
+        bukaAplikasi().use {
+            bukaPengaturan()
+            aturan.onNode(hasText(teks(R.string.beli_dan_aktivasi)) and hasClickAction()).performScrollTo().performClick()
+            aturan.onNode(hasSetTextAction()).performScrollTo().performTextInput("AAAA-BBBB-CCCC")
+            klik(R.string.aktifkan)
+            aturan.tungguTampil(hasText(teks(R.string.kode_salah)))
+            aturan.periksaTidakTerpotong("Kode salah")
+        }
+    }
+
+    @Test
+    fun `MT-6 baris harga lama`() {
+        sudahDijawab()
+        pakaiPengguna { it.aktifkan("a".repeat(64), hari) }
+        aturJam(hari.plusYears(1).atTime(9, 0))
+        bukaAplikasi().use {
+            aturan.tungguTampil(hasText(teks(R.string.cek_versi_baru)))
+            aturan.periksaTidakTerpotong("Harga lama")
         }
     }
 

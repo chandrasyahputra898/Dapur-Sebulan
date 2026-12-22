@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -209,7 +210,11 @@ private fun LangkahCaraSimpan() {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         langkah.forEachIndexed { i, isi ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(modifier = Modifier.size(36.dp).background(WarnaDapur.KuningLogo, CircleShape), contentAlignment = Alignment.Center) {
+                // Paling kecil 36dp dan ikut membesar bersama huruf (MT-6).
+                Box(
+                    modifier = Modifier.sizeIn(minWidth = 36.dp, minHeight = 36.dp).background(WarnaDapur.KuningLogo, CircleShape).padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(text = "${i + 1}", style = HurufDapur.tombol.copy(fontSize = 19.sp), color = WarnaDapur.ArangTetap)
                 }
                 Text(text = isi, style = HurufDapur.isi.copy(fontSize = 18.sp, lineHeight = 24.sp), color = WarnaDapur.ArangLogo, modifier = Modifier.weight(1f))

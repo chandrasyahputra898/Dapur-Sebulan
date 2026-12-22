@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -473,12 +474,14 @@ private fun MenuSudahDipilih(
         FotoBesarMenu(menu, konten)
         DaftarMasakanMenu(menu, konten, bukaResep = bukaResep) {
             HorizontalDivider(color = WarnaDapur.GarisLembut)
-            Row(
+            // MT-6: dengan huruf besar di layar sempit, harga turun ke baris kedua, bukan memotong tulisan.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 val gaya = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold)
-                Text(text = stringResource(R.string.perkiraan_belanja), style = gaya, color = WarnaDapur.TeksRedup, modifier = Modifier.weight(1f))
+                Text(text = stringResource(R.string.perkiraan_belanja), style = gaya, color = WarnaDapur.TeksRedup, modifier = Modifier.padding(end = 8.dp))
                 Text(text = tampilkanBiaya(pilihan.biaya), style = gaya, color = WarnaDapur.ArangLogo)
             }
             belanja?.let { (daftar, centang) ->

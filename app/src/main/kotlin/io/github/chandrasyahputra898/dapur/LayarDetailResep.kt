@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -254,7 +255,11 @@ private fun BagianLangkah(langkah: List<String>) {
         JudulBagian(stringResource(R.string.cara_masak))
         langkah.forEachIndexed { i, isi ->
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(modifier = Modifier.size(40.dp).background(WarnaDapur.KuningLogo, CircleShape), contentAlignment = Alignment.Center) {
+                // Paling kecil 40dp dan ikut membesar bersama huruf, supaya nomornya tidak terpotong (MT-6).
+                Box(
+                    modifier = Modifier.sizeIn(minWidth = 40.dp, minHeight = 40.dp).background(WarnaDapur.KuningLogo, CircleShape).padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(text = "${i + 1}", style = HurufDapur.tombol.copy(fontSize = 21.sp), color = WarnaDapur.ArangTetap)
                 }
                 Text(
