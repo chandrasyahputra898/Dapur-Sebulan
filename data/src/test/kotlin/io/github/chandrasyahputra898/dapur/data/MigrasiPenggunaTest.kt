@@ -141,4 +141,17 @@ class MigrasiPenggunaTest {
             assertEquals(true, pengaturan()!!.tawaranPengingatSelesai)
         }
     }
+
+    @Test
+    fun `T-DT-1 skema 3 dibuka versi baru, baris harga lama belum pernah ditutup`() {
+        buatBerkasLama(3, listOf("INSERT INTO pengaturan VALUES (1, 35000, 5, 1, '16:30', 1)"))
+        pakai {
+            assertEquals(
+                Pengaturan(35_000, 5, pengingatAktif = true, jamPengingat = LocalTime.of(16, 30), tawaranPengingatSelesai = true, hargaLamaDitutup = null),
+                pengaturan(),
+            )
+            tutupHargaLama(hari)
+            assertEquals(hari, pengaturan()!!.hargaLamaDitutup)
+        }
+    }
 }

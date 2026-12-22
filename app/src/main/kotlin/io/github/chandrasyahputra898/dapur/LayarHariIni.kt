@@ -101,6 +101,9 @@ import java.time.LocalDate
 /** Tanda setiap kartu menu di layar Hari Ini, untuk tes. */
 internal const val TAG_KARTU_MENU = "kartu_menu"
 
+/** Tombol Tutup baris harga lama di Hari Ini (34-Harga-Lama). */
+internal const val TAG_HARGA_LAMA_TUTUP = "harga_lama_tutup"
+
 /** Baris tawaran pengingat di Hari Ini (16-Tawaran-Pengingat). */
 internal const val TAG_TAWARAN_PENGINGAT = "tawaran_pengingat"
 

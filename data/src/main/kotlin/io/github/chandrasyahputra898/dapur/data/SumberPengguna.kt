@@ -20,6 +20,8 @@ data class Pengaturan(
     val jamPengingat: LocalTime,
     /** PG-1: tawaran pengingat di Hari Ini sudah dijawab atau ditutup, jadi tidak muncul lagi. */
     val tawaranPengingatSelesai: Boolean = false,
+    /** PS-7: tanggal baris harga lama di Hari Ini terakhir ditutup; null kalau belum pernah. */
+    val hargaLamaDitutup: LocalDate? = null,
 )
 
 /** Masa gratis (PRD 7.2 tabel masa_gratis). */
@@ -71,6 +73,9 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     suspend fun aturPengingat(aktif: Boolean) = dao.aturPengingat(aktif)
 
     suspend fun tutupTawaranPengingat() = dao.tutupTawaranPengingat()
+
+    /** PS-7: baris harga lama ditutup pada [tanggal]. */
+    suspend fun tutupHargaLama(tanggal: LocalDate): Unit = TODO()
 
     suspend fun ubahJamPengingat(jam: LocalTime) = dao.ubahJamPengingat(jam)
 

@@ -301,4 +301,21 @@ class SumberPenggunaTest {
             assertEquals(setOf(MasakanId("L1")), resepDibuka(konten))
         }
     }
+
+    @Test
+    fun `PS-7 tanggal baris harga lama ditutup diingat dan ikut terhapus bersama data ibu`() {
+        pakai {
+            simpanPengaturan(Pengaturan(uangBelanja = 30_000, anggota = 4, pengingatAktif = false, jamPengingat = LocalTime.of(16, 0)))
+            assertNull(pengaturan()!!.hargaLamaDitutup)
+            tutupHargaLama(hari)
+        }
+        assertEquals(hari, pakai { pengaturan()!!.hargaLamaDitutup })
+        pakai {
+            // Uang belanja diubah: tanggal tutup tetap.
+            ubahUangBelanja(40_000)
+            assertEquals(hari, pengaturan()!!.hargaLamaDitutup)
+            hapusDataIbu()
+            assertNull(pengaturan())
+        }
+    }
 }
