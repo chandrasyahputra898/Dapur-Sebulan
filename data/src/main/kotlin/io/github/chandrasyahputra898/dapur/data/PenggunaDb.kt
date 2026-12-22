@@ -153,6 +153,23 @@ internal abstract class PenggunaDao {
     @Upsert
     abstract suspend fun simpan(pengaturan: PengaturanEntitas)
 
+    // Perubahan satu isian hanya menulis kolomnya, supaya simpanan dari layar lain yang berjalan
+    // bersamaan tidak tertimpa nilai lama (AT-1).
+    @Query("UPDATE pengaturan SET uang_belanja = :uangBelanja")
+    abstract suspend fun ubahUangBelanja(uangBelanja: Int)
+
+    @Query("UPDATE pengaturan SET anggota = :anggota")
+    abstract suspend fun ubahAnggota(anggota: Int)
+
+    @Query("UPDATE pengaturan SET pengingat_aktif = :aktif, tawaran_pengingat_selesai = 1")
+    abstract suspend fun aturPengingat(aktif: Boolean)
+
+    @Query("UPDATE pengaturan SET tawaran_pengingat_selesai = 1")
+    abstract suspend fun tutupTawaranPengingat()
+
+    @Query("UPDATE pengaturan SET jam_pengingat = :jam")
+    abstract suspend fun ubahJamPengingat(jam: LocalTime)
+
     @Query("SELECT * FROM masa_gratis WHERE id = $BARIS_TUNGGAL")
     abstract suspend fun masaGratis(): MasaGratisEntitas?
 

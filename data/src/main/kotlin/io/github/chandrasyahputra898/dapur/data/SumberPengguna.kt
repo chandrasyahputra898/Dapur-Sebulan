@@ -62,6 +62,18 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         )
     }
 
+    /** AT-1: mengubah satu isian Pengaturan tanpa menulis ulang isian lain. */
+    suspend fun ubahUangBelanja(uangBelanja: Int) = dao.ubahUangBelanja(uangBelanja)
+
+    suspend fun ubahAnggota(anggota: Int) = dao.ubahAnggota(anggota)
+
+    /** PG-1: menyalakan atau mematikan pengingat; tawarannya ikut selesai. */
+    suspend fun aturPengingat(aktif: Boolean) = dao.aturPengingat(aktif)
+
+    suspend fun tutupTawaranPengingat() = dao.tutupTawaranPengingat()
+
+    suspend fun ubahJamPengingat(jam: LocalTime) = dao.ubahJamPengingat(jam)
+
     suspend fun masaGratis(): MasaGratis? = dao.masaGratis()?.let { MasaGratis(it.tanggalMulai, it.tanggalTerakhirDibuka) }
 
     suspend fun simpanMasaGratis(masaGratis: MasaGratis) =

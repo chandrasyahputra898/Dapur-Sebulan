@@ -169,15 +169,12 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         tawarkanPengingat(it.masaGratis()?.tanggalMulai, tanggal, atur.pengingatAktif, atur.tawaranPengingatSelesai)
     }
 
-    override suspend fun tutupTawaranPengingat() = pengguna {
-        it.pengaturan()?.let { lama -> it.simpanPengaturan(lama.copy(tawaranPengingatSelesai = true)) }
-        Unit
-    }
+    override suspend fun tutupTawaranPengingat() = pengguna { it.tutupTawaranPengingat() }
 
     override suspend fun aturPengingat(aktif: Boolean) = pengguna {
-        val lama = it.pengaturan() ?: return@pengguna
-        it.simpanPengaturan(lama.copy(pengingatAktif = aktif, tawaranPengingatSelesai = true))
-        JadwalPengingat.atur(context, aktif, lama.jamPengingat)
+        it.aturPengingat(aktif)
+        val jam = it.pengaturan()?.jamPengingat ?: return@pengguna
+        JadwalPengingat.atur(context, aktif, jam)
     }
 
     override suspend fun catatHariIniTampil() = pengguna {
@@ -196,21 +193,20 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     }
 
     override suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan): HasilPilihan =
-        ubahLaluSusunUlang(tanggal, konten) { it.copy(uangBelanja = uangBelanja) }
+        ubahLaluSusunUlang(tanggal, konten) { it.ubahUangBelanja(uangBelanja) }
 
     override suspend fun ubahAnggota(anggota: Int, tanggal: LocalDate, konten: KontenBawaan): HasilPilihan =
-        ubahLaluSusunUlang(tanggal, konten) { it.copy(anggota = anggota) }
+        ubahLaluSusunUlang(tanggal, konten) { it.ubahAnggota(anggota) }
 
     override suspend fun ubahJamPengingat(jam: LocalTime) = pengguna {
-        val lama = it.pengaturan() ?: return@pengguna
-        it.simpanPengaturan(lama.copy(jamPengingat = jam))
-        if (lama.pengingatAktif) JadwalPengingat.atur(context, aktif = true, jam = jam)
+        it.ubahJamPengingat(jam)
+        if (it.pengaturan()?.pengingatAktif == true) JadwalPengingat.atur(context, aktif = true, jam = jam)
     }
 
-    /** Menyimpan pengaturan yang diubah [ubah], lalu menyusun ulang pilihan [tanggal] (HI-19, HI-20). */
-    private suspend fun ubahLaluSusunUlang(tanggal: LocalDate, konten: KontenBawaan, ubah: (Pengaturan) -> Pengaturan): HasilPilihan = pengguna { p ->
-        val lama = checkNotNull(p.pengaturan()) { "Pertanyaan Awal belum dijawab" }
-        p.simpanPengaturan(ubah(lama))
+    /** Menyimpan satu isian lewat [ubah], lalu menyusun ulang pilihan [tanggal] (HI-19, HI-20). */
+    private suspend fun ubahLaluSusunUlang(tanggal: LocalDate, konten: KontenBawaan, ubah: suspend (SumberPengguna) -> Unit): HasilPilihan = pengguna { p ->
+        checkNotNull(p.pengaturan()) { "Pertanyaan Awal belum dijawab" }
+        ubah(p)
         // HI-16: jumlah Ganti hari itu tetap dihitung; HI-20: catatan tampil dikosongkan.
         val putaran = p.pilihanHari(tanggal, konten.konten)?.putaran ?: PUTARAN_AWAL
         p.simpanLaukTampil(tanggal, emptySet())
