@@ -1,29 +1,77 @@
 package io.github.chandrasyahputra898.dapur.data
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.room.Room
+import io.github.chandrasyahputra898.dapur.inti.Bahan
+import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.BahanResep
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
+import io.github.chandrasyahputra898.dapur.inti.Harga
+import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
 import io.github.chandrasyahputra898.dapur.inti.Konten
+import io.github.chandrasyahputra898.dapur.inti.Masakan
+import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import java.util.Locale
 
 /** Isi konten.db dalam bentuk yang dipakai :inti. */
 data class KontenBawaan(val konten: Konten, val harga: DaftarHarga)
+
+/** Nama konten.db di aset aplikasi, disalin oleh tugas Gradle :data:salinKontenDb. */
+private const val ASET_KONTEN = "konten.db"
+
+private val POLA_BERKAS_KONTEN = Regex("""konten-\d+\.db""")
 
 /**
  * konten.db bawaan aplikasi (PRD 7.1): disalin dari aset, hanya dibaca, dan diganti utuh setiap
  * kali aplikasi dipasang atau diperbarui.
  */
-class SumberKonten private constructor() : AutoCloseable {
+class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable {
     /** Semua masakan, bahan, dan harga awal. */
-    suspend fun muat(): KontenBawaan = TODO("konten.db lewat Room belum dibuat (tugas 51)")
+    suspend fun muat(): KontenBawaan {
+        val dao = db.dao()
+        val bahanResep = dao.masakanBahan().groupBy({ it.masakanId }, { BahanResep(BahanId(it.bahanId), it.jumlah) })
+        val masakan = dao.masakan().map {
+            Masakan(MasakanId(it.id), it.nama, JenisMasakan.valueOf(it.jenis.uppercase(Locale.ROOT)), bahanResep[it.id].orEmpty())
+        }
+        val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) }
+        val harga = dao.hargaAwal().associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) }
+        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga))
+    }
 
-    override fun close() = TODO("konten.db lewat Room belum dibuat (tugas 51)")
+    override fun close() = db.close()
 
     companion object {
         /** Membuka konten.db untuk pemasangan aplikasi yang sedang berjalan. */
-        fun buka(context: Context): SumberKonten = TODO("konten.db lewat Room belum dibuat (tugas 51)")
+        fun buka(context: Context): SumberKonten = buka(context, versiPasang(context))
 
-        /** [versiPasang] berubah setiap kali APK dipasang atau diperbarui. */
-        internal fun buka(context: Context, versiPasang: Long): SumberKonten =
-            TODO("konten.db lewat Room belum dibuat (tugas 51)")
+        /**
+         * [versiPasang] berubah setiap kali APK dipasang atau diperbarui. Setiap versi memakai salinan
+         * sendiri, jadi konten baru di APK selalu disalin ulang dari aset, dan salinan lama dihapus.
+         */
+        internal fun buka(context: Context, versiPasang: Long): SumberKonten {
+            val nama = berkasKonten(versiPasang)
+            context.databaseList()
+                .filter { it != nama && POLA_BERKAS_KONTEN.matches(it) }
+                .forEach { context.deleteDatabase(it) }
+            val db = Room.databaseBuilder(context, KontenDb::class.java, nama)
+                .createFromAsset(ASET_KONTEN)
+                .build()
+            return SumberKonten(db)
+        }
+
+        /** Waktu APK terakhir dipasang atau diperbarui. */
+        private fun versiPasang(context: Context): Long {
+            val pm = context.packageManager
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(context.packageName, 0)
+            }
+            return info.lastUpdateTime
+        }
     }
 }
 
