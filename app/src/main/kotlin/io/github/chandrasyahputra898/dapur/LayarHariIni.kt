@@ -1,6 +1,25 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.contentDescription
+import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
+import io.github.chandrasyahputra898.dapur.inti.IsianUang
+import io.github.chandrasyahputra898.dapur.inti.periksaUangBelanja
+import kotlinx.coroutines.launch
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,28 +86,50 @@ import java.time.LocalDate
 internal const val TAG_KARTU_MENU = "kartu_menu"
 
 /**
- * Isi tab Hari Ini di bawah judulnya (02-Hari-Ini): uang belanja dan kartu menu untuk tanggal hari
- * ini. Tombol Ubah, Ganti pilihan, Ada bahan apa, Pilih menu ini, dan Tidak doyan menyusul di tugas
- * 57, 58, 65, dan 67. Keadaan SEBAGIAN, KURANG, dan HABIS mengikuti PRD 4.5 dan layar 12, 13, dan 14.
+ * Isi tab Hari Ini di bawah judulnya (02-Hari-Ini): uang belanja dengan tombol Ubah (11-Ubah-Uang),
+ * kartu menu untuk tanggal hari ini, dan tombol Ganti pilihan (15-Ganti-Pilihan). Keadaan SEBAGIAN,
+ * KURANG, dan HABIS mengikuti PRD 4.5 dan layar 12, 13, dan 14. Tombol Ada bahan apa, Pilih menu
+ * ini, dan Tidak doyan menyusul di tugas 58, 65, dan 67.
  */
 @Composable
 internal fun IsiHariIni(
     konten: KontenBawaan,
     uangBelanja: Int,
     anggota: Int,
-    muatPilihan: suspend (LocalDate) -> HasilPilihan,
-    catatHariIniTampil: suspend () -> Unit,
+    gudang: GudangDapur,
+    onUangBerubah: (Int) -> Unit,
+    beriKabar: (String) -> Unit,
     bukaSeleraKeluarga: () -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
+    // Mencegah Ganti atau Simpan diproses dua kali karena ditekan beruntun.
+    var sibuk by remember { mutableStateOf(false) }
+    var ubahUang by rememberSaveable { mutableStateOf(false) }
+    val lingkup = rememberCoroutineScope()
+    val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal) {
-        hasil = muatPilihan(tanggal)
+        hasil = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) }
         // AW-5: masa gratis dimulai saat Hari Ini pertama kali menampilkan hasil, apa pun statusnya.
-        catatHariIniTampil()
+        withContext(Dispatchers.IO) { gudang.catatHariIniTampil() }
+    }
+    val tanggalTerkini by rememberUpdatedState(tanggal)
+    /** Menjalankan [blok] untuk tanggal saat ini; hasilnya dibuang kalau tanggal sudah berganti sebelum selesai. */
+    fun kerjakan(blok: suspend (LocalDate) -> HasilPilihan) {
+        if (sibuk) return
+        sibuk = true
+        val untuk = tanggal
+        lingkup.launch {
+            try {
+                val baru = blok(untuk)
+                if (untuk == tanggalTerkini) hasil = baru
+            } finally {
+                sibuk = false
+            }
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BarisUangBelanja(uangBelanja, anggota)
+        BarisUangBelanja(uangBelanja, anggota, onUbah = { ubahUang = true })
         when (val h = hasil) {
             is HasilPilihan.Lengkap -> h.pilihan.forEach { KartuMenu(it, konten) }
             is HasilPilihan.Sebagian -> {
@@ -106,6 +147,121 @@ internal fun IsiHariIni(
             is HasilPilihan.Habis -> SemuaTidakDoyan(h, bukaSeleraKeluarga)
             null -> Unit
         }
+        // HABIS tidak diberi Ganti: menyusun ulang tetap memberi HABIS (14-Semua-Tidak-Doyan).
+        if (hasil != null && hasil !is HasilPilihan.Habis) {
+            TombolGaris(
+                teks = stringResource(R.string.ganti_pilihan),
+                ikon = R.drawable.ikon_ganti,
+                onClick = {
+                    kerjakan { untuk ->
+                        val g = withContext(Dispatchers.IO) { gudang.gantiPilihan(untuk, konten) }
+                        if (g.diulang) beriKabar(kabarUlang)
+                        g.hasil
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            )
+        }
+    }
+    if (ubahUang) {
+        LembarUbahUang(
+            uangSekarang = uangBelanja,
+            onTutup = { ubahUang = false },
+            onSimpan = { baru ->
+                ubahUang = false
+                if (baru != uangBelanja) {
+                    kerjakan { untuk ->
+                        val h = withContext(Dispatchers.IO) { gudang.ubahUangBelanja(baru, untuk, konten) }
+                        onUangBerubah(baru)
+                        h
+                    }
+                }
+            },
+        )
+    }
+}
+
+/** 11-Ubah-Uang: lembar dari bawah untuk mengganti uang belanja sehari (HI-21). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LembarUbahUang(uangSekarang: Int, onTutup: () -> Unit, onSimpan: (Int) -> Unit) {
+    var ketikan by rememberSaveable { mutableStateOf(uangSekarang.toString()) }
+    var salah by rememberSaveable { mutableStateOf<String?>(null) }
+    val pesanKecil = stringResource(R.string.uang_terlalu_kecil, tulisRupiah(AngkaTetap.UANG_BELANJA_MIN))
+    val pesanBesar = stringResource(R.string.uang_terlalu_besar, tulisRupiah(AngkaTetap.UANG_BELANJA_MAKS))
+    ModalBottomSheet(
+        onDismissRequest = onTutup,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+        containerColor = WarnaDapur.LatarLayar,
+        dragHandle = null,
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.uang_belanja_sehari),
+                    style = HurufDapur.judulLayar.copy(fontSize = 23.sp, lineHeight = 29.sp),
+                    color = WarnaDapur.ArangLogo,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                IconButton(onClick = onTutup, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ikon_tutup),
+                        contentDescription = stringResource(R.string.tutup),
+                        tint = WarnaDapur.ArangLogo,
+                    )
+                }
+            }
+            IsianUangBelanja(
+                ketikan = ketikan,
+                salah = salah,
+                onUbah = { baru ->
+                    ketikan = baru
+                    salah = null
+                },
+            )
+            Text(text = stringResource(R.string.uang_diingat), style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup)
+            Button(
+                onClick = {
+                    when (val periksa = periksaUangBelanja(ketikan)) {
+                        is IsianUang.Sah -> onSimpan(periksa.rupiah)
+                        IsianUang.TerlaluKecil -> salah = pesanKecil
+                        IsianUang.TerlaluBesar -> salah = pesanBesar
+                    }
+                },
+                shape = SUDUT,
+                colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                Text(text = stringResource(R.string.simpan), style = HurufDapur.tombol)
+            }
+        }
+    }
+}
+
+/** Tombol putih bergaris tegas (Ubah, Ganti pilihan) sesuai Panduan Gaya. */
+@Composable
+private fun TombolGaris(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, ikon: Int? = null, keterangan: String? = null) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = SUDUT,
+        border = BorderStroke(2.dp, WarnaDapur.GarisTegas),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = WarnaDapur.Putih, contentColor = WarnaDapur.ArangLogo),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 4.dp),
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .then(if (keterangan != null) Modifier.semantics { contentDescription = keterangan } else Modifier),
+    ) {
+        if (ikon != null) {
+            Icon(painter = painterResource(ikon), contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Text(text = teks, style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold))
     }
 }
 
@@ -199,7 +355,7 @@ private fun ingatHariIni(): LocalDate {
 private const val SATU_DETIK_MS = 1_000L
 
 @Composable
-private fun BarisUangBelanja(uangBelanja: Int, anggota: Int) {
+private fun BarisUangBelanja(uangBelanja: Int, anggota: Int, onUbah: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -214,7 +370,7 @@ private fun BarisUangBelanja(uangBelanja: Int, anggota: Int) {
             tint = Color.Unspecified,
             modifier = Modifier.size(34.dp),
         )
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = pluralStringResource(R.plurals.uang_belanja_orang, anggota, anggota),
                 style = HurufDapur.keterangan.copy(fontWeight = FontWeight.SemiBold),
@@ -222,6 +378,7 @@ private fun BarisUangBelanja(uangBelanja: Int, anggota: Int) {
             )
             Text(text = tulisRupiah(uangBelanja), style = HurufDapur.judulLayar, color = WarnaDapur.ArangLogo)
         }
+        TombolGaris(teks = stringResource(R.string.ubah), keterangan = stringResource(R.string.ubah_uang_belanja), onClick = onUbah)
     }
 }
 

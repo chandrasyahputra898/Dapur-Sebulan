@@ -26,7 +26,25 @@ fun gantiPilihan(
     laukSudahTampil: Set<MasakanId>,
     laukDiKartu: Collection<MasakanId>,
     urutan: PengurutSeri,
-): HasilGanti = TODO("tugas 57")
+): HasilGanti {
+    val catatan = laukSudahTampil + laukDiKartu
+    val laukCukup = susunPasangan(
+        masakan = saringTidakDoyan(konten, tidakDoyan),
+        tanggal = tanggal,
+        uangBelanja = uangBelanja,
+        anggota = anggota,
+        konten = konten,
+        harga = harga,
+        diRumah = tersedia.diRumah,
+        riwayat = riwayat,
+        laukSudahTampil = emptySet(),
+    ).map { it.lauk }.toSet()
+    // KURANG tidak punya lauk yang cukup, jadi catatannya tidak pernah dianggap penuh.
+    val diulang = laukCukup.isNotEmpty() && catatan.containsAll(laukCukup)
+    val dipakai = if (diulang) emptySet() else catatan
+    val hasil = susunPilihan(tanggal, uangBelanja, anggota, konten, harga, tersedia, tidakDoyan, riwayat, dipakai, urutan)
+    return HasilGanti(hasil, dipakai, diulang)
+}
 
 /** Lauk di setiap kartu [this], untuk dicatat sudah tampil (HI-20). */
 val HasilPilihan.laukDiKartu: List<MasakanId>

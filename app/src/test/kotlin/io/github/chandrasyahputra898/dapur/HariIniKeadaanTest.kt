@@ -58,6 +58,8 @@ class HariIniKeadaanTest {
     private fun tampilkan(uangBelanja: Int, hasil: HasilPilihan) {
         aturan.setContent { TemaDapur { AplikasiDapur(GudangTiruan(konten, uangBelanja, hasil)) } }
         aturan.tungguTampil(judul(R.string.judul_hari_ini))
+        // Hasil dimuat di luar utas utama: tunggu sampai bagian bawahnya tampil.
+        aturan.tungguTampil(tombol(teks(if (hasil is HasilPilihan.Habis) R.string.buka_selera_keluarga else R.string.ganti_pilihan)))
         aturan.waitForIdle()
     }
 

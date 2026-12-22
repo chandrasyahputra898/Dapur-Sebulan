@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,13 +39,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
-import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 /** Empat tab utama di navigasi bawah (PRD 3). */
 enum class TabUtama(@param:StringRes val label: Int, @param:StringRes val judul: Int, @param:DrawableRes val ikon: Int) {
@@ -70,11 +72,7 @@ fun AplikasiDapur(gudang: GudangDapur) {
                 }
             },
         )
-        is Tahap.Utama -> KerangkaUtama(
-            t,
-            muatPilihan = { tanggal -> withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, t.konten) } },
-            catatHariIniTampil = { withContext(Dispatchers.IO) { gudang.catatHariIniTampil() } },
-        )
+        is Tahap.Utama -> KerangkaUtama(t, gudang, onUangBerubah = { tahap = t.copy(uangBelanja = it) })
     }
 }
 
@@ -88,18 +86,23 @@ private sealed interface Tahap {
 }
 
 @Composable
-private fun KerangkaUtama(
-    utama: Tahap.Utama,
-    muatPilihan: suspend (LocalDate) -> HasilPilihan,
-    catatHariIniTampil: suspend () -> Unit,
-) {
+private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah: (Int) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
     // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
     // dari Hari Ini, aplikasi ditutup seperti biasa.
     BackHandler(enabled = tab != TabUtama.HARI_INI) { tab = TabUtama.HARI_INI }
+    val kabar = remember { SnackbarHostState() }
+    val lingkup = rememberCoroutineScope()
 
     Scaffold(
         containerColor = WarnaDapur.LatarLayar,
+        snackbarHost = {
+            SnackbarHost(kabar) { data ->
+                Snackbar(containerColor = WarnaDapur.ArangLogo, contentColor = WarnaDapur.Putih, shape = RoundedCornerShape(16.dp)) {
+                    Text(text = data.visuals.message, style = HurufDapur.isi)
+                }
+            }
+        },
         bottomBar = {
             NavigationBar(containerColor = WarnaDapur.Putih) {
                 TabUtama.entries.forEach { t ->
@@ -131,7 +134,12 @@ private fun KerangkaUtama(
             KepalaTab(judul = stringResource(tab.judul))
             when (tab) {
                 TabUtama.HARI_INI -> IsiHariIni(
-                    utama.konten, utama.uangBelanja, utama.anggota, muatPilihan, catatHariIniTampil,
+                    konten = utama.konten,
+                    uangBelanja = utama.uangBelanja,
+                    anggota = utama.anggota,
+                    gudang = gudang,
+                    onUangBerubah = onUangBerubah,
+                    beriKabar = { pesan -> lingkup.launch { kabar.showSnackbar(pesan) } },
                     // Selera Keluarga dibangun di tahap 3 sebagai bagian Pengaturan (tugas 68).
                     bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
                 )

@@ -114,6 +114,7 @@ fun pasanganKontras(): List<PasanganKontras> = with(WarnaDapur) {
         PasanganKontras("pilihan terpilih", HijauSebulan, LatarHijauTerpilih, teksBesar = false),
         PasanganKontras("pesan isian salah", CokelatTepiPanci, LatarLayar, teksBesar = false),
         PasanganKontras("kotak uang kurang", ArangLogo, KuningLembut, teksBesar = false),
+        PasanganKontras("kabar singkat", Putih, ArangLogo, teksBesar = false),
     )
 }
 

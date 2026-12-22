@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -103,7 +104,12 @@ class UbahDanGantiTest {
 
     private fun tombolGanti() = aturan.onNode(tombol(teks(R.string.ganti_pilihan)))
 
-    private fun uangTampil(rupiah: Int) = aturan.onNodeWithText(tulisRupiah(rupiah)).assertIsDisplayed()
+    /** Angka di baris uang belanja, bukan isian di lembar Ubah. */
+    private fun uangTampil(rupiah: Int) {
+        val baris = hasText(tulisRupiah(rupiah)) and hasSetTextAction().not()
+        aturan.tungguTampil(baris)
+        aturan.onNode(baris).assertIsDisplayed()
+    }
 
     @Test
     fun `T-HI-14 uang diubah dari 40_000 ke 20_000, pilihan berubah, dan 20_000 masih tersimpan besoknya`() {
@@ -204,7 +210,7 @@ class UbahDanGantiTest {
                 tombolGanti().performClick()
                 tungguKartu(kartu(g.hasil))
                 if (!g.diulang) aturan.onAllNodesWithText(teks(R.string.kabar_ulang_dari_awal)).assertCountEquals(0)
-                else aturan.tungguTampil(androidx.compose.ui.test.hasText(teks(R.string.kabar_ulang_dari_awal)))
+                else aturan.tungguTampil(hasText(teks(R.string.kabar_ulang_dari_awal)))
                 assertEquals("putaran setelah Ganti ke-${i + 1}", i + 1, pakaiPengguna { it.pilihanHari(hari, konten.konten) }!!.putaran)
             }
         }

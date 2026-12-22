@@ -59,8 +59,11 @@ internal fun ComposeTestRule.periksaMt7(tempat: String) {
         .forEach { (isi, ukuran) -> assertTrue("\"$isi\" ${ukuran}sp di $tempat", ukuran >= 16f) }
     val minimal = with(density) { 48f * density } - 0.5f
     onAllNodes(hasClickAction()).fetchSemanticsNodes().forEach { node ->
+        // Tombol di bawah layar yang perlu digulir terpotong menjadi 0x0 di touchBoundsInRoot,
+        // jadi ukuran aslinya (tanpa potongan) juga diterima.
         val b = node.touchBoundsInRoot
-        assertTrue("area sentuh ${b.width}x${b.height}px di $tempat", b.width >= minimal && b.height >= minimal)
+        val cukup = (b.width >= minimal && b.height >= minimal) || (node.size.width >= minimal && node.size.height >= minimal)
+        assertTrue("area sentuh ${node.size.width}x${node.size.height}px di $tempat", cukup)
     }
 }
 

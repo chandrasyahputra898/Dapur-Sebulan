@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dua panah berputar untuk Ganti pilihan, dari Desain/Berkas HTML/15-Ganti-Pilihan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M20,11a8,8 0,0 0,-14.5 -4L3,9.5M3,4v5.5h5.5M4,13a8,8 0,0 0,14.5 4l2.5,-2.5M21,20v-5.5h-5.5"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
