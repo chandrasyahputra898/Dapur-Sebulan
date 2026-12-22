@@ -1,14 +1,17 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import androidx.test.core.app.ActivityScenario
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -64,6 +67,24 @@ class ModeGelapTest {
         bukaAplikasi().use { layar ->
             assertEquals(Color(0xFF1C1916) to Color(0xFF2A2520), warnaHariIni(layar))
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-night")
+    fun `GL tulisan Dapur Sebulan terbaca di latar gelap`() {
+        val gambar = BitmapFactory.decodeResource(konteks.resources, R.drawable.nama_aplikasi)
+        val latar = Color(0xFF1C1916)
+        var terburuk = Double.MAX_VALUE
+        for (y in 0 until gambar.height) for (x in 0 until gambar.width) {
+            val p = gambar.getPixel(x, y)
+            // Hanya badan huruf; tepi yang setengah tembus pandang tidak dihitung.
+            if (android.graphics.Color.alpha(p) < 250) continue
+            val w = Color(p)
+            val (terang, gelap) = listOf(w.luminance(), latar.luminance()).sortedDescending()
+            terburuk = minOf(terburuk, (terang + 0.05) / (gelap + 0.05))
+        }
+        // Tulisan besar dan tebal: minimal 3:1 (MT-7).
+        assertTrue("kontras terendah ${"%.2f".format(terburuk)}", terburuk >= 3.0)
     }
 
     @Test
