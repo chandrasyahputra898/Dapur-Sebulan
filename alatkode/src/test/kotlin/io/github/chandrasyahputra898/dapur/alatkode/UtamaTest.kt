@@ -25,7 +25,8 @@ class UtamaTest {
         assertTrue(ringkasan, ringkasan.contains("1 kode baru"))
         val berkasKode = akar.resolve("kode").listDirectoryEntries()
         assertEquals(2, berkasKode.size)
-        assertEquals(4, berkasKode.sumOf { Files.readAllLines(it).size })
+        // Dua kepala ditambah tiga kode.
+        assertEquals(5, berkasKode.sumOf { Files.readAllLines(it).size })
     }
 
     @Test

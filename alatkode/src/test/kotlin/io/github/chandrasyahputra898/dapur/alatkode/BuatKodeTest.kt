@@ -82,10 +82,9 @@ class BuatKodeTest {
     }
 
     @Test
-    fun `BY-12 daftar kode tidak ditulis ke tempat yang bisa ikut ter-commit`() {
+    fun `BY-12 nama berkas daftar kode diabaikan git di folder mana pun di repositori`() {
         val hasil = susunKode(YearMonth.of(2027, 1), 1, emptyList(), acak)
-        val gagal = runCatching { tulisKode(akarRepo.resolve("konten/uji-kode-bocor"), hasil.baru) }
-        assertTrue(gagal.isFailure)
-        assertFalse(Files.exists(akarRepo.resolve("konten/uji-kode-bocor")))
+        val nama = tulisKode(folder.root.toPath(), hasil.baru).fileName.toString()
+        listOf("konten", "app/src/main/assets", "").forEach { pastikanDiabaikanGit(akarRepo.resolve(it).resolve(nama)) }
     }
 }
