@@ -1,12 +1,58 @@
 package io.github.chandrasyahputra898.dapur.inti
 
-@Suppress("UNUSED_PARAMETER")
-internal fun nilaiMenu(masakan: List<MasakanId>, konten: Konten, tersedia: BahanTersedia): Int = TODO("HI-11")
+/**
+ * HI-11: 2 poin untuk setiap bahan di rumah yang terpakai dan 1 poin untuk setiap bahan dijual.
+ * Bahan yang dicentang di keduanya dihitung sebagai bahan di rumah. Setiap bahan dihitung sekali
+ * per menu. Bumbu dapur tidak memberi poin.
+ */
+internal fun nilaiMenu(masakan: List<MasakanId>, konten: Konten, tersedia: BahanTersedia): Int {
+    val bumbuDapur = konten.bahan.filter { it.bumbuDapur }.map { it.id }.toSet()
+    val bahanTerpakai = konten.masakan
+        .filter { it.id in masakan }
+        .flatMap { m -> m.bahan.map { it.bahan } }
+        .toSet() - bumbuDapur
+    return bahanTerpakai.sumOf { bahan ->
+        when (bahan) {
+            in tersedia.diRumah -> AngkaTetap.POIN_DI_RUMAH
+            in tersedia.dijual -> AngkaTetap.POIN_DIJUAL
+            else -> 0
+        }
+    }
+}
 
-@Suppress("UNUSED_PARAMETER")
+/**
+ * Memilih sampai tiga pasangan, satu per satu tanpa menghitung ulang pilihan sebelumnya.
+ *
+ * - HI-15: lauk wajib berbeda; sayur yang belum terpakai didahulukan, dan baru diulang kalau tidak
+ *   ada lagi. Syarat ini didahulukan daripada nilai.
+ * - HI-12: pilihan pertama batas atas terendah, seri diputus dengan nilai tertinggi.
+ * - HI-13: pilihan kedua dan ketiga nilai tertinggi; biaya tidak dipakai.
+ * - HI-16: seri terakhir diputus dengan [urutan], lauk dulu lalu sayur.
+ *
+ * Pemilihan berhenti kalau tidak ada lagi pasangan dengan lauk yang belum terpilih.
+ */
 internal fun pilihPasangan(
     pasangan: List<Pasangan>,
     konten: Konten,
     tersedia: BahanTersedia,
     urutan: PengurutSeri,
-): List<Pasangan> = TODO("HI-12, HI-13, HI-15, HI-16")
+): List<Pasangan> {
+    val nilai = pasangan.associateWith { nilaiMenu(listOf(it.lauk, it.sayur), konten, tersedia) }
+    val seri = compareBy<Pasangan>({ urutan.peringkat(it.lauk) }, { urutan.peringkat(it.sayur) })
+    val pertama = compareBy<Pasangan> { it.biaya.atas }.thenByDescending { nilai.getValue(it) }.then(seri)
+    val berikutnya = compareByDescending<Pasangan> { nilai.getValue(it) }.then(seri)
+
+    val terpilih = mutableListOf<Pasangan>()
+    while (terpilih.size < AngkaTetap.JUMLAH_PILIHAN) {
+        val laukTerpakai = terpilih.map { it.lauk }.toSet()
+        val sayurTerpakai = terpilih.map { it.sayur }.toSet()
+        val kandidat = pasangan.filter { it.lauk !in laukTerpakai }
+        if (kandidat.isEmpty()) break
+        val sayurBaru = kandidat.filter { it.sayur !in sayurTerpakai }.ifEmpty { kandidat }
+        terpilih += sayurBaru.minWith(if (terpilih.isEmpty()) pertama else berikutnya)
+    }
+    return terpilih
+}
+
+/** Peringkat pemutus seri: makin kecil makin didahulukan; yang tidak ada di daftar paling akhir. */
+private fun PengurutSeri.peringkat(id: MasakanId): Int = urutan.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it }
