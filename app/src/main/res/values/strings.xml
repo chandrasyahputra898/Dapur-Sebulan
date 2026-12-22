@@ -208,4 +208,23 @@
     <string name="pengingat_setiap_hari">Setiap hari jam %1$s</string>
     <string name="izin_notifikasi_belum">Izin notifikasi belum dibuka, jadi pengingatnya belum bisa menyala.</string>
     <string name="buka_pengaturan_hp">Buka pengaturan HP</string>
+    <!-- Pengaturan (60-Pengaturan, AT-1, AT-2). -->
+    <string name="keluarga_dan_belanja">Keluarga dan belanja</string>
+    <string name="masak_untuk">Masak untuk</string>
+    <string name="jam_pengingat">Jam pengingat</string>
+    <string name="bagian_aplikasi">Aplikasi</string>
+    <string name="versi_aplikasi">Versi aplikasi</string>
+    <string name="versi_dan_harga">Versi %1$s, harga %2$s</string>
+    <string name="versi_saja">Versi %1$s</string>
+    <string name="hubungi_bantuan">Hubungi bantuan</string>
+    <string name="subjek_bantuan">Bantuan Dapur Sebulan versi %1$s</string>
+    <string name="tidak_ada_aplikasi_email">Tidak ada aplikasi email. Tulis ke %1$s.</string>
+    <string name="kebijakan_privasi">Kebijakan privasi</string>
+    <string name="privasi_tanpa_data_pribadi">Dapur Sebulan tidak meminta nama, nomor HP, kontak, lokasi, kamera, atau akses penyimpanan.</string>
+    <string name="privasi_tanpa_internet">Uang belanja, jumlah anggota, selera keluarga, harga yang Ibu ubah, menu yang dimasak, dan simpanan resep disimpan di HP ini saja. Aplikasi ini tidak memakai internet dan tidak mengirim isian Ibu ke mana pun.</string>
+    <string name="privasi_tanpa_pelacak">Tidak ada iklan, analitik, atau pelacak.</string>
+    <string name="privasi_cadangan">Kalau cadangan Google di HP Ibu menyala, Android ikut mencadangkan isian ini ke akun Google Ibu sendiri, supaya bisa dipindah ke HP baru.</string>
+    <string name="privasi_tautan">Tautan resep yang Ibu simpan dibuka di aplikasi atau browser lain, yang punya aturan privasinya sendiri.</string>
+    <string name="privasi_notifikasi">Pengingat sore hanya memakai izin notifikasi dan bisa dimatikan kapan saja di Pengaturan.</string>
+    <string name="privasi_kontak">Ada pertanyaan? Tulis ke %1$s.</string>
 </resources>

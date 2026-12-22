@@ -49,6 +49,8 @@ android {
 
     buildFeatures {
         compose = true
+        // Nomor versi untuk Pengaturan dan email bantuan (AT-2).
+        buildConfig = true
     }
 
     // Tes tampilan berjalan di JVM lewat Robolectric dan perlu sumber daya serta aset (konten.db).
