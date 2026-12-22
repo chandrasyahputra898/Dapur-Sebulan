@@ -74,6 +74,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
 
     suspend fun ubahJamPengingat(jam: LocalTime) = dao.ubahJamPengingat(jam)
 
+    /**
+     * AT-2: menghapus semua data ibu. Masa gratis, aktivasi, dan resep yang pernah dibuka tetap ada,
+     * supaya penghapusan tidak mengulang masa gratis dan tidak mengunci resep yang sudah terbuka.
+     */
+    suspend fun hapusDataIbu(): Unit = TODO("tugas 79")
+
     suspend fun masaGratis(): MasaGratis? = dao.masaGratis()?.let { MasaGratis(it.tanggalMulai, it.tanggalTerakhirDibuka) }
 
     suspend fun simpanMasaGratis(masaGratis: MasaGratis) =

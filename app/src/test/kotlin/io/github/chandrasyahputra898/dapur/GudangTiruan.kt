@@ -52,6 +52,8 @@ internal class GudangTiruan(
 
     override suspend fun ubahJamPengingat(jam: LocalTime) = Unit
 
+    override suspend fun hapusSemuaData() = Unit
+
     override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
 
     override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu) = daftar

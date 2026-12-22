@@ -66,6 +66,9 @@ interface GudangDapur {
     /** AT-1: jam pengingat diubah; kalau pengingat menyala, jadwalnya ikut berubah (PG-3). */
     suspend fun ubahJamPengingat(jam: LocalTime)
 
+    /** AT-2: semua data ibu dihapus dan pengingat dihentikan; aktivasi dan masa gratis tetap. */
+    suspend fun hapusSemuaData()
+
     /** Tombol Ganti Pilihan (HI-20): lauk di kartu dicatat sudah tampil, lalu pilihan disusun lagi. */
     suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan): HasilGanti
 
@@ -197,6 +200,8 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     override suspend fun ubahAnggota(anggota: Int, tanggal: LocalDate, konten: KontenBawaan): HasilPilihan =
         ubahLaluSusunUlang(tanggal, konten) { it.ubahAnggota(anggota) }
+
+    override suspend fun hapusSemuaData(): Unit = TODO("tugas 79")
 
     override suspend fun ubahJamPengingat(jam: LocalTime) = pengguna {
         it.ubahJamPengingat(jam)

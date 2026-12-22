@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.chandrasyahputra898.dapur.inti.Bahan
 import io.github.chandrasyahputra898.dapur.inti.BahanId
@@ -17,6 +18,7 @@ import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -242,5 +244,48 @@ class SumberPenggunaTest {
         // Memulihkan dua kali tidak menggandakan.
         pakai { pulihkanSimpanan(dua) }
         assertEquals(semua, pakai { simpanan() })
+    }
+
+    @Test
+    fun `AT-2 hapus data ibu menyisakan masa gratis, aktivasi, dan resep yang pernah dibuka`() {
+        val gratis = MasaGratis(hari, hari.plusDays(9))
+        pakai {
+            simpanPengaturan(Pengaturan(uangBelanja = 30_000, anggota = 5, pengingatAktif = true, jamPengingat = LocalTime.of(16, 0)))
+            simpanMasaGratis(gratis)
+            simpanPilihanHari(PilihanHari(hari, 0, listOf(PilihanTersimpan(0, MasakanId("L1"), MasakanId("S1"), null))))
+            simpanLaukTampil(hari, setOf(MasakanId("L1")))
+            catatMasak(MenuDimasak(hari, MasakanId("L1"), MasakanId("S1")))
+            ubahCentang(hari, BahanId("tongkol"), true)
+            ubahTidakDoyan(MasakanId("L2"), true)
+            ubahTidakDoyanBahan(BahanId("kangkung"), true)
+            ubahDiRumah(hari.plusDays(1), BahanId("tempe"), true)
+            simpanHargaIbu(BahanId("tongkol"), 9_000, hari)
+            simpanTautan("https://contoh.id/sayur", "Sayur", hari)
+            catatResepDibuka(MasakanId("L1"))
+        }
+        val db = Room.databaseBuilder(context, PenggunaDb::class.java, BERKAS_PENGGUNA).build()
+        try {
+            runBlocking { db.dao().simpanAktivasi(AktivasiEntitas(sidik = "sidik-uji", tanggalAktif = hari)) }
+        } finally {
+            db.close()
+        }
+
+        pakai { hapusDataIbu() }
+
+        pakai {
+            assertNull(pengaturan())
+            assertNull(pilihanHari(hari, konten))
+            assertEquals(emptySet<MasakanId>(), laukTampil(hari, konten))
+            assertEquals(emptyList<MenuDimasak>(), riwayat(konten))
+            assertEquals(emptySet<BahanId>(), centangBelanja(hari, konten))
+            assertEquals(TidakDoyan(), tidakDoyan(konten))
+            assertEquals(BahanTersedia(), bahanTersedia(hari.plusDays(1), konten))
+            assertEquals(emptyMap<BahanId, Int>(), hargaIbu(konten))
+            assertEquals(emptyList<Simpanan>(), simpanan())
+            // Yang tidak ikut terhapus: masa gratis tidak mulai lagi, aktivasi tetap, resep yang sudah terbuka tetap terbuka.
+            assertEquals(gratis, masaGratis())
+            assertTrue(sudahAktif())
+            assertEquals(setOf(MasakanId("L1")), resepDibuka(konten))
+        }
     }
 }

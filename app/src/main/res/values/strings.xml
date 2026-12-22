@@ -219,6 +219,12 @@
     <string name="subjek_bantuan">Bantuan Dapur Sebulan versi %1$s</string>
     <string name="tidak_ada_aplikasi_email">Tidak ada aplikasi email. Tulis ke %1$s.</string>
     <string name="kebijakan_privasi">Kebijakan privasi</string>
+    <string name="hapus_semua_data_saya">Hapus semua data saya</string>
+    <string name="hapus_semua_data_judul">Hapus semua data?</string>
+    <string name="hapus_data_hilang">Uang belanja, selera, harga dari Ibu, dan simpanan akan hilang dan tidak bisa dikembalikan.</string>
+    <string name="hapus_data_tetap">Aktivasi dan sisa masa gratis tetap ada.</string>
+    <string name="ya_hapus_semua">Ya, hapus semua</string>
+    <string name="data_sudah_dihapus">Semua data sudah dihapus.</string>
     <string name="privasi_tanpa_data_pribadi">Dapur Sebulan tidak meminta nama, nomor HP, kontak, lokasi, kamera, atau akses penyimpanan.</string>
     <string name="privasi_tanpa_internet">Uang belanja, jumlah anggota, selera keluarga, harga yang Ibu ubah, menu yang dimasak, dan simpanan resep disimpan di HP ini saja. Aplikasi ini tidak memakai internet dan tidak mengirim isian Ibu ke mana pun.</string>
     <string name="privasi_tanpa_pelacak">Tidak ada iklan, analitik, atau pelacak.</string>
