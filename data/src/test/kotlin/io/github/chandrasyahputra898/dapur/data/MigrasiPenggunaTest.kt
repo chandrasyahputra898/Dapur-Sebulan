@@ -124,4 +124,21 @@ class MigrasiPenggunaTest {
             assertEquals("$nama ada setelah pembaruan", true, nama in ada)
         }
     }
+
+    @Test
+    fun `T-DT-1 skema 2 dibuka versi baru, pengaturan tetap dan tawaran pengingat belum selesai`() {
+        buatBerkasLama(
+            2,
+            listOf(
+                "INSERT INTO pengaturan VALUES (1, 35000, 5, 0, '15:00')",
+                "INSERT INTO simpanan VALUES (1, 'https://contoh.id/resep', 'Resep contoh', '2027-01-30')",
+            ),
+        )
+        pakai {
+            assertEquals(Pengaturan(35_000, 5, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0), tawaranPengingatSelesai = false), pengaturan())
+            assertEquals(listOf("https://contoh.id/resep"), simpanan().map { it.tautan })
+            simpanPengaturan(pengaturan()!!.copy(tawaranPengingatSelesai = true))
+            assertEquals(true, pengaturan()!!.tawaranPengingatSelesai)
+        }
+    }
 }

@@ -66,4 +66,19 @@ class PengingatTest {
         assertFalse(boleh(tujuan = hari.minusDays(1)))
         assertFalse(boleh(tujuan = hari.plusDays(1)))
     }
+
+    @Test
+    fun `PG-1 tawaran pengingat hanya pada hari kedua`() {
+        assertFalse(tawarkanPengingat(mulai, mulai, pengingatAktif = false, tawaranSelesai = false))
+        assertTrue(tawarkanPengingat(mulai, mulai.plusDays(1), pengingatAktif = false, tawaranSelesai = false))
+        assertFalse(tawarkanPengingat(mulai, mulai.plusDays(2), pengingatAktif = false, tawaranSelesai = false))
+        assertFalse(tawarkanPengingat(null, mulai, pengingatAktif = false, tawaranSelesai = false))
+    }
+
+    @Test
+    fun `PG-1 tawaran tidak muncul lagi setelah dijawab, ditutup, atau pengingat sudah menyala`() {
+        val hariKedua = mulai.plusDays(1)
+        assertFalse(tawarkanPengingat(mulai, hariKedua, pengingatAktif = false, tawaranSelesai = true))
+        assertFalse(tawarkanPengingat(mulai, hariKedua, pengingatAktif = true, tawaranSelesai = false))
+    }
 }

@@ -197,4 +197,15 @@
         <item quantity="other">%d ditandai</item>
     </plurals>
     <string name="belum_ada_ditandai">Belum ada yang ditandai</string>
+    <!-- Pengingat sore (PG-1, PG-2; layar 16, 60, 61). -->
+    <string name="tawaran_pengingat">Mau diingatkan tiap sore?</string>
+    <string name="mau">Mau</string>
+    <string name="pengingat_menyala">Pengingat sore menyala.</string>
+    <string name="izin_ditolak_kabar">Izin notifikasi belum dibuka. Nyalakan lagi dari Pengaturan.</string>
+    <string name="judul_pengingat">Pengingat</string>
+    <string name="ingatkan_tiap_sore">Ingatkan tiap sore</string>
+    <string name="pengingat_mati">Mati</string>
+    <string name="pengingat_setiap_hari">Setiap hari jam %1$s</string>
+    <string name="izin_notifikasi_belum">Izin notifikasi belum dibuka, jadi pengingatnya belum bisa menyala.</string>
+    <string name="buka_pengaturan_hp">Buka pengaturan HP</string>
 </resources>

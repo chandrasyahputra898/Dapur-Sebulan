@@ -33,3 +33,9 @@ fun bolehKirimPengingat(
     gratisAktif: Boolean,
     sudahBeli: Boolean,
 ): Boolean = aktif && tanggalTujuan == hariIni && !menuSudahDipilih && (gratisAktif || sudahBeli)
+
+/**
+ * PG-1: tawaran pengingat di Hari Ini muncul hanya pada hari kedua sejak [tanggalMulai] (hari Hari Ini
+ * pertama tampil), selama pengingat belum aktif dan tawarannya belum dijawab atau ditutup.
+ */
+fun tawarkanPengingat(tanggalMulai: LocalDate?, hariIni: LocalDate, pengingatAktif: Boolean, tawaranSelesai: Boolean): Boolean = TODO()

@@ -93,6 +93,9 @@ import java.time.LocalDate
 /** Tanda setiap kartu menu di layar Hari Ini, untuk tes. */
 internal const val TAG_KARTU_MENU = "kartu_menu"
 
+/** Baris tawaran pengingat di Hari Ini (16-Tawaran-Pengingat). */
+internal const val TAG_TAWARAN_PENGINGAT = "tawaran_pengingat"
+
 /**
  * Isi tab Hari Ini di bawah judulnya (02-Hari-Ini): uang belanja dengan tombol Ubah (11-Ubah-Uang),
  * kartu menu untuk tanggal hari ini, dan tombol Ganti pilihan (15-Ganti-Pilihan). Keadaan SEBAGIAN,

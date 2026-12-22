@@ -18,6 +18,8 @@ data class Pengaturan(
     val anggota: Int,
     val pengingatAktif: Boolean,
     val jamPengingat: LocalTime,
+    /** PG-1: tawaran pengingat di Hari Ini sudah dijawab atau ditutup, jadi tidak muncul lagi. */
+    val tawaranPengingatSelesai: Boolean = false,
 )
 
 /** Masa gratis (PRD 7.2 tabel masa_gratis). */
