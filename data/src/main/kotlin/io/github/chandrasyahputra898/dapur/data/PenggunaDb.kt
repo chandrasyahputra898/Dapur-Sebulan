@@ -248,6 +248,12 @@ internal abstract class PenggunaDao {
     @Query("SELECT * FROM harga_ibu")
     abstract suspend fun hargaIbu(): List<HargaIbuEntitas>
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun catatResepDibuka(resep: ResepDibukaEntitas)
+
+    @Query("SELECT * FROM resep_dibuka")
+    abstract suspend fun resepDibuka(): List<ResepDibukaEntitas>
+
     @Upsert
     abstract suspend fun simpanHargaIbu(harga: HargaIbuEntitas)
 

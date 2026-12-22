@@ -65,18 +65,32 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
     /** Semua masakan, bahan, dan harga awal. */
     suspend fun muat(): KontenBawaan {
         val dao = db.dao()
-        val bahanResep = dao.masakanBahan().groupBy({ it.masakanId }, { BahanResep(BahanId(it.bahanId), it.jumlah) })
+        val barisBahanResep = dao.masakanBahan()
+        val bahanResep = barisBahanResep.groupBy({ it.masakanId }, { BahanResep(BahanId(it.bahanId), it.jumlah) })
+        val pengganti = barisBahanResep.filter { !it.pengganti.isNullOrBlank() }
+            .groupBy({ it.masakanId }, { BahanId(it.bahanId) to it.pengganti!!.trim() })
+        val langkah = dao.langkah().groupBy({ it.masakanId }, { it.teks })
         val barisMasakan = dao.masakan()
         val masakan = barisMasakan.map {
             Masakan(MasakanId(it.id), it.nama, JenisMasakan.valueOf(it.jenis.uppercase(Locale.ROOT)), bahanResep[it.id].orEmpty())
         }
-        val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur, KelompokBahan.dariTeks(it.kelompok), it.satuanPasar) }
+        val barisBahan = dao.bahan()
+        val satuanDasar = barisBahan.associate { BahanId(it.id) to SatuanDasar.dariTeks(it.satuanDasar) }
+        val resep = barisMasakan.associate {
+            MasakanId(it.id) to IsiResep(
+                langkah = langkah[it.id].orEmpty(),
+                asalDaerah = it.asalDaerah,
+                alergen = it.alergen.split(',').map(String::trim).filter(String::isNotEmpty),
+                pengganti = pengganti[it.id].orEmpty().toMap(),
+            )
+        }
+        val bahan = barisBahan.map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur, KelompokBahan.dariTeks(it.kelompok), it.satuanPasar) }
         val barisHarga = dao.hargaAwal()
         val harga = barisHarga.associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) }
         val tanggalHarga = barisHarga.maxOfOrNull { LocalDate.parse(it.tanggal) }
         val foto = barisMasakan.associate { MasakanId(it.id) to it.foto }
         val info = barisMasakan.associate { MasakanId(it.id) to InfoMasakan(it.waktuMenit, it.pedas) }
-        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto, info, tanggalHarga)
+        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto, info, tanggalHarga, resep, satuanDasar)
     }
 
     override fun close() = db.close()

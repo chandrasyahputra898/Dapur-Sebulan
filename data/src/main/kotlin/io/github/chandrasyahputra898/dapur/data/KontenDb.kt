@@ -69,6 +69,9 @@ internal interface KontenDao {
     @Query("SELECT * FROM masakan_bahan ORDER BY rowid")
     suspend fun masakanBahan(): List<MasakanBahanEntitas>
 
+    @Query("SELECT * FROM langkah ORDER BY masakan_id, urutan")
+    suspend fun langkah(): List<LangkahEntitas>
+
     @Query("SELECT * FROM bahan ORDER BY rowid")
     suspend fun bahan(): List<BahanEntitas>
 
