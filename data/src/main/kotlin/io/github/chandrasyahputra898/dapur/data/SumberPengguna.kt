@@ -115,6 +115,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         return BahanTersedia(diRumah = jenis(TERSEDIA_RUMAH), dijual = jenis(TERSEDIA_DIJUAL))
     }
 
+    /** BA-4: centang "Sudah ada di rumah", berlaku sejak [tanggal] sampai bahannya dimasak. */
+    suspend fun ubahDiRumah(tanggal: LocalDate, bahan: BahanId, ada: Boolean): Unit = TODO()
+
+    /** BA-3: centang "Dijual hari ini", hanya untuk [tanggal]. */
+    suspend fun ubahDijual(tanggal: LocalDate, bahan: BahanId, dijual: Boolean): Unit = TODO()
+
     suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> =
         konten.idBahan().let { ada -> dao.hargaIbu().filter { it.bahanId in ada }.associate { BahanId(it.bahanId) to it.harga } }
 
