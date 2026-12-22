@@ -2,9 +2,10 @@ package io.github.chandrasyahputra898.dapur.inti
 
 /**
  * HI-17: setelah ketiga pasangan terpilih, tambahkan satu pelengkap untuk pilihan kedua lalu
- * ketiga kalau batas atas totalnya masih cukup. Pilih yang nilai menunya tertinggi (seri diputus
- * [urutan]), tidak boleh sama di dua pilihan, dan tetap ditambahkan walaupun nilainya tidak
- * bertambah. Pilihan pertama tidak diberi pelengkap. Pelengkap tidak dijeda (HI-10).
+ * ketiga kalau batas atas totalnya, setelah dibulatkan untuk tampil (T-HI-P1), masih cukup. Pilih
+ * yang nilai menunya tertinggi (seri diputus [urutan]), tidak boleh sama di dua pilihan, dan tetap
+ * ditambahkan walaupun nilainya tidak bertambah. Pilihan pertama tidak diberi pelengkap. Pelengkap
+ * tidak dijeda (HI-10).
  */
 internal fun tambahPelengkap(
     pasangan: List<Pasangan>,
@@ -26,7 +27,7 @@ internal fun tambahPelengkap(
             .mapNotNull { pel ->
                 val menu = listOf(p.lauk, p.sayur, pel.id)
                 val biaya = hitungBelanja(menu, anggota, konten, harga, tersedia.diRumah).biaya
-                if (biaya.atas > uangBelanja) null else CalonPelengkap(pel.id, biaya, nilaiMenu(menu, konten, tersedia))
+                if (bulatkanAtasTampil(biaya.atas) > uangBelanja) null else CalonPelengkap(pel.id, biaya, nilaiMenu(menu, konten, tersedia))
             }
             .minWithOrNull(compareByDescending<CalonPelengkap> { it.nilai }.thenBy { urutan.peringkat(it.id) })
             ?: return@mapIndexed tanpaPelengkap

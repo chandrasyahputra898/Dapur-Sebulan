@@ -26,6 +26,8 @@ internal fun saringTidakDoyan(konten: Konten, tidakDoyan: TidakDoyan): List<Masa
 
 /**
  * HI-8: semua pasangan lauk dan sayur dari [masakan] yang batas atasnya tidak melebihi uang belanja.
+ * Yang dibandingkan batas atas setelah dibulatkan untuk tampil (HI-6), supaya angka di layar tidak
+ * pernah melebihi uang belanja (T-HI-P1).
  * HI-9 dan HI-10: setiap pasangan diberi kelompok. Masakan yang dimasak pada tanggal D dijeda sampai
  * D+9; yang dihitung tanggal masak terakhir. Pelengkap di riwayat tidak dijeda.
  */
@@ -47,7 +49,7 @@ internal fun susunPasangan(
     return lauk.flatMap { l ->
         sayur.mapNotNull { s ->
             val biaya = hitungBelanja(listOf(l.id, s.id), anggota, konten, harga, diRumah).biaya
-            if (biaya.atas > uangBelanja) return@mapNotNull null
+            if (bulatkanAtasTampil(biaya.atas) > uangBelanja) return@mapNotNull null
             val dimasakTerakhir = listOfNotNull(masihDijeda[l.id], masihDijeda[s.id]).maxOrNull()
             Pasangan(
                 lauk = l.id,
