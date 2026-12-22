@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // Modul data: konten.db (hanya dibaca) dan pengguna.db (milik ibu), PRD bagian 7.
 plugins {
     alias(libs.plugins.android.library)
+    // Room membuat kode basis data dari anotasi lewat KSP.
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -27,6 +29,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
+
+    // Robolectric membaca konten.db dari aset, jadi tes unit perlu aset dan sumber daya Android.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
@@ -38,5 +45,42 @@ kotlin {
 dependencies {
     api(project(":inti"))
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+    // Room (PRD 9): konten.db bawaan dan pengguna.db. Memakai SQLite bawaan Android, tanpa kode native.
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
+    // Room sungguhan di JVM (PRD 11): Robolectric menjalankan SQLite Android tanpa emulator.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.core)
+}
+
+/**
+ * Menyalin konten.db hasil :alatkonten:buatKontenDb (yang lulus pemeriksaan PRD 8) ke folder aset
+ * buatan, supaya ikut sebagai berkas bawaan aplikasi (PRD 7.1).
+ */
+abstract class SalinKontenDb : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val kontenDb: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val folderAset: DirectoryProperty
+
+    @TaskAction
+    fun salin() {
+        val tujuan = folderAset.get().asFile
+        tujuan.deleteRecursively()
+        tujuan.mkdirs()
+        kontenDb.get().asFile.copyTo(File(tujuan, "konten.db"))
+    }
+}
+
+val salinKontenDb = tasks.register<SalinKontenDb>("salinKontenDb") {
+    dependsOn(":alatkonten:buatKontenDb")
+    kontenDb.set(rootProject.layout.projectDirectory.file("alatkonten/build/konten/konten.db"))
+}
+
+androidComponents {
+    onVariants { varian -> varian.sources.assets?.addGeneratedSourceDirectory(salinKontenDb, SalinKontenDb::folderAset) }
 }

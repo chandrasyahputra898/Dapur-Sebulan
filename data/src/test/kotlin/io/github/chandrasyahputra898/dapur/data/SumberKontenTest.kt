@@ -1,0 +1,86 @@
+package io.github.chandrasyahputra898.dapur.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.BahanResep
+import io.github.chandrasyahputra898.dapur.inti.Harga
+import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
+import io.github.chandrasyahputra898.dapur.inti.Masakan
+import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.laukYangCukup
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** konten.db bawaan dari konten/data-uji.xlsx (lampiran 15 ditambah delapan lauk contoh), dibaca lewat Room sungguhan. */
+@RunWith(RobolectricTestRunner::class)
+class SumberKontenTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private fun muat(versiPasang: Long): KontenBawaan = SumberKonten.buka(context, versiPasang).use { runBlocking { it.muat() } }
+
+    @Test
+    fun `PRD 7_1 semua masakan data uji dibaca menjadi Konten`() {
+        val konten = muat(1).konten
+        val lauk = listOf("L1", "L2", "L3", "L4", "L001", "L006", "L007", "L009", "L010", "L011", "L012", "L045")
+        assertEquals(16, konten.masakan.size)
+        assertEquals(
+            (lauk.map { it to JenisMasakan.LAUK } + listOf("S1", "S2", "S3").map { it to JenisMasakan.SAYUR } + ("P1" to JenisMasakan.PELENGKAP)).toSet(),
+            konten.masakan.map { it.id.nilai to it.jenis }.toSet(),
+        )
+        assertEquals(
+            Masakan(
+                MasakanId("L3"),
+                "Telur bumbu merah",
+                JenisMasakan.LAUK,
+                listOf(BahanResep(BahanId("telur"), 4), BahanResep(BahanId("cabai_merah"), 100), BahanResep(BahanId("bawang_merah"), 30), BahanResep(BahanId("minyak"), 30)),
+            ),
+            konten.masakan.single { it.id == MasakanId("L3") },
+        )
+        assertEquals(24, konten.bahan.size)
+        assertEquals(
+            listOf("bawang_merah", "bawang_putih", "daun_salam", "garam", "gula", "gula_merah", "kecap", "ketumbar", "lengkuas", "merica", "minyak"),
+            konten.bahan.filter { it.bumbuDapur }.map { it.id.nilai }.sorted(),
+        )
+        assertEquals(250, konten.bahan.single { it.id == BahanId("tongkol") }.isiPerSatuan)
+    }
+
+    @Test
+    fun `PRD 7_1 semua harga awal data uji dibaca menjadi DaftarHarga`() {
+        val harga = muat(1).harga.harga
+        assertEquals(
+            mapOf(
+                "tongkol" to Harga(9_000, 11_000), "ayam" to Harga(9_500, 11_000), "telur" to Harga(2_000, 2_500),
+                "tempe" to Harga(5_000, 6_000), "tahu" to Harga(4_000, 5_000), "kangkung" to Harga(2_500, 3_000),
+                "bayam" to Harga(2_500, 3_500), "wortel" to Harga(3_500, 4_500), "cabai_merah" to Harga(4_000, 6_000),
+                "daun_bawang" to Harga(2_000, 2_500), "asam_jawa" to Harga(2_500, 3_000), "cabai_hijau" to Harga(4_000, 5_000),
+                // Dari harga per kg (KN-5): 18.875 dan 20.443 per kg, 1/4 kg.
+                "tomat" to Harga(4_200, 5_700),
+            ),
+            harga.mapKeys { it.key.nilai },
+        )
+    }
+
+    @Test
+    fun `T-KN-8 konten yang dibaca lewat Room memberi 10 lauk yang cukup dengan Rp30000 untuk 4 orang`() {
+        val isi = muat(1)
+        assertEquals(10, laukYangCukup(30_000, 4, isi.konten, isi.harga).size)
+    }
+
+    @Test
+    fun `PRD 7_1 konten diganti utuh saat aplikasi diperbarui`() {
+        muat(1)
+        // Salinan lama dirusak; pemasangan baru harus menyalin ulang dari aset, bukan memakainya.
+        val lama = context.getDatabasePath(berkasKonten(1))
+        SQLiteDatabase.openDatabase(lama.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL("DELETE FROM masakan") }
+
+        assertEquals(16, muat(2).konten.masakan.size)
+        assertFalse("salinan pemasangan lama harus dihapus", lama.exists())
+    }
+
+}
