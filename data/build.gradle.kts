@@ -70,6 +70,10 @@ abstract class SalinKontenDb : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val kontenDb: RegularFileProperty
 
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val folderFoto: DirectoryProperty
+
     @get:OutputDirectory
     abstract val folderAset: DirectoryProperty
 
@@ -79,12 +83,14 @@ abstract class SalinKontenDb : DefaultTask() {
         tujuan.deleteRecursively()
         tujuan.mkdirs()
         kontenDb.get().asFile.copyTo(File(tujuan, "konten.db"))
+        folderFoto.get().asFile.copyRecursively(File(tujuan, "foto"))
     }
 }
 
 val salinKontenDb = tasks.register<SalinKontenDb>("salinKontenDb") {
     dependsOn(":alatkonten:buatKontenDb")
     kontenDb.set(rootProject.layout.projectDirectory.file("alatkonten/build/konten/konten.db"))
+    folderFoto.set(rootProject.layout.projectDirectory.dir("alatkonten/build/konten/foto"))
 }
 
 androidComponents {

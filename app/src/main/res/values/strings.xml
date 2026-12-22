@@ -17,6 +17,11 @@
         <item quantity="other">%1$d orang</item>
     </plurals>
     <string name="lihat_menu_hari_ini">Lihat menu hari ini</string>
+    <!-- 02-Hari-Ini -->
+    <plurals name="uang_belanja_orang">
+        <item quantity="other">Uang belanja, %1$d orang</item>
+    </plurals>
+    <string name="paling_hemat">Paling hemat</string>
     <!-- Navigasi bawah (PRD 3) -->
     <string name="tab_hari_ini">Hari Ini</string>
     <string name="tab_resep">Resep</string>

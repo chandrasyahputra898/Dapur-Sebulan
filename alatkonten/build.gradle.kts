@@ -100,6 +100,14 @@ tasks.named("check") { dependsOn(periksaKonten) }
 tasks.register<JavaExec>("buatKontenDb") {
     description = "Membuat konten.db dari lembar kerja .xlsx kalau lulus pemeriksaan T-KN-1 sampai T-KN-8 (PRD 8)."
     val keluaran = layout.buildDirectory.file("konten/konten.db")
+    // Foto masakan ikut disalin ke sebelah konten.db supaya :data memasukkannya ke aset APK.
+    val keluaranFoto = layout.buildDirectory.dir("konten/foto")
     outputs.file(keluaran)
+    outputs.dir(keluaranFoto)
     jalankanAlatKonten { listOf("--db", keluaran.get().asFile.absolutePath) }
+    doLast {
+        val tujuan = keluaranFoto.get().asFile
+        tujuan.deleteRecursively()
+        foto.get().copyRecursively(tujuan)
+    }
 }

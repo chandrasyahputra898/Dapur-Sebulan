@@ -7,6 +7,7 @@ import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
+import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import java.time.LocalDate
 
 /** Yang dibaca saat aplikasi dibuka. [pengaturan] null berarti Pertanyaan Awal belum dijawab. */
@@ -21,10 +22,16 @@ interface GudangDapur {
 
     /** Hari Ini menampilkan hasil: masa gratis dimulai kalau belum (AW-5). */
     suspend fun catatHariIniTampil()
+
+    /**
+     * Pilihan Hari Ini untuk [tanggal]: yang sudah tersimpan untuk tanggal itu, atau disusun dengan
+     * urutan seri tanggal itu lalu disimpan, supaya sama sepanjang hari (HI-16, HI-19).
+     */
+    suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan): HasilPilihan
 }
 
 /** [GudangDapur] di HP: setiap urusan membuka dan menutup database sendiri. */
-class GudangAndroid(private val context: Context, private val hariIni: () -> LocalDate = LocalDate::now) : GudangDapur {
+class GudangAndroid(private val context: Context, private val hariIni: () -> LocalDate = JamDapur::hariIni) : GudangDapur {
     override suspend fun muat(): DataAwal {
         val konten = SumberKonten.buka(context).use { it.muat() }
         return DataAwal(konten, pengguna { it.pengaturan() })
@@ -48,6 +55,8 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
             it.simpanMasaGratis(MasaGratis(tanggalMulai = tanggal, tanggalTerakhirDibuka = tanggal))
         }
     }
+
+    override suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan): HasilPilihan = TODO("Hari Ini belum dibuat (tugas 55)")
 
     private suspend fun <T> pengguna(blok: suspend (SumberPengguna) -> T): T = SumberPengguna.buka(context).use { blok(it) }
 }

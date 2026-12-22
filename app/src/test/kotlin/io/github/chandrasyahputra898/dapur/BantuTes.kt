@@ -15,7 +15,10 @@ import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import java.time.Clock
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 
 internal val konteks: Context get() = ApplicationProvider.getApplicationContext()
 
@@ -28,6 +31,15 @@ internal fun <T> pakaiPengguna(blok: suspend (SumberPengguna) -> T): T =
 /** Pertanyaan Awal sudah dijawab, seperti pada pembukaan kedua dan seterusnya. */
 internal fun sudahDijawab() =
     pakaiPengguna { it.simpanPengaturan(Pengaturan(40_000, 4, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0))) }
+
+/** Jam tiruan pada [waktu] di zona HP; kembalikan dengan [jamAsli] setelah tes. */
+internal fun aturJam(waktu: LocalDateTime) {
+    JamDapur.jam = Clock.fixed(waktu.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
+}
+
+internal fun jamAsli() {
+    JamDapur.jam = Clock.systemDefaultZone()
+}
 
 internal fun bukaAplikasi(): ActivityScenario<MainActivity> = ActivityScenario.launch(MainActivity::class.java)
 

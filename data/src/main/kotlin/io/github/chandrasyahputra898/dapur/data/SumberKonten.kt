@@ -15,8 +15,14 @@ import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import java.util.Locale
 
-/** Isi konten.db dalam bentuk yang dipakai :inti. */
-data class KontenBawaan(val konten: Konten, val harga: DaftarHarga)
+/**
+ * Isi konten.db dalam bentuk yang dipakai :inti, ditambah nama berkas foto setiap masakan di
+ * aset [FOLDER_FOTO].
+ */
+data class KontenBawaan(val konten: Konten, val harga: DaftarHarga, val foto: Map<MasakanId, String> = emptyMap())
+
+/** Folder foto masakan di aset aplikasi, disalin bersama konten.db. */
+const val FOLDER_FOTO = "foto"
 
 /** Nama konten.db di aset aplikasi, disalin oleh tugas Gradle :data:salinKontenDb. */
 private const val ASET_KONTEN = "konten.db"

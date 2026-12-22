@@ -25,6 +25,16 @@ class SumberKontenTest {
     private fun muat(versiPasang: Long): KontenBawaan = SumberKonten.buka(context, versiPasang).use { runBlocking { it.muat() } }
 
     @Test
+    fun `setiap masakan punya foto yang ikut di aset APK`() {
+        val konten = muat(1)
+        assertEquals(konten.konten.masakan.map { it.id }.toSet(), konten.foto.keys)
+        konten.foto.values.forEach { nama ->
+            val kepala = context.assets.open("$FOLDER_FOTO/$nama").use { it.readNBytes(12) }
+            assertEquals("foto $nama harus WebP", "WEBP", String(kepala, 8, 4, Charsets.US_ASCII))
+        }
+    }
+
+    @Test
     fun `PRD 7_1 semua masakan data uji dibaca menjadi Konten`() {
         val konten = muat(1).konten
         val lauk = listOf("L1", "L2", "L3", "L4", "L001", "L006", "L007", "L009", "L010", "L011", "L012", "L045")
