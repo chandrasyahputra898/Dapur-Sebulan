@@ -231,4 +231,22 @@
     <string name="privasi_tautan">Tautan resep yang Ibu simpan dibuka di aplikasi atau browser lain, yang punya aturan privasinya sendiri.</string>
     <string name="privasi_notifikasi">Pengingat sore hanya memakai izin notifikasi dan bisa dimatikan kapan saja di Pengaturan.</string>
     <string name="privasi_kontak">Ada pertanyaan? Tulis ke %1$s.</string>
+
+    <!-- Masa gratis dan hak pakai (PRD 6.1 dan 6.2; 50-Sisa-Gratis, 51-Gratis-Habis, 52-Resep-Terkunci). -->
+    <plurals name="sisa_gratis">
+        <item quantity="other">Sisa gratis %d hari</item>
+    </plurals>
+    <string name="lihat">Lihat</string>
+    <string name="gratis_habis_judul">Masa gratis 21 hari sudah selesai, Bu</string>
+    <string name="bayar_sekali">Bayar sekali, dipakai selamanya.</string>
+    <string name="beli_di_lynk">Beli di lynk.id</string>
+    <string name="sudah_punya_kode">Saya sudah punya kode</string>
+    <string name="harga_di_halaman_beli">Harga yang berlaku ada di halaman pembelian.</string>
+    <string name="tetap_bisa_dibuka">Yang tetap bisa Ibu buka</string>
+    <string name="belanja_terakhir">Daftar belanja terakhir</string>
+    <string name="resep_pernah_dibuka">Resep yang pernah dibuka</string>
+    <string name="sebagian_resep_terkunci">Sebagian resep terkunci</string>
+    <string name="buka_semua">Buka semua</string>
+    <string name="terkunci">Terkunci</string>
+    <string name="beli_dan_aktivasi">Beli dan aktivasi</string>
 </resources>

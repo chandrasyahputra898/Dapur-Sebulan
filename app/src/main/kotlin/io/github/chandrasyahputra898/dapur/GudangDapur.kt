@@ -14,6 +14,7 @@ import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
@@ -139,6 +140,15 @@ interface GudangDapur {
 
     /** SK-2: menandai atau membatalkan tidak doyan pada [bahan], lalu pilihan [tanggal] disusun ulang. */
     suspend fun tandaiBahanTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, tandai: Boolean)
+
+    /** PRD 6.1 dan 6.2: hak pakai hari ini menurut masa gratis dan aktivasi. */
+    suspend fun hakPakai(): HakPakai
+
+    /** RS-4 dan PRD 6.2: resep yang pernah dibuka, tetap terbuka setelah masa gratis habis. */
+    suspend fun resepDibuka(konten: KontenBawaan): Set<MasakanId>
+
+    /** PRD 6.2: menu terakhir yang dipilih untuk dimasak, untuk Daftar belanja terakhir; kosong kalau belum pernah. */
+    suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak?
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -396,4 +406,11 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     }
 
     private suspend fun <T> pengguna(blok: suspend (SumberPengguna) -> T): T = SumberPengguna.buka(context).use { blok(it) }
+
+    override suspend fun hakPakai(): HakPakai = TODO()
+
+    override suspend fun resepDibuka(konten: KontenBawaan): Set<MasakanId> = TODO()
+
+    override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = TODO()
+
 }

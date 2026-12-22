@@ -7,8 +7,10 @@ import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.Biaya
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
@@ -28,6 +30,7 @@ internal class GudangTiruan(
     private val daftar: DaftarBelanja = DaftarBelanja(4, emptyList(), emptyList(), emptyList(), emptyList(), Biaya(0, 0)),
     /** Kalau diisi, penghapusan data baru selesai setelah tes menyelesaikannya. */
     private val hapus: CompletableDeferred<Unit>? = null,
+    private val hak: HakPakai = HakPakai.Gratis(21),
 ) : GudangDapur {
     private val centang = mutableSetOf<BahanId>()
 
@@ -104,4 +107,11 @@ internal class GudangTiruan(
     override suspend fun hapusSimpanan(id: Long) = Unit
 
     override suspend fun pulihkanSimpanan(simpanan: io.github.chandrasyahputra898.dapur.data.Simpanan) = Unit
+
+    override suspend fun hakPakai() = hak
+
+    override suspend fun resepDibuka(konten: KontenBawaan) = emptySet<MasakanId>()
+
+    override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = null
+
 }
