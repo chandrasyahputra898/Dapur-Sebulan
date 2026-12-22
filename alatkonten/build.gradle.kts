@@ -27,6 +27,8 @@ application {
 dependencies {
     // T-KN-8 menghitung lauk yang cukup dengan aturan Hari Ini yang sama.
     implementation(project(":inti"))
+    // BY-10: membaca daftar sidik kode aktivasi yang dibuat alat pembuat kode.
+    implementation(project(":alatkode"))
     // Membaca .xlsx. Java murni dengan dua dependensi kecil (aalto-xml, commons-compress),
     // jauh lebih ringan daripada Apache POI.
     implementation(libs.fastexcel.reader)

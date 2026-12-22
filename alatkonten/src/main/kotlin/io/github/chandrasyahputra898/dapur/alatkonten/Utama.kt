@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur.alatkonten
 
+import io.github.chandrasyahputra898.dapur.alatkode.SidikBulan
 import java.io.IOException
 import java.io.PrintStream
 import java.nio.file.Files
@@ -12,9 +13,10 @@ private const val PEMAKAIAN = """Pemakaian: alatkonten <lembar-kerja.xlsx> --fot
   --db <konten.db>              tulis konten.db kalau semua pemeriksaan lulus
   --id-rilis <berkas>           T-KN-1: id rilis sebelumnya yang tidak boleh hilang
   --catat-id-rilis <berkas>     tulis id rilis ini kalau semua pemeriksaan lulus
-  --tanggal-rilis <YYYY-MM-DD>  T-KN-10: harga tidak boleh lebih dari 30 hari sebelum tanggal ini"""
+  --tanggal-rilis <YYYY-MM-DD>  T-KN-10: harga tidak boleh lebih dari 30 hari sebelum tanggal ini
+  --sidik <sidik-kode.csv>      BY-10: daftar sidik kode aktivasi untuk tabel kode_aktivasi"""
 
-private val PILIHAN = setOf("--foto", "--db", "--id-rilis", "--catat-id-rilis", "--tanggal-rilis")
+private val PILIHAN = setOf("--foto", "--db", "--id-rilis", "--catat-id-rilis", "--tanggal-rilis", "--sidik")
 
 fun main(args: Array<String>) {
     exitProcess(jalankan(args.toList(), System.out, System.err))
@@ -90,3 +92,9 @@ private fun bacaPilihan(args: List<String>): Map<String, String>? {
     }
     return hasil
 }
+
+/** BY-10: sidik 64 huruf heksadesimal dan masa berlaku sesuai bulannya; temuan tanpa memuat sidiknya. */
+fun periksaDaftarSidik(daftar: List<SidikBulan>): List<String> = TODO()
+
+/** BY-10: setiap rilis memuat kode untuk 36 bulan sejak bulan [tanggalRilis]. */
+fun periksaSidikRilis(daftar: List<SidikBulan>, tanggalRilis: LocalDate): List<String> = TODO()
