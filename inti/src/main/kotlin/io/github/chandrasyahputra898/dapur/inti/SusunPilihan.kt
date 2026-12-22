@@ -21,4 +21,10 @@ fun susunPilihan(
     riwayat: List<MenuDimasak>,
     laukSudahTampil: Set<MasakanId>,
     urutan: PengurutSeri,
-): HasilPilihan = TODO("Aturan susunPilihan belum ada (tugas 40-45)")
+): HasilPilihan {
+    val masakan = saringTidakDoyan(konten, tidakDoyan)
+    if (masakan.none { it.jenis == JenisMasakan.LAUK } || masakan.none { it.jenis == JenisMasakan.SAYUR }) {
+        return HasilPilihan.Habis
+    }
+    TODO("Pemilihan pasangan belum ada (tugas 43-45)")
+}

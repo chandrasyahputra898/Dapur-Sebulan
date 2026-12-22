@@ -15,10 +15,20 @@ internal data class Pasangan(
     val dimasakTerakhir: LocalDate?,
 )
 
-@Suppress("UNUSED_PARAMETER")
-internal fun saringTidakDoyan(konten: Konten, tidakDoyan: TidakDoyan): List<Masakan> = TODO("HI-7")
+/**
+ * HI-7: buang masakan tidak doyan dan semua masakan yang memuat bahan tidak doyan, termasuk
+ * pelengkap dan bumbu dapur. Tidak pernah dilonggarkan.
+ */
+internal fun saringTidakDoyan(konten: Konten, tidakDoyan: TidakDoyan): List<Masakan> =
+    konten.masakan.filter { masakan ->
+        masakan.id !in tidakDoyan.masakan && masakan.bahan.none { it.bahan in tidakDoyan.bahan }
+    }
 
-@Suppress("UNUSED_PARAMETER")
+/**
+ * HI-8: semua pasangan lauk dan sayur dari [masakan] yang batas atasnya tidak melebihi uang belanja.
+ * HI-9 dan HI-10: setiap pasangan diberi kelompok. Masakan yang dimasak pada tanggal D dijeda sampai
+ * D+9; yang dihitung tanggal masak terakhir. Pelengkap di riwayat tidak dijeda.
+ */
 internal fun susunPasangan(
     masakan: List<Masakan>,
     tanggal: LocalDate,
@@ -29,4 +39,38 @@ internal fun susunPasangan(
     diRumah: Set<BahanId>,
     riwayat: List<MenuDimasak>,
     laukSudahTampil: Set<MasakanId>,
-): List<Pasangan> = TODO("HI-8 sampai HI-10")
+): List<Pasangan> {
+    val masihDijeda = masakDalamJeda(tanggal, riwayat)
+    val lauk = masakan.filter { it.jenis == JenisMasakan.LAUK }
+    val sayur = masakan.filter { it.jenis == JenisMasakan.SAYUR }
+
+    return lauk.flatMap { l ->
+        sayur.mapNotNull { s ->
+            val biaya = hitungBelanja(listOf(l.id, s.id), anggota, konten, harga, diRumah).biaya
+            if (biaya.atas > uangBelanja) return@mapNotNull null
+            val dimasakTerakhir = listOfNotNull(masihDijeda[l.id], masihDijeda[s.id]).maxOrNull()
+            Pasangan(
+                lauk = l.id,
+                sayur = s.id,
+                biaya = biaya,
+                kelompok = when {
+                    dimasakTerakhir != null -> Kelompok.DALAM_JEDA
+                    l.id in laukSudahTampil -> Kelompok.SUDAH_TAMPIL
+                    else -> Kelompok.BELUM_TAMPIL
+                },
+                dimasakTerakhir = dimasakTerakhir,
+            )
+        }
+    }
+}
+
+/** Lauk dan sayur yang masih dalam masa jeda pada [tanggal], dengan tanggal masak terakhirnya. */
+private fun masakDalamJeda(tanggal: LocalDate, riwayat: List<MenuDimasak>): Map<MasakanId, LocalDate> {
+    val terakhir = HashMap<MasakanId, LocalDate>()
+    for (menu in riwayat) {
+        for (id in listOf(menu.lauk, menu.sayur)) {
+            terakhir.merge(id, menu.tanggal) { a, b -> maxOf(a, b) }
+        }
+    }
+    return terakhir.filterValues { dimasak -> tanggal < dimasak.plusDays(AngkaTetap.MASA_JEDA_HARI) }
+}
