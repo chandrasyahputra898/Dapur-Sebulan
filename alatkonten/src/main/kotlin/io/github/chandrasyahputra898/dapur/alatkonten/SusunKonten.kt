@@ -31,11 +31,14 @@ private const val MASAKAN_BAHAN = "masakan_bahan"
 private const val HARGA_AWAL = "harga_awal"
 private const val HARGA_KG = "harga_kg"
 
-/** Kolom wajib setiap tab, sesuai PRD 7.1. Tab harga_kg boleh tidak ada. */
+/**
+ * Kolom wajib setiap tab, sesuai PRD 7.1. Tab harga_kg boleh tidak ada. Kolom alergen di tab bahan
+ * hanya untuk pemeriksaan T-KN-7 dan tidak ditulis ke konten.db.
+ */
 private val KOLOM = linkedMapOf(
     MASAKAN to listOf("id", "nama", "jenis", "waktu_menit", "pedas", "asal_daerah", "foto", "alergen"),
     LANGKAH to listOf("masakan_id", "urutan", "teks"),
-    BAHAN to listOf("id", "nama", "kelompok", "satuan_dasar", "satuan_pasar", "isi_per_satuan", "bumbu_dapur"),
+    BAHAN to listOf("id", "nama", "kelompok", "satuan_dasar", "satuan_pasar", "isi_per_satuan", "bumbu_dapur", "alergen"),
     MASAKAN_BAHAN to listOf("masakan_id", "bahan_id", "jumlah", "pengganti"),
     HARGA_AWAL to listOf("bahan_id", "bawah", "atas", "sumber", "tanggal"),
     HARGA_KG to listOf("bahan_id", "terendah_per_kg", "tertinggi_per_kg", "gram_per_satuan", "sumber", "tanggal"),
@@ -76,7 +79,11 @@ private class Penyusun(private val lembar: LembarKerja) {
     fun susun(): HasilSusun {
         val masakan = baris(MASAKAN).let { semua -> val ganda = PenjagaGanda(); semua.mapNotNull { masakan(Sel(MASAKAN, it), ganda) } }
         val langkah = baris(LANGKAH).let { semua -> val ganda = PenjagaGanda(); semua.mapNotNull { langkah(Sel(LANGKAH, it), ganda) } }
-        val bahan = baris(BAHAN).let { semua -> val ganda = PenjagaGanda(); semua.mapNotNull { bahan(Sel(BAHAN, it), ganda) } }
+        val alergenBahan = mutableMapOf<String, Set<String>>()
+        val bahan = baris(BAHAN).let { semua ->
+            val ganda = PenjagaGanda()
+            semua.mapNotNull { bahan(Sel(BAHAN, it), ganda, alergenBahan) }
+        }
         val masakanBahan = baris(MASAKAN_BAHAN).let { semua ->
             val ganda = PenjagaGanda()
             semua.mapNotNull { masakanBahan(Sel(MASAKAN_BAHAN, it), ganda) }
@@ -86,12 +93,24 @@ private class Penyusun(private val lembar: LembarKerja) {
         val harga = baris(HARGA_AWAL).mapNotNull { hargaAwal(Sel(HARGA_AWAL, it), tempatHarga) } +
             baris(HARGA_KG).mapNotNull { hargaKg(Sel(HARGA_KG, it), tempatHarga, bahanMenurutId) }
         return if (kesalahan.isEmpty()) {
-            val isi = IsiKontenDb(masakan, langkah, bahan, masakanBahan, harga)
-            HasilSusun.Berhasil(KontenLembar(isi, emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap()))
+            HasilSusun.Berhasil(
+                KontenLembar(
+                    isi = IsiKontenDb(masakan, langkah, bahan, masakanBahan, harga),
+                    alergenBahan = alergenBahan,
+                    letakMasakan = letak(MASAKAN) { it.teks("id") },
+                    letakBahan = letak(BAHAN) { it.teks("id") },
+                    letakMasakanBahan = letak(MASAKAN_BAHAN) { it.teks("masakan_id") to it.teks("bahan_id") },
+                    letakHarga = letak(HARGA_AWAL) { it.teks("bahan_id") } + letak(HARGA_KG) { it.teks("bahan_id") },
+                ),
+            )
         } else {
             HasilSusun.Gagal(kesalahan.toList())
         }
     }
+
+    /** Letak setiap baris menurut kuncinya. Dipanggil setelah semua baris sah, jadi kuncinya unik. */
+    private fun <K> letak(tab: String, kunci: (Sel) -> K): Map<K, Letak> =
+        baris(tab).associate { kunci(Sel(tab, it)) to Letak(tab, it.nomor) }
 
     private fun masakan(sel: Sel, ganda: PenjagaGanda): MasakanDb? {
         val id = sel.id(ganda)
@@ -101,7 +120,7 @@ private class Penyusun(private val lembar: LembarKerja) {
         val pedas = sel.bulat("pedas")?.let { if (it in PEDAS) it else sel.salah("pedas harus 0 sampai 3, tertulis \"$it\"") }
         val alergen = sel.alergen()
         if (id == null || nama == null || jenis == null || waktu == null || pedas == null || alergen == null) return null
-        return MasakanDb(id, nama, jenis, waktu, pedas, sel.teks("asal_daerah"), sel.teks("foto"), alergen)
+        return MasakanDb(id, nama, jenis, waktu, pedas, sel.teks("asal_daerah"), sel.teks("foto"), alergen.joinToString(", "))
     }
 
     private fun langkah(sel: Sel, ganda: PenjagaGanda): LangkahDb? {
@@ -113,7 +132,7 @@ private class Penyusun(private val lembar: LembarKerja) {
         return LangkahDb(masakanId, urutan, teks)
     }
 
-    private fun bahan(sel: Sel, ganda: PenjagaGanda): BahanDb? {
+    private fun bahan(sel: Sel, ganda: PenjagaGanda, alergenBahan: MutableMap<String, Set<String>>): BahanDb? {
         val id = sel.id(ganda)
         val nama = sel.wajib("nama")
         val kelompok = sel.wajib("kelompok")
@@ -121,9 +140,13 @@ private class Penyusun(private val lembar: LembarKerja) {
         val satuanPasar = sel.wajib("satuan_pasar")
         val isi = sel.bulat("isi_per_satuan")
         val bumbuDapur = sel.centang("bumbu_dapur")
-        if (id == null || nama == null || kelompok == null || satuanDasar == null || satuanPasar == null || isi == null || bumbuDapur == null) {
+        val alergen = sel.alergen()
+        if (id == null || nama == null || kelompok == null || satuanDasar == null || satuanPasar == null || isi == null ||
+            bumbuDapur == null || alergen == null
+        ) {
             return null
         }
+        alergenBahan[id] = alergen.toSet()
         return BahanDb(id, nama, kelompok, satuanDasar, satuanPasar, isi, bumbuDapur)
     }
 
@@ -227,14 +250,14 @@ private class Penyusun(private val lembar: LembarKerja) {
             else -> salah("$kolom harus TRUE atau FALSE, tertulis \"${teks(kolom)}\"")
         }
 
-        /** Daftar alergen dipisah koma, ditulis huruf kecil. Kosong kalau tidak ada. */
-        fun alergen(): String? {
+        /** Daftar alergen dari kolom alergen, dipisah koma, ditulis huruf kecil. Kosong kalau tidak ada. */
+        fun alergen(): List<String>? {
             val daftar = teks("alergen").split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
             val asing = daftar.filter { it !in ALERGEN }
             if (asing.isNotEmpty()) {
                 return salah("alergen hanya boleh telur, kacang, udang, atau susu, tertulis \"${asing.joinToString(", ")}\"")
             }
-            return daftar.joinToString(", ")
+            return daftar
         }
 
         /** YYYY-MM-DD, atau angka tanggal kalau Google Sheets menyimpannya sebagai sel tanggal. */

@@ -1,7 +1,20 @@
 package io.github.chandrasyahputra898.dapur.alatkonten
 
+import io.github.chandrasyahputra898.dapur.inti.Bahan
+import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.BahanResep
+import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
+import io.github.chandrasyahputra898.dapur.inti.Harga
+import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
+import io.github.chandrasyahputra898.dapur.inti.Konten
+import io.github.chandrasyahputra898.dapur.inti.Masakan
+import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.laukYangCukup
+import java.nio.file.Files
+import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import java.time.LocalDate
+import java.util.Locale
 
 /** Batas pemeriksaan konten (PRD 8). Nilai bawaan sesuai PRD; tes boleh memakai nilai lain. */
 data class AturanPeriksa(
@@ -16,10 +29,17 @@ data class AturanPeriksa(
     val umurHargaMaksimalHari: Long = 30,
 )
 
+/** Nama "tab" untuk kesalahan di berkas id rilis. */
+private const val TAB_ID_RILIS = "id rilis"
+
+/** T-KN-2: jumlah langkah paling sedikit untuk setiap masakan. */
+private const val MINIMAL_LANGKAH = 2
+
 /**
  * Pemeriksaan konten T-KN-1 sampai T-KN-8, ditambah T-KN-10 kalau [tanggalRilis] diisi.
  * [idRilisSebelumnya] adalah isi berkas id rilis terakhir (lihat [tulisIdRilis]); kalau null,
  * bagian "tidak ada yang hilang" di T-KN-1 dilewati. Keunikan id sudah diperiksa [susunKonten].
+ * Urutan hasil: masakan, bahan, bahan resep, harga, lalu T-KN-8 dan T-KN-1.
  */
 fun periksaKonten(
     konten: KontenLembar,
@@ -27,7 +47,153 @@ fun periksaKonten(
     idRilisSebelumnya: String? = null,
     tanggalRilis: LocalDate? = null,
     aturan: AturanPeriksa = AturanPeriksa(),
-): List<Kesalahan> = TODO("Pemeriksaan konten belum dibuat (tugas 50)")
+): List<Kesalahan> {
+    val pemeriksa = Pemeriksa(konten, folderFoto, aturan)
+    val perBaris = pemeriksa.masakan() + pemeriksa.bahan() + pemeriksa.bahanResep() + pemeriksa.harga(tanggalRilis)
+    val adaPelanggaranHarga = perBaris.any { k -> listOf(3, 4, 5).any { k.pesan.startsWith("[T-KN-$it]") } }
+    return perBaris + pemeriksa.laukCukup(adaPelanggaranHarga) + idRilisSebelumnya?.let { periksaIdRilis(it, konten.isi) }.orEmpty()
+}
 
 /** Isi berkas id rilis: satu baris "masakan <id>" atau "bahan <id>" untuk setiap id. */
-fun tulisIdRilis(isi: IsiKontenDb): String = TODO("Catatan id rilis belum dibuat (tugas 50)")
+fun tulisIdRilis(isi: IsiKontenDb): String = buildString {
+    isi.masakan.forEach { append("masakan ").append(it.id).append('\n') }
+    isi.bahan.forEach { append("bahan ").append(it.id).append('\n') }
+}
+
+private fun salah(letak: Letak, kode: Int, pesan: String) = Kesalahan(letak.tab, letak.baris, "[T-KN-$kode] $pesan")
+
+private class Pemeriksa(private val konten: KontenLembar, private val folderFoto: Path, private val aturan: AturanPeriksa) {
+    private val isi = konten.isi
+
+    /** T-KN-2, T-KN-6, dan T-KN-7 untuk setiap masakan. */
+    fun masakan(): List<Kesalahan> = isi.masakan.flatMap { m ->
+        val letak = konten.letakMasakan.getValue(m.id)
+        val bahanResep = isi.masakanBahan.filter { it.masakanId == m.id }
+        val jumlahLangkah = isi.langkah.count { it.masakanId == m.id }
+        buildList {
+            addAll(foto(m.foto).map { (kode, pesan) -> salah(letak, kode, pesan) })
+            if (bahanResep.isEmpty()) add(salah(letak, 2, "${m.id} tidak punya bahan"))
+            if (jumlahLangkah < MINIMAL_LANGKAH) {
+                add(salah(letak, 2, "${m.id} hanya punya $jumlahLangkah langkah, minimal $MINIMAL_LANGKAH"))
+            }
+            val ditulis = m.alergen.split(",").map { it.trim() }.toSet()
+            val dimuat = linkedMapOf<String, MutableList<String>>()
+            bahanResep.forEach { br -> konten.alergenBahan[br.bahanId].orEmpty().forEach { dimuat.getOrPut(it) { mutableListOf() } += br.bahanId } }
+            dimuat.filterKeys { it !in ditulis }.forEach { (alergen, dari) ->
+                add(salah(letak, 7, "memuat $alergen (bahan ${dari.joinToString(", ")}) tetapi kolom alergen tidak menulisnya"))
+            }
+        }
+    }
+
+    /** T-KN-2 (foto ada) dan T-KN-6 (WebP, ukuran berkas, ukuran gambar). */
+    private fun foto(nama: String): List<Pair<Int, String>> {
+        if (nama.isEmpty()) return listOf(2 to "foto kosong")
+        // Hanya nama berkas di folder foto: aplikasi hanya membawa isi folder itu.
+        val berkas = try {
+            folderFoto.resolve(nama).takeIf { it.fileName?.toString() == nama }
+        } catch (_: InvalidPathException) {
+            null
+        } ?: return listOf(2 to "foto \"$nama\" harus nama berkas saja, tanpa folder")
+        if (!Files.isRegularFile(berkas)) return listOf(2 to "foto $nama tidak ada di folder foto")
+        val kepala = Files.newInputStream(berkas).use { it.readNBytes(KEPALA_WEBP_BYTE) }
+        val gambar = ukuranWebp(kepala) ?: return listOf(6 to "foto $nama bukan berkas WebP")
+        return buildList {
+            val ukuran = Files.size(berkas)
+            if (ukuran > aturan.batasFotoByte) {
+                add(6 to "foto $nama ${kb(ukuran)} KB, maksimal ${kb(aturan.batasFotoByte)} KB")
+            }
+            if (maxOf(gambar.lebar, gambar.tinggi) > aturan.sisiFotoMaksimal) {
+                add(6 to "foto $nama ${gambar.lebar} x ${gambar.tinggi} piksel, sisi terpanjang maksimal ${aturan.sisiFotoMaksimal}")
+            }
+        }
+    }
+
+    /** T-KN-3 dan T-KN-5 untuk setiap bahan. */
+    fun bahan(): List<Kesalahan> {
+        val punyaHarga = isi.hargaAwal.map { it.bahanId }.toSet()
+        return isi.bahan.flatMap { b ->
+            val letak = konten.letakBahan.getValue(b.id)
+            listOfNotNull(
+                salah(letak, 3, "${b.id} bukan bumbu dapur tetapi tidak punya harga").takeIf { !b.bumbuDapur && b.id !in punyaHarga },
+                salah(letak, 5, "isi_per_satuan harus lebih dari nol, tertulis ${b.isiPerSatuan}").takeIf { b.isiPerSatuan <= 0 },
+            )
+        }
+    }
+
+    /** T-KN-5 untuk setiap bahan resep. */
+    fun bahanResep(): List<Kesalahan> = isi.masakanBahan.filter { it.jumlah <= 0 }.map {
+        salah(konten.letakMasakanBahan.getValue(it.masakanId to it.bahanId), 5, "jumlah harus lebih dari nol, tertulis ${it.jumlah}")
+    }
+
+    /** T-KN-4, dan T-KN-10 kalau [tanggalRilis] diisi. */
+    fun harga(tanggalRilis: LocalDate?): List<Kesalahan> = isi.hargaAwal.flatMap { h ->
+        val letak = konten.letakHarga.getValue(h.bahanId)
+        listOfNotNull(
+            when {
+                h.bawah <= 0 || h.atas <= 0 -> salah(letak, 4, "harga harus lebih dari nol, tertulis bawah ${h.bawah} dan atas ${h.atas}")
+                h.bawah > h.atas -> salah(letak, 4, "harga bawah ${h.bawah} lebih besar dari atas ${h.atas}")
+                else -> null
+            },
+            tanggalRilis?.takeIf { h.tanggal < it.minusDays(aturan.umurHargaMaksimalHari) }?.let {
+                salah(letak, 10, "harga ${h.bahanId} bertanggal ${h.tanggal}, lebih dari ${aturan.umurHargaMaksimalHari} hari sebelum rilis $it")
+            },
+        )
+    }
+
+    /** T-KN-8, memakai aturan HI-8 dari :inti. Harga dan jumlah yang salah membuat hitungannya tidak bermakna. */
+    fun laukCukup(adaPelanggaranHarga: Boolean): List<Kesalahan> {
+        if (adaPelanggaranHarga) {
+            return listOf(Kesalahan("masakan", null, "[T-KN-8] belum bisa dihitung karena ada pelanggaran T-KN-3 sampai T-KN-5"))
+        }
+        val cukup = laukYangCukup(aturan.uangLaukCukup, aturan.anggotaLaukCukup, kontenInti(), daftarHarga())
+        if (cukup.size >= aturan.minimalLaukCukup) return emptyList()
+        val daftar = isi.masakan.map { it.id }.filter { MasakanId(it) in cukup }.joinToString(", ").ifEmpty { "tidak ada" }
+        return listOf(
+            Kesalahan(
+                "masakan",
+                null,
+                "[T-KN-8] hanya ${cukup.size} lauk yang cukup dengan ${rupiah(aturan.uangLaukCukup)} untuk " +
+                    "${aturan.anggotaLaukCukup} orang ($daftar), minimal ${aturan.minimalLaukCukup}",
+            ),
+        )
+    }
+
+    private fun kontenInti() = Konten(
+        masakan = isi.masakan.map { m ->
+            Masakan(
+                id = MasakanId(m.id),
+                nama = m.nama,
+                jenis = JenisMasakan.valueOf(m.jenis.uppercase(Locale.ROOT)),
+                bahan = isi.masakanBahan.filter { it.masakanId == m.id }.map { BahanResep(BahanId(it.bahanId), it.jumlah) },
+            )
+        },
+        bahan = isi.bahan.map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) },
+    )
+
+    private fun daftarHarga() = DaftarHarga(isi.hargaAwal.associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) })
+}
+
+/** T-KN-1: setiap id di rilis sebelumnya masih ada. */
+private fun periksaIdRilis(teks: String, isi: IsiKontenDb): List<Kesalahan> {
+    val ada = mapOf(
+        "masakan" to isi.masakan.map { it.id }.toSet(),
+        "bahan" to isi.bahan.map { it.id }.toSet(),
+    )
+    return teks.lines().withIndex().mapNotNull { (i, mentah) ->
+        val letak = Letak(TAB_ID_RILIS, i + 1)
+        val baris = mentah.trim()
+        if (baris.isEmpty() || baris.startsWith("#")) return@mapNotNull null
+        val bagian = baris.split(Regex("""\s+"""))
+        val daftar = ada[bagian[0]]
+        when {
+            bagian.size != 2 || daftar == null -> salah(letak, 1, "baris harus berbentuk \"masakan <id>\" atau \"bahan <id>\"")
+            bagian[1] !in daftar -> salah(letak, 1, "${bagian[0]} ${bagian[1]} ada di rilis sebelumnya tetapi hilang")
+            else -> null
+        }
+    }
+}
+
+/** Ukuran dalam KB, dibulatkan naik supaya 80,1 KB tidak tertulis 80 KB. */
+private fun kb(byte: Long): Long = (byte + 1023) / 1024
+
+private fun rupiah(nilai: Int): String = "Rp" + String.format(Locale.ROOT, "%,d", nilai).replace(',', '.')

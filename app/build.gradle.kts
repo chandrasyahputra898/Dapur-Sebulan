@@ -71,3 +71,8 @@ dependencies {
 
     testImplementation(libs.junit)
 }
+
+// PRD 8: konten diperiksa di setiap build aplikasi, sebelum apa pun dikompilasi. T-KN-10 ada di
+// :alatkonten:periksaKontenRilis, yang dipasang di build rilis bertanda tangan (tugas 95), bukan di
+// preReleaseBuild, karena check juga membangun APK rilis untuk memeriksa ukurannya.
+tasks.named("preBuild") { dependsOn(":alatkonten:periksaKonten") }

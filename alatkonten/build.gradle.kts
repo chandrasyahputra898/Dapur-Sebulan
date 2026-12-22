@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.time.LocalDate
 
 // Alat konten (PRD 8, KN-5, KN-6): mengubah lembar kerja pemilik, yaitu Google Sheets yang
 // diunduh sebagai .xlsx, menjadi konten.db. Hanya berjalan di komputer pengembang dan tidak
@@ -48,18 +49,57 @@ tasks.test {
     systemProperty("foto.uji", fotoUji.absolutePath)
 }
 
-// ./gradlew :alatkonten:buatKontenDb                     memakai konten/data-uji.xlsx
-// ./gradlew :alatkonten:buatKontenDb -Plembar=jalur.xlsx memakai lembar kerja lain
-val buatKontenDb = tasks.register<JavaExec>("buatKontenDb") {
+// Pemeriksaan konten PRD 8 berjalan di setiap build: check dan preBuild aplikasi bergantung pada
+// periksaKonten. Lembar dan foto bawaan adalah data uji; -Plembar dan -Pfoto memakai yang lain.
+// konten/id-rilis.txt (kalau ada) adalah id rilis sebelumnya untuk T-KN-1.
+val lembar: Provider<File> = providers.gradleProperty("lembar").map { rootProject.file(it) }.orElse(lembarUji)
+val foto: Provider<File> = providers.gradleProperty("foto").map { rootProject.file(it) }.orElse(fotoUji)
+val idRilisSebelumnya: File = rootProject.file("konten/id-rilis.txt")
+
+/** Alat konten dengan lembar, foto, dan id rilis sebelumnya, ditambah [tambahan]. */
+fun JavaExec.jalankanAlatKonten(tambahan: () -> List<String>) {
     group = "konten"
-    description = "Membuat konten.db dari lembar kerja .xlsx dan menolak data yang salah (PRD 8)."
-    val lembar = providers.gradleProperty("lembar").map { rootProject.file(it) }.orElse(lembarUji)
-    val keluaran = layout.buildDirectory.file("konten/konten.db")
     inputs.file(lembar)
-    outputs.file(keluaran)
+    inputs.dir(foto)
+    inputs.files(idRilisSebelumnya)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)
     argumentProviders.add(CommandLineArgumentProvider {
-        listOf(lembar.get().absolutePath, keluaran.get().asFile.absolutePath)
+        val idRilis = if (idRilisSebelumnya.isFile) listOf("--id-rilis", idRilisSebelumnya.absolutePath) else emptyList()
+        listOf(lembar.get().absolutePath, "--foto", foto.get().absolutePath) + idRilis + tambahan()
     })
+}
+
+// ./gradlew :alatkonten:periksaKonten   T-KN-1 sampai T-KN-8; gagal dengan tab dan baris yang salah
+val periksaKonten = tasks.register<JavaExec>("periksaKonten") {
+    description = "Memeriksa konten T-KN-1 sampai T-KN-8 (PRD 8). Berjalan di setiap build."
+    val tanda = layout.buildDirectory.file("konten/periksa-konten.txt")
+    outputs.file(tanda)
+    jalankanAlatKonten { emptyList() }
+    doLast { tanda.get().asFile.writeText("Konten lulus T-KN-1 sampai T-KN-8.\n") }
+}
+
+// ./gradlew :alatkonten:periksaKontenRilis -PtanggalRilis=2027-03-01   ditambah T-KN-10
+// Bawaannya hari ini. Tidak masuk check supaya tanggal data uji yang menua tidak menggagalkan CI;
+// build rilis bertanda tangan (tugas 95) wajib bergantung pada tugas ini.
+tasks.register<JavaExec>("periksaKontenRilis") {
+    description = "Memeriksa konten T-KN-1 sampai T-KN-8 dan T-KN-10 untuk rilis, lalu mencatat id rilis."
+    val tanggalRilis = providers.gradleProperty("tanggalRilis").orElse(LocalDate.now().toString())
+    val catatanId = layout.buildDirectory.file("konten/id-rilis.txt")
+    inputs.property("tanggalRilis", tanggalRilis)
+    outputs.file(catatanId)
+    jalankanAlatKonten {
+        listOf("--tanggal-rilis", tanggalRilis.get(), "--catat-id-rilis", catatanId.get().asFile.absolutePath)
+    }
+}
+
+tasks.named("check") { dependsOn(periksaKonten) }
+
+// ./gradlew :alatkonten:buatKontenDb                     memakai konten/data-uji.xlsx
+// ./gradlew :alatkonten:buatKontenDb -Plembar=jalur.xlsx memakai lembar kerja lain
+tasks.register<JavaExec>("buatKontenDb") {
+    description = "Membuat konten.db dari lembar kerja .xlsx kalau lulus pemeriksaan T-KN-1 sampai T-KN-8 (PRD 8)."
+    val keluaran = layout.buildDirectory.file("konten/konten.db")
+    outputs.file(keluaran)
+    jalankanAlatKonten { listOf("--db", keluaran.get().asFile.absolutePath) }
 }

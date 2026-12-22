@@ -68,6 +68,29 @@ class PeriksaKontenTest {
     }
 
     @Test
+    fun `T-KN-2 nama foto harus nama berkas di folder foto, tanpa folder lain`() {
+        // Foto sah di luar folder foto tidak boleh terhitung: aplikasi hanya membawa isi folder foto.
+        val foto = folderFoto()
+        Files.write(foto.parent.resolve("L1.webp"), webpVp8x(800, 600))
+        val lembar = lembarSah().ganti(
+            "masakan",
+            tab(
+                JUDUL_MASAKAN,
+                "L1|Tongkol balado|lauk|30|2|Sumatera Barat|../L1.webp|",
+                "L3|Telur bumbu merah|lauk|25|2|Jawa Timur|L3\u0000.webp|telur",
+                BARIS_MASAKAN[2],
+            ),
+        )
+        assertEquals(
+            listOf(
+                "masakan baris 2: [T-KN-2] foto \"../L1.webp\" harus nama berkas saja, tanpa folder",
+                "masakan baris 3: [T-KN-2] foto \"L3\u0000.webp\" harus nama berkas saja, tanpa folder",
+            ),
+            periksa(lembar, foto),
+        )
+    }
+
+    @Test
     fun `T-KN-6 foto terlalu besar, terlalu lebar, atau bukan WebP`() {
         val foto = folderFoto(
             "L1.webp" to webpVp8x(800, 600, ukuranByte = 90 * 1024),
