@@ -11,14 +11,34 @@ value class BahanId(val nilai: String)
 enum class JenisMasakan { LAUK, SAYUR, PELENGKAP }
 
 /**
+ * Kelompok bahan di daftar belanja, dalam urutan DB-1: sayur, bumbu segar, lauk, lalu lainnya.
+ * Bumbu dapur termasuk lainnya, tetapi tidak pernah masuk daftar beli (HI-4, DB-3).
+ */
+enum class KelompokBahan {
+    SAYUR,
+    BUMBU_SEGAR,
+    LAUK,
+    LAINNYA,
+    ;
+
+    companion object {
+        /** Kolom `kelompok` konten.db, misalnya "Bumbu segar"; yang tidak dikenal menjadi [LAINNYA]. */
+        fun dariTeks(teks: String): KelompokBahan = TODO()
+    }
+}
+
+/**
  * Bahan seperti dijual di pasar. [isiPerSatuan] dalam satuan dasar (gram, ml, atau butir)
- * per satu satuan pasar, misalnya cabai 100 gram per ons.
+ * per satu [satuanPasar], misalnya cabai 100 gram per ons. Satuan pasar "1/4 kg" ditulis
+ * sebagai jumlah kilonya di daftar belanja (DB-2).
  */
 data class Bahan(
     val id: BahanId,
     val nama: String,
     val isiPerSatuan: Int,
     val bumbuDapur: Boolean,
+    val kelompok: KelompokBahan,
+    val satuanPasar: String,
 )
 
 /** Kebutuhan satu bahan untuk [AngkaTetap.PORSI_RESEP] porsi, dalam satuan dasar. */

@@ -8,6 +8,7 @@ import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.BahanResep
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
+import io.github.chandrasyahputra898.dapur.inti.KelompokBahan
 import io.github.chandrasyahputra898.dapur.inti.Konten
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
@@ -37,9 +38,9 @@ class SumberPenggunaTest {
             Masakan(MasakanId("P1"), "Kerupuk", JenisMasakan.PELENGKAP, emptyList()),
         ),
         bahan = listOf(
-            Bahan(BahanId("tongkol"), "Tongkol", 250, false),
-            Bahan(BahanId("tempe"), "Tempe", 300, false),
-            Bahan(BahanId("kangkung"), "Kangkung", 200, false),
+            Bahan(BahanId("tongkol"), "Tongkol", 250, false, KelompokBahan.LAUK, "1/4 kg"),
+            Bahan(BahanId("tempe"), "Tempe", 300, false, KelompokBahan.LAUK, "papan"),
+            Bahan(BahanId("kangkung"), "Kangkung", 200, false, KelompokBahan.SAYUR, "ikat"),
         ),
     )
 

@@ -6,6 +6,7 @@ import io.github.chandrasyahputra898.dapur.inti.BahanResep
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.Harga
 import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
+import io.github.chandrasyahputra898.dapur.inti.KelompokBahan
 import io.github.chandrasyahputra898.dapur.inti.Konten
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
@@ -167,7 +168,7 @@ private class Pemeriksa(private val konten: KontenLembar, private val folderFoto
                 bahan = isi.masakanBahan.filter { it.masakanId == m.id }.map { BahanResep(BahanId(it.bahanId), it.jumlah) },
             )
         },
-        bahan = isi.bahan.map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) },
+        bahan = isi.bahan.map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur, KelompokBahan.dariTeks(it.kelompok), it.satuanPasar) },
     )
 
     private fun daftarHarga() = DaftarHarga(isi.hargaAwal.associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) })

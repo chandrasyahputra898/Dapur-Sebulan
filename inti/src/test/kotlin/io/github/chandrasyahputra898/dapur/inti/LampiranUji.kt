@@ -49,20 +49,20 @@ object LampiranUji {
     private fun bumbu(vararg id: String): List<BahanResep> = id.map { BahanResep(BahanId(it), PENGISI_BUMBU) }
 
     val bahan: List<Bahan> = listOf(
-        Bahan(TONGKOL, "Tongkol", isiPerSatuan = 250, bumbuDapur = false),
-        Bahan(AYAM, "Ayam", isiPerSatuan = 250, bumbuDapur = false),
-        Bahan(TELUR, "Telur", isiPerSatuan = 1, bumbuDapur = false),
-        Bahan(TEMPE, "Tempe", isiPerSatuan = 300, bumbuDapur = false),
-        Bahan(TAHU, "Tahu", isiPerSatuan = 5, bumbuDapur = false),
-        Bahan(KANGKUNG, "Kangkung", isiPerSatuan = 200, bumbuDapur = false),
-        Bahan(BAYAM, "Bayam", isiPerSatuan = 200, bumbuDapur = false),
-        Bahan(WORTEL, "Wortel", isiPerSatuan = 250, bumbuDapur = false),
-        Bahan(CABAI_MERAH, "Cabai merah", isiPerSatuan = 100, bumbuDapur = false),
-        Bahan(BAWANG_MERAH, "Bawang merah", isiPerSatuan = 250, bumbuDapur = true),
-        Bahan(BAWANG_PUTIH, "Bawang putih", isiPerSatuan = 250, bumbuDapur = true),
-        Bahan(MINYAK, "Minyak goreng", isiPerSatuan = 1000, bumbuDapur = true),
-        Bahan(KECAP, "Kecap manis", isiPerSatuan = 220, bumbuDapur = true),
-        Bahan(GARAM, "Garam", isiPerSatuan = 250, bumbuDapur = true),
+        Bahan(TONGKOL, "Tongkol", isiPerSatuan = 250, bumbuDapur = false, KelompokBahan.LAUK, "1/4 kg"),
+        Bahan(AYAM, "Ayam", isiPerSatuan = 250, bumbuDapur = false, KelompokBahan.LAUK, "1/4 kg"),
+        Bahan(TELUR, "Telur", isiPerSatuan = 1, bumbuDapur = false, KelompokBahan.LAUK, "butir"),
+        Bahan(TEMPE, "Tempe", isiPerSatuan = 300, bumbuDapur = false, KelompokBahan.LAUK, "papan"),
+        Bahan(TAHU, "Tahu", isiPerSatuan = 5, bumbuDapur = false, KelompokBahan.LAUK, "bungkus"),
+        Bahan(KANGKUNG, "Kangkung", isiPerSatuan = 200, bumbuDapur = false, KelompokBahan.SAYUR, "ikat"),
+        Bahan(BAYAM, "Bayam", isiPerSatuan = 200, bumbuDapur = false, KelompokBahan.SAYUR, "ikat"),
+        Bahan(WORTEL, "Wortel", isiPerSatuan = 250, bumbuDapur = false, KelompokBahan.SAYUR, "1/4 kg"),
+        Bahan(CABAI_MERAH, "Cabai merah", isiPerSatuan = 100, bumbuDapur = false, KelompokBahan.BUMBU_SEGAR, "ons"),
+        Bahan(BAWANG_MERAH, "Bawang merah", isiPerSatuan = 250, bumbuDapur = true, KelompokBahan.LAINNYA, "1/4 kg"),
+        Bahan(BAWANG_PUTIH, "Bawang putih", isiPerSatuan = 250, bumbuDapur = true, KelompokBahan.LAINNYA, "1/4 kg"),
+        Bahan(MINYAK, "Minyak", isiPerSatuan = 1000, bumbuDapur = true, KelompokBahan.LAINNYA, "liter"),
+        Bahan(KECAP, "Kecap manis", isiPerSatuan = 220, bumbuDapur = true, KelompokBahan.LAINNYA, "botol"),
+        Bahan(GARAM, "Garam", isiPerSatuan = 250, bumbuDapur = true, KelompokBahan.LAINNYA, "bungkus"),
     )
 
     val masakan: List<Masakan> = listOf(

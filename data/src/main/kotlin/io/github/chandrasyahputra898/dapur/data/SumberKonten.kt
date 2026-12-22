@@ -10,6 +10,7 @@ import io.github.chandrasyahputra898.dapur.inti.BahanResep
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.Harga
 import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
+import io.github.chandrasyahputra898.dapur.inti.KelompokBahan
 import io.github.chandrasyahputra898.dapur.inti.Konten
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
@@ -50,7 +51,7 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
         val masakan = barisMasakan.map {
             Masakan(MasakanId(it.id), it.nama, JenisMasakan.valueOf(it.jenis.uppercase(Locale.ROOT)), bahanResep[it.id].orEmpty())
         }
-        val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) }
+        val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur, KelompokBahan.dariTeks(it.kelompok), it.satuanPasar) }
         val harga = dao.hargaAwal().associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) }
         val foto = barisMasakan.associate { MasakanId(it.id) to it.foto }
         val info = barisMasakan.associate { MasakanId(it.id) to InfoMasakan(it.waktuMenit, it.pedas) }
