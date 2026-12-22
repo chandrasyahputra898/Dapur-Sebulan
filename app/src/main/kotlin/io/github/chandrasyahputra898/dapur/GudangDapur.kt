@@ -1,6 +1,7 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
+import io.github.chandrasyahputra898.dapur.data.HasilSimpan
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
@@ -86,6 +87,9 @@ interface GudangDapur {
 
     /** RS-4: resep [masakan] pernah dibuka, supaya tetap bisa dibuka setelah masa gratis habis. */
     suspend fun catatResepDibuka(masakan: MasakanId)
+
+    /** SM-2: simpan [tautan] saja dengan [judul]; tautan yang sudah ada tidak diubah (T-SM-3). */
+    suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan
 
     /** Harga yang dibetulkan ibu per bahan (HG-2). */
     suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int>
@@ -204,6 +208,9 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
 
     override suspend fun catatResepDibuka(masakan: MasakanId) = pengguna { it.catatResepDibuka(masakan) }
+
+    override suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan =
+        pengguna { it.simpanTautan(tautan, judul, tanggal) }
 
     override suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int> = pengguna { it.hargaIbu(konten.konten) }
 

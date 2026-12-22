@@ -45,6 +45,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.ambilTautan
+import io.github.chandrasyahputra898.dapur.data.HasilSimpan
+import kotlinx.coroutines.NonCancellable
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
@@ -60,26 +67,72 @@ enum class TabUtama(@param:StringRes val label: Int, @param:StringRes val judul:
     PENGATURAN(R.string.tab_pengaturan, R.string.judul_pengaturan, R.drawable.ikon_pengaturan),
 }
 
-/** Layar Pembuka selama data dimuat, lalu Pertanyaan Awal (sekali saja) atau empat tab utama. */
+/**
+ * Layar Pembuka selama data dimuat, lalu Pertanyaan Awal (sekali saja) atau empat tab utama.
+ * Teks [dibagikan] dari menu bagikan Android membuka lembar simpan di atas tahap mana pun,
+ * termasuk sebelum Pertanyaan Awal selesai (T-SM-4); [onDibagikanDiterima] dipanggil sekali.
+ */
 @Composable
-fun AplikasiDapur(gudang: GudangDapur) {
+fun AplikasiDapur(gudang: GudangDapur, dibagikan: TautanDibagikan? = null, onDibagikanDiterima: () -> Unit = {}) {
     var tahap by remember { mutableStateOf<Tahap>(Tahap.Memuat) }
     val lingkup = rememberCoroutineScope()
+    val kabar = remember { SnackbarHostState() }
+    var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
+    var lembar by rememberSaveable(stateSaver = SimpanDibagikan) { mutableStateOf(null) }
+    val tidakAdaTautan = stringResource(R.string.tidak_ada_tautan)
+    val tersimpan = stringResource(R.string.tersimpan_di_simpanan)
+    val sudahAda = stringResource(R.string.sudah_ada_di_simpanan)
     LaunchedEffect(gudang) {
         val awal = withContext(Dispatchers.IO) { gudang.muat() }
         tahap = awal.pengaturan?.let { Tahap.Utama(awal.konten, it.uangBelanja, it.anggota) } ?: Tahap.Bertanya(awal.konten)
     }
+    LaunchedEffect(dibagikan) {
+        val d = dibagikan ?: return@LaunchedEffect
+        // T-SM-2: tanpa tautan, tidak ada yang disimpan. Kabarnya di lingkup aplikasi, karena
+        // onDibagikanDiterima mengosongkan dibagikan dan membatalkan efek ini.
+        if (ambilTautan(d.teks) == null) lingkup.launch { kabar.showSnackbar(tidakAdaTautan) } else lembar = d
+        onDibagikanDiterima()
+    }
     when (val t = tahap) {
         Tahap.Memuat -> LayarPembuka()
-        is Tahap.Bertanya -> LayarPertanyaanAwal(
-            onSelesai = { uangBelanja, anggota ->
+        is Tahap.Bertanya -> Box(modifier = Modifier.fillMaxSize()) {
+            LayarPertanyaanAwal(
+                onSelesai = { uangBelanja, anggota ->
+                    lingkup.launch {
+                        withContext(Dispatchers.IO) { gudang.simpanJawaban(uangBelanja, anggota) }
+                        tahap = Tahap.Utama(t.konten, uangBelanja, anggota)
+                    }
+                },
+            )
+            KabarDapur(kabar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
+        }
+        is Tahap.Utama -> KerangkaUtama(
+            utama = t,
+            gudang = gudang,
+            kabar = kabar,
+            tab = tab,
+            ubahTab = { tab = it },
+            onUangBerubah = { tahap = t.copy(uangBelanja = it) },
+        )
+    }
+    val d = lembar
+    val tautan = d?.let { ambilTautan(it.teks) }
+    if (d != null && tautan != null && tahap !is Tahap.Memuat) {
+        LembarSimpanTautan(
+            tautan = tautan,
+            judulPengirim = d.judulPengirim,
+            onTutup = { lembar = null },
+            onSimpan = { judul ->
+                // Lembar ditutup lebih dulu supaya ketukan kedua tidak menyimpan dua kali.
+                lembar = null
                 lingkup.launch {
-                    withContext(Dispatchers.IO) { gudang.simpanJawaban(uangBelanja, anggota) }
-                    tahap = Tahap.Utama(t.konten, uangBelanja, anggota)
+                    val hasil = withContext(NonCancellable + Dispatchers.IO) { gudang.simpanTautan(tautan, judul, JamDapur.hariIni()) }
+                    if (tahap is Tahap.Utama) tab = TabUtama.SIMPANAN
+                    kabar.currentSnackbarData?.dismiss()
+                    kabar.showSnackbar(if (hasil == HasilSimpan.SUDAH_ADA) sudahAda else tersimpan)
                 }
             },
         )
-        is Tahap.Utama -> KerangkaUtama(t, gudang, onUangBerubah = { tahap = t.copy(uangBelanja = it) })
     }
 }
 
@@ -96,12 +149,17 @@ private sealed interface Tahap {
 private const val LAMA_BATALKAN_MS = 5_000L
 
 @Composable
-private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah: (Int) -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
+private fun KerangkaUtama(
+    utama: Tahap.Utama,
+    gudang: GudangDapur,
+    kabar: SnackbarHostState,
+    tab: TabUtama,
+    ubahTab: (TabUtama) -> Unit,
+    onUangBerubah: (Int) -> Unit,
+) {
     // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
     // dari Hari Ini, aplikasi ditutup seperti biasa.
-    BackHandler(enabled = tab != TabUtama.HARI_INI) { tab = TabUtama.HARI_INI }
-    val kabar = remember { SnackbarHostState() }
+    BackHandler(enabled = tab != TabUtama.HARI_INI) { ubahTab(TabUtama.HARI_INI) }
     val batalkan = stringResource(R.string.batalkan)
     val lingkup = rememberCoroutineScope()
     var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
@@ -120,7 +178,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
             onKembali = { selera = false },
             onLihatMenu = {
                 selera = false
-                tab = TabUtama.HARI_INI
+                ubahTab(TabUtama.HARI_INI)
             },
         )
         return
@@ -163,30 +221,13 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
 
     Scaffold(
         containerColor = WarnaDapur.LatarLayar,
-        snackbarHost = {
-            SnackbarHost(kabar) { data ->
-                Snackbar(
-                    containerColor = WarnaDapur.ArangLogo,
-                    contentColor = WarnaDapur.Putih,
-                    shape = RoundedCornerShape(16.dp),
-                    action = data.visuals.actionLabel?.let { label ->
-                        {
-                            TextButton(onClick = { data.performAction() }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(text = label, style = HurufDapur.isi.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = WarnaDapur.KuningTerang)
-                            }
-                        }
-                    },
-                ) {
-                    Text(text = data.visuals.message, style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold))
-                }
-            }
-        },
+        snackbarHost = { KabarDapur(kabar) },
         bottomBar = {
             NavigationBar(containerColor = WarnaDapur.Putih) {
                 TabUtama.entries.forEach { t ->
                     NavigationBarItem(
                         selected = t == tab,
-                        onClick = { tab = t },
+                        onClick = { ubahTab(t) },
                         icon = { Icon(painter = painterResource(t.ikon), contentDescription = null) },
                         label = { Text(text = stringResource(t.label), style = HurufDapur.labelTab) },
                         colors = NavigationBarItemDefaults.colors(
@@ -247,6 +288,27 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                 )
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }
+        }
+    }
+}
+
+/** Kabar singkat di bawah layar dengan tombol aksi opsional (Batalkan), sama di semua tahap. */
+@Composable
+private fun KabarDapur(kabar: SnackbarHostState, modifier: Modifier = Modifier) {
+    SnackbarHost(kabar, modifier = modifier) { data ->
+        Snackbar(
+            containerColor = WarnaDapur.ArangLogo,
+            contentColor = WarnaDapur.Putih,
+            shape = RoundedCornerShape(16.dp),
+            action = data.visuals.actionLabel?.let { label ->
+                {
+                    TextButton(onClick = { data.performAction() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(text = label, style = HurufDapur.isi.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = WarnaDapur.KuningTerang)
+                    }
+                }
+            },
+        ) {
+            Text(text = data.visuals.message, style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold))
         }
     }
 }

@@ -74,4 +74,7 @@ internal class GudangTiruan(
     override suspend fun ubahHargaIbu(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, harga: Int?) = Unit
 
     override suspend fun catatResepDibuka(masakan: MasakanId) = Unit
+
+    override suspend fun simpanTautan(tautan: String, judul: String, tanggal: java.time.LocalDate) =
+        io.github.chandrasyahputra898.dapur.data.HasilSimpan.TERSIMPAN
 }
