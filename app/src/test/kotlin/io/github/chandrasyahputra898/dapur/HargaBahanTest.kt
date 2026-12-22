@@ -197,6 +197,8 @@ class HargaBahanTest {
             simpanHarga(tempe, AngkaTetap.HARGA_IBU_MAKS.toString())
             aturan.waitUntil(5_000) { hargaIbu() == mahal }
             aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performClick()
+            // Kembali menunggu harga tersimpan dulu, jadi tab baru tampil sesudahnya.
+            aturan.tungguTampil(hasText(teks(R.string.tab_hari_ini)) and hasClickAction())
             aturan.onNode(hasText(teks(R.string.tab_hari_ini)) and hasClickAction()).performClick()
             aturan.waitUntil(10_000) { kartuTampil() == sesudah.map { p -> listOfNotNull(p.lauk, p.sayur, p.pelengkap).map(::nama) } }
         }
