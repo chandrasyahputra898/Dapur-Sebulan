@@ -130,7 +130,11 @@ private fun KerangkaUtama(
         ) {
             KepalaTab(judul = stringResource(tab.judul))
             when (tab) {
-                TabUtama.HARI_INI -> IsiHariIni(utama.konten, utama.uangBelanja, utama.anggota, muatPilihan, catatHariIniTampil)
+                TabUtama.HARI_INI -> IsiHariIni(
+                    utama.konten, utama.uangBelanja, utama.anggota, muatPilihan, catatHariIniTampil,
+                    // Selera Keluarga dibangun di tahap 3 sebagai bagian Pengaturan (tugas 68).
+                    bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
+                )
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }
         }

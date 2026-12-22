@@ -11,10 +11,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +40,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,7 +69,7 @@ internal const val TAG_KARTU_MENU = "kartu_menu"
 /**
  * Isi tab Hari Ini di bawah judulnya (02-Hari-Ini): uang belanja dan kartu menu untuk tanggal hari
  * ini. Tombol Ubah, Ganti pilihan, Ada bahan apa, Pilih menu ini, dan Tidak doyan menyusul di tugas
- * 57, 58, 65, dan 67; keadaan SEBAGIAN, KURANG, dan HABIS dilengkapi di tugas 56.
+ * 57, 58, 65, dan 67. Keadaan SEBAGIAN, KURANG, dan HABIS mengikuti PRD 4.5 dan layar 12, 13, dan 14.
  */
 @Composable
 internal fun IsiHariIni(
@@ -73,6 +78,7 @@ internal fun IsiHariIni(
     anggota: Int,
     muatPilihan: suspend (LocalDate) -> HasilPilihan,
     catatHariIniTampil: suspend () -> Unit,
+    bukaSeleraKeluarga: () -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
@@ -83,13 +89,88 @@ internal fun IsiHariIni(
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BarisUangBelanja(uangBelanja, anggota)
-        val kartu = when (val h = hasil) {
-            is HasilPilihan.Lengkap -> h.pilihan
-            is HasilPilihan.Sebagian -> h.pilihan
-            is HasilPilihan.Kurang -> listOf(h.menu)
-            is HasilPilihan.Habis, null -> emptyList()
+        when (val h = hasil) {
+            is HasilPilihan.Lengkap -> h.pilihan.forEach { KartuMenu(it, konten) }
+            is HasilPilihan.Sebagian -> {
+                Text(
+                    text = stringResource(R.string.pilihan_sedikit),
+                    style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold),
+                    color = WarnaDapur.ArangLogo,
+                )
+                h.pilihan.forEach { KartuMenu(it, konten) }
+            }
+            is HasilPilihan.Kurang -> {
+                KotakUangKurang(h.kekuranganRupiah)
+                KartuMenu(h.menu, konten)
+            }
+            is HasilPilihan.Habis -> SemuaTidakDoyan(h, bukaSeleraKeluarga)
+            null -> Unit
         }
-        kartu.forEach { KartuMenu(it, konten) }
+    }
+}
+
+/** 13-Uang-Kurang: kekurangan dari menu termurah (PRD 4.5). */
+@Composable
+private fun KotakUangKurang(kekuranganRupiah: Int) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(WarnaDapur.KuningLembut, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.uang_kurang_judul, tulisRupiah(kekuranganRupiah)),
+            style = HurufDapur.namaMasakan,
+            color = WarnaDapur.ArangLogo,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(text = stringResource(R.string.uang_kurang_isi), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
+    }
+}
+
+/** 14-Semua-Tidak-Doyan: tidak ada lauk atau sayur tersisa setelah HI-7, dengan tombol ke Selera Keluarga. */
+@Composable
+private fun SemuaTidakDoyan(habis: HasilPilihan.Habis, bukaSeleraKeluarga: () -> Unit) {
+    val judul = when {
+        habis.laukHabis && habis.sayurHabis -> R.string.habis_lauk_sayur
+        habis.laukHabis -> R.string.habis_lauk
+        else -> R.string.habis_sayur
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 34.dp, bottom = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            modifier = Modifier.size(112.dp).background(WarnaDapur.LatarTerpilih, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ikon_tidak_doyan),
+                contentDescription = null,
+                tint = WarnaDapur.CokelatTepiPanci,
+                modifier = Modifier.size(52.dp),
+            )
+        }
+        Text(
+            text = stringResource(judul),
+            style = HurufDapur.judulLayar.copy(fontSize = 23.sp, lineHeight = 29.sp),
+            color = WarnaDapur.ArangLogo,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(text = stringResource(R.string.habis_isi), style = HurufDapur.isi, color = WarnaDapur.ArangLogo, textAlign = TextAlign.Center)
+        Button(
+            onClick = bukaSeleraKeluarga,
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        ) {
+            Text(text = stringResource(R.string.buka_selera_keluarga), style = HurufDapur.tombol)
+        }
     }
 }
 

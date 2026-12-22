@@ -23,9 +23,9 @@ fun susunPilihan(
     urutan: PengurutSeri,
 ): HasilPilihan {
     val masakan = saringTidakDoyan(konten, tidakDoyan)
-    if (masakan.none { it.jenis == JenisMasakan.LAUK } || masakan.none { it.jenis == JenisMasakan.SAYUR }) {
-        return HasilPilihan.Habis(laukHabis = TODO("tugas 56"), sayurHabis = TODO("tugas 56"))
-    }
+    val laukHabis = masakan.none { it.jenis == JenisMasakan.LAUK }
+    val sayurHabis = masakan.none { it.jenis == JenisMasakan.SAYUR }
+    if (laukHabis || sayurHabis) return HasilPilihan.Habis(laukHabis, sayurHabis)
 
     val pasangan = susunPasangan(
         masakan, tanggal, uangBelanja, anggota, konten, harga, tersedia.diRumah, riwayat, laukSudahTampil,
