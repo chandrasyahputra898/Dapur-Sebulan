@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -97,6 +100,7 @@ internal fun LayarDetailMenu(
     gudang: GudangDapur,
     onKembali: () -> Unit,
     onSudahDimasak: () -> Unit,
+    bukaResep: (MasakanId) -> Unit,
 ) {
     val belanja by produceState<DaftarBelanja?>(initialValue = null, detail) {
         value = withContext(Dispatchers.IO) { gudang.rincianBelanja(detail.tanggal, konten, detail.menu) }
@@ -118,7 +122,7 @@ internal fun LayarDetailMenu(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             FotoBesarMenu(detail.menu, konten)
-            DaftarMasakanMenu(detail.menu, konten)
+            DaftarMasakanMenu(detail.menu, konten, bukaResep = bukaResep)
             belanja?.let { RincianBelanja(it, anggota) }
         }
         HorizontalDivider(color = WarnaDapur.GarisLembut)
@@ -195,9 +199,17 @@ internal fun FotoBesarMenu(menu: Menu, konten: KontenBawaan) {
     }
 }
 
-/** Masakan dalam menu: foto kecil, nama, lama memasak, dan tingkat pedas; [tambahan] di bawahnya. */
+/**
+ * Masakan dalam menu: foto kecil, nama, lama memasak, dan tingkat pedas; [tambahan] di bawahnya.
+ * Setiap baris adalah tombol yang membuka resepnya (03-Detail-Menu, 05-Menu-Sudah-Dipilih).
+ */
 @Composable
-internal fun DaftarMasakanMenu(menu: Menu, konten: KontenBawaan, tambahan: @Composable ColumnScope.() -> Unit = {}) {
+internal fun DaftarMasakanMenu(
+    menu: Menu,
+    konten: KontenBawaan,
+    bukaResep: (MasakanId) -> Unit,
+    tambahan: @Composable ColumnScope.() -> Unit = {},
+) {
     val bentuk = RoundedCornerShape(18.dp)
     val pedas = stringArrayResource(R.array.tingkat_pedas)
     Column(
@@ -209,13 +221,19 @@ internal fun DaftarMasakanMenu(menu: Menu, konten: KontenBawaan, tambahan: @Comp
     ) {
         menu.masakan.forEachIndexed { i, id ->
             if (i > 0) HorizontalDivider(color = WarnaDapur.GarisLembut)
+            val label = stringResource(R.string.buka_resep, konten.nama(id))
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .clickable(role = Role.Button, onClick = { bukaResep(id) })
+                    .semantics { contentDescription = label }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FotoMasakan(konten.foto[id], 46.dp)
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(text = konten.nama(id), style = HurufDapur.namaMasakan, color = WarnaDapur.ArangLogo)
                     konten.info[id]?.let { info ->
                         Text(
@@ -229,6 +247,11 @@ internal fun DaftarMasakanMenu(menu: Menu, konten: KontenBawaan, tambahan: @Comp
                         )
                     }
                 }
+                Text(
+                    text = stringResource(R.string.tombol_resep),
+                    style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold),
+                    color = WarnaDapur.CokelatTepiPanci,
+                )
             }
         }
         tambahan()

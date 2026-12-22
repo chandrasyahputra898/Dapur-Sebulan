@@ -84,6 +84,9 @@ interface GudangDapur {
     /** SK-1 dan SK-3: menandai atau membatalkan tidak doyan pada [masakan], lalu pilihan [tanggal] disusun ulang. */
     suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan
 
+    /** RS-4: resep [masakan] pernah dibuka, supaya tetap bisa dibuka setelah masa gratis habis. */
+    suspend fun catatResepDibuka(masakan: MasakanId)
+
     /** Harga yang dibetulkan ibu per bahan (HG-2). */
     suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int>
 
@@ -199,6 +202,8 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         pengguna { it.ubahCentang(tanggal, bahan, dicentang) }
 
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
+
+    override suspend fun catatResepDibuka(masakan: MasakanId) = pengguna { it.catatResepDibuka(masakan) }
 
     override suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int> = pengguna { it.hargaIbu(konten.konten) }
 

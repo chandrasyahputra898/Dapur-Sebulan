@@ -112,6 +112,7 @@ internal fun IsiHariIni(
     bukaDetail: (DetailTerbuka) -> Unit,
     bukaBelanja: (DetailTerbuka) -> Unit,
     bukaAdaBahan: () -> Unit,
+    bukaResep: (MasakanId) -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
@@ -165,6 +166,7 @@ internal fun IsiHariIni(
             konten = konten,
             belanja = belanja,
             onBukaBelanja = { bukaBelanja(DetailTerbuka(Menu(menu.lauk, menu.sayur, menu.pelengkap), tanggal)) },
+            bukaResep = bukaResep,
             onGantiMenu = {
                 kerjakan { untuk ->
                     withContext(Dispatchers.IO) { gudang.gantiMenu(untuk) }
@@ -365,13 +367,14 @@ private fun MenuSudahDipilih(
     konten: KontenBawaan,
     belanja: Pair<DaftarBelanja, Set<BahanId>>?,
     onBukaBelanja: () -> Unit,
+    bukaResep: (MasakanId) -> Unit,
     onGantiMenu: () -> Unit,
 ) {
     val menu = Menu(pilihan.lauk, pilihan.sayur, pilihan.pelengkap)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         KepalaTab(judul = stringResource(R.string.judul_menu_siap))
         FotoBesarMenu(menu, konten)
-        DaftarMasakanMenu(menu, konten) {
+        DaftarMasakanMenu(menu, konten, bukaResep = bukaResep) {
             HorizontalDivider(color = WarnaDapur.GarisLembut)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),

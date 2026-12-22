@@ -126,7 +126,7 @@ class DetailResepTest {
             assertTrue(layarMenyala(app))
             aturan.waitUntil(5_000) { pakaiPengguna { it.resepDibuka(konten.konten) } == setOf(tongkolBalado.id) }
 
-            aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performClick()
+            aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performScrollTo().performClick()
             aturan.waitUntil(5_000) { aturan.onAllNodesWithTag(TAG_BARIS_RESEP).fetchSemanticsNodes().isNotEmpty() }
             assertFalse(layarMenyala(app))
         }
@@ -148,6 +148,8 @@ class DetailResepTest {
         val tongkolBalado = masakan("L1")
         bukaAplikasi().use {
             bukaResep(tongkolBalado)
+            // Tombolnya tampil setelah tanda tidak doyan terbaca.
+            aturan.tungguTampil(tombol(teks(R.string.keluarga_tidak_doyan)))
             aturan.onNode(tombol(teks(R.string.keluarga_tidak_doyan))).performScrollTo().performClick()
             aturan.waitUntil(5_000) { tidakDoyan() == TidakDoyan(masakan = setOf(tongkolBalado.id)) }
             aturan.onNodeWithText(teks(R.string.sudah_ditandai_tidak_doyan)).performScrollTo().assertIsDisplayed()
@@ -156,6 +158,37 @@ class DetailResepTest {
             aturan.onNode(tombol(teks(R.string.batalkan_tanda))).performScrollTo().performClick()
             aturan.waitUntil(5_000) { tidakDoyan() == TidakDoyan() }
             aturan.onNode(tombol(teks(R.string.keluarga_tidak_doyan))).performScrollTo().assertIsDisplayed()
+            // Kembali menunggu tanda tersimpan, dan masakannya tetap ada di daftar Resep tanpa tanda.
+            aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performScrollTo().performClick()
+            aturan.waitUntil(5_000) { aturan.onAllNodesWithTag(TAG_BARIS_RESEP).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
+    @Test
+    fun `03 dan 05 tombol Resep di setiap masakan membuka Detail Resep, lalu kembali ke layar asalnya`() {
+        bukaAplikasi().use {
+            aturan.waitUntil(10_000) { aturan.onAllNodesWithTag(TAG_KARTU_MENU).fetchSemanticsNodes().size == 3 }
+            aturan.onAllNodesWithTag(TAG_KARTU_MENU)[0].performClick()
+            aturan.tungguTampil(judul(R.string.menu_pilihan_ibu))
+            val tersimpan = pakaiPengguna { it.pilihanHari(java.time.LocalDate.of(2027, 2, 1), konten.konten) }!!
+            val lauk = masakan(tersimpan.pilihan.first().lauk.nilai)
+
+            aturan.onNode(hasContentDescription(teks(R.string.buka_resep, lauk.nama)) and hasClickAction()).performScrollTo().performClick()
+            aturan.tungguTampil(hasText(lauk.nama) and androidx.compose.ui.test.isHeading())
+            aturan.onNodeWithText(teks(R.string.layar_tetap_menyala)).performScrollTo().assertIsDisplayed()
+            aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performScrollTo().performClick()
+            aturan.tungguTampil(judul(R.string.menu_pilihan_ibu))
+
+            // 05: menu sudah dipilih di Hari Ini.
+            aturan.onNode(tombol(teks(R.string.masak_ini))).performClick()
+            aturan.tungguTampil(judul(R.string.daftar_belanja))
+            aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performClick()
+            aturan.tungguTampil(judul(R.string.judul_menu_siap))
+            aturan.onNode(hasContentDescription(teks(R.string.buka_resep, lauk.nama)) and hasClickAction()).performScrollTo().performClick()
+            aturan.tungguTampil(hasText(lauk.nama) and androidx.compose.ui.test.isHeading())
+            aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performScrollTo().performClick()
+            aturan.tungguTampil(judul(R.string.judul_menu_siap))
+            aturan.periksaMt7("Menu sudah dipilih dengan tombol Resep")
         }
     }
 }

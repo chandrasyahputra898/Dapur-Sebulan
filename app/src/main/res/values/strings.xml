@@ -150,6 +150,8 @@
     <string name="keluarga_tidak_doyan">Keluarga tidak doyan</string>
     <string name="sudah_ditandai_tidak_doyan">Ditandai tidak doyan, jadi tidak muncul di pilihan menu.</string>
     <string name="batalkan_tanda">Batalkan tanda</string>
+    <string name="tombol_resep">Resep</string>
+    <string name="buka_resep">Buka resep %1$s</string>
     <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
     <string name="harga_bahan">Harga bahan</string>
     <string name="harga_wilayah">Jabodetabek, %1$s</string>

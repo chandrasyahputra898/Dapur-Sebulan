@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +109,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     var adaBahan by rememberSaveable { mutableStateOf(false) }
     var selera by rememberSaveable { mutableStateOf(false) }
     var hargaBahan by rememberSaveable { mutableStateOf(false) }
+    var resepTerbuka by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
@@ -121,6 +123,10 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                 tab = TabUtama.HARI_INI
             },
         )
+        return
+    }
+    resepTerbuka?.let { id ->
+        LayarDetailResep(konten = utama.konten, gudang = gudang, masakan = MasakanId(id), anggota = utama.anggota, onKembali = { resepTerbuka = null })
         return
     }
     if (hargaBahan) {
@@ -150,6 +156,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                 belanja = d
                 detail = null
             },
+            bukaResep = { resepTerbuka = it.nilai },
         )
         return
     }
@@ -229,8 +236,9 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     bukaDetail = { detail = it },
                     bukaBelanja = { belanja = it },
                     bukaAdaBahan = { adaBahan = true },
+                    bukaResep = { resepTerbuka = it.nilai },
                 )
-                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang)
+                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, bukaResep = { resepTerbuka = it.nilai })
                 TabUtama.PENGATURAN -> IsiPengaturan(
                     konten = utama.konten,
                     gudang = gudang,

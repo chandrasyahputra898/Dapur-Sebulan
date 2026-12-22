@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.inti.Masakan
+import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.cariMasakan
 import io.github.chandrasyahputra898.dapur.inti.menolak
@@ -56,11 +59,11 @@ internal const val TAG_LANGKAH_RESEP = "langkah_resep"
 /**
  * Isi tab Resep (40-Resep, 41-Cari-Resep, 42-Resep-Tidak-Ada): semua resep di konten.db per jenis,
  * dengan pencarian nama yang tidak membedakan huruf besar dan kecil (RS-1). Masakan tidak doyan,
- * termasuk yang memuat bahan tidak doyan, tetap tampil dengan tandanya (T-SK-3). Detail Resep
- * menyusul di tugas 72; keadaan terkunci setelah masa gratis di tahap 4.
+ * termasuk yang memuat bahan tidak doyan, tetap tampil dengan tandanya (T-SK-3). Mengetuk satu
+ * resep membuka Detail Resep; keadaan terkunci setelah masa gratis menyusul di tahap 4.
  */
 @Composable
-internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur) {
+internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, bukaResep: (MasakanId) -> Unit) {
     var cari by rememberSaveable { mutableStateOf("") }
     var tidakDoyan by remember { mutableStateOf<TidakDoyan?>(null) }
     LaunchedEffect(Unit) { tidakDoyan = withContext(Dispatchers.IO) { gudang.tidakDoyan(konten) } }
@@ -92,7 +95,7 @@ internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur) {
             ) {
                 isi.forEachIndexed { i, m ->
                     if (i > 0) HorizontalDivider(color = WarnaDapur.GarisLembut)
-                    BarisResep(m, konten, tidakDoyan = tanda.menolak(m))
+                    BarisResep(m, konten, tidakDoyan = tanda.menolak(m), onBuka = { bukaResep(m.id) })
                 }
             }
         }
@@ -101,14 +104,14 @@ internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur) {
 
 /** Satu resep: foto, nama, lama masak dan tingkat pedas, dan tanda Tidak doyan kalau ada. */
 @Composable
-private fun BarisResep(masakan: Masakan, konten: KontenBawaan, tidakDoyan: Boolean) {
+private fun BarisResep(masakan: Masakan, konten: KontenBawaan, tidakDoyan: Boolean, onBuka: () -> Unit) {
     val pedas = stringArrayResource(R.array.tingkat_pedas)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 76.dp)
             .testTag(TAG_BARIS_RESEP)
-            .semantics(mergeDescendants = true) {}
+            .clickable(role = Role.Button, onClick = onBuka)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

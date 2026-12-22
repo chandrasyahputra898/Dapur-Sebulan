@@ -72,4 +72,6 @@ internal class GudangTiruan(
     override suspend fun hargaIbu(konten: KontenBawaan) = emptyMap<BahanId, Int>()
 
     override suspend fun ubahHargaIbu(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, harga: Int?) = Unit
+
+    override suspend fun catatResepDibuka(masakan: MasakanId) = Unit
 }
