@@ -69,19 +69,18 @@ internal const val TAG_LANGKAH_RESEP = "langkah_resep"
  * 52-Resep-Terkunci).
  */
 @Composable
-internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, bukaResep: (MasakanId) -> Unit, bukaBeli: () -> Unit) {
+internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, hak: HakPakai, bukaResep: (MasakanId) -> Unit, bukaBeli: () -> Unit) {
     var cari by rememberSaveable { mutableStateOf("") }
     var keadaan by remember { mutableStateOf<KeadaanResep?>(null) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(hak) {
         keadaan = withContext(Dispatchers.IO) {
-            val hak = gudang.hakPakai()
-            KeadaanResep(gudang.tidakDoyan(konten), hak, if (hak.bolehPilihMenu) emptySet() else gudang.resepDibuka(konten))
+            KeadaanResep(gudang.tidakDoyan(konten), if (hak.bolehPilihMenu) emptySet() else gudang.resepDibuka(konten))
         }
     }
 
     KotakCari(cari = cari, label = stringResource(R.string.cari_nama_masakan), onUbah = { cari = it })
     // Baris tampil setelah tanda tidak doyan dan kunci terbaca, supaya tandanya tidak muncul belakangan.
-    val (tanda, hak, dibuka) = keadaan ?: return
+    val (tanda, dibuka) = keadaan ?: return
     if (!hak.bolehPilihMenu) {
         BarisPemberitahuan(
             ikon = R.drawable.ikon_kunci,
@@ -123,7 +122,7 @@ internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, bukaResep: (Mas
 }
 
 /** Tanda yang dibaca sekali saat tab Resep dibuka. */
-private data class KeadaanResep(val tidakDoyan: TidakDoyan, val hak: HakPakai, val dibuka: Set<MasakanId>)
+private data class KeadaanResep(val tidakDoyan: TidakDoyan, val dibuka: Set<MasakanId>)
 
 /** Foto resep terkunci dibuat pudar (52-Resep-Terkunci). */
 private const val PUDAR_TERKUNCI = 0.5f

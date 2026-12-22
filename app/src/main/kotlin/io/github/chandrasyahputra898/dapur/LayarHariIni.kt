@@ -127,15 +127,15 @@ internal fun IsiHariIni(
     bukaResep: (MasakanId) -> Unit,
     onIzinDitolak: () -> Unit,
     simpananPengaturan: Mutex,
+    hak: HakPakai,
     bukaBeli: () -> Unit,
     bukaTab: (TabUtama) -> Unit,
 ) {
     val tanggal = ingatHariIni()
-    // PRD 6.2: hak pakai hari ini; selama belum terbaca, Hari Ini belum digambar supaya penawaran tidak
-    // didahului kartu menu.
-    var hak by remember { mutableStateOf<HakPakai?>(null) }
-    // 51-Gratis-Habis: menu terakhir yang dipilih, untuk Daftar belanja terakhir.
+    // 51-Gratis-Habis: menu terakhir yang dipilih, untuk Daftar belanja terakhir. Penawaran digambar
+    // setelah terbaca, supaya barisnya tidak muncul belakangan.
     var terakhir by remember { mutableStateOf<MenuDimasak?>(null) }
+    var terakhirTerbaca by remember { mutableStateOf(false) }
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
     // HI-23: menu yang sudah dipilih hari ini; selama ada, pilihan tidak ditampilkan atau dihitung ulang.
     var dipilih by remember { mutableStateOf<Pilihan?>(null) }
@@ -152,18 +152,15 @@ internal fun IsiHariIni(
     var tawaran by remember { mutableStateOf(false) }
     val lingkup = rememberCoroutineScope()
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
-    LaunchedEffect(tanggal) {
-        // Uang atau anggota yang baru diubah di Pengaturan disimpan dulu, baru pilihannya dibaca.
-        simpananPengaturan.withLock { }
-        val (h, akhir) = withContext(Dispatchers.IO) {
-            gudang.hakPakai().let { h -> h to if (h.bolehPilihMenu) null else gudang.menuTerakhir(konten) }
-        }
-        terakhir = akhir
-        hak = h
-        if (!h.bolehPilihMenu) {
+    LaunchedEffect(tanggal, hak) {
+        if (!hak.bolehPilihMenu) {
+            terakhir = withContext(Dispatchers.IO) { gudang.menuTerakhir(konten) }
+            terakhirTerbaca = true
             withContext(Dispatchers.IO) { gudang.catatHariIniTampil() }
             return@LaunchedEffect
         }
+        // Uang atau anggota yang baru diubah di Pengaturan disimpan dulu, baru pilihannya dibaca.
+        simpananPengaturan.withLock { }
         val menu = withContext(Dispatchers.IO) { gudang.menuDipilih(tanggal, konten) }
         belanja = menu?.let { p ->
             withContext(Dispatchers.IO) {
@@ -198,8 +195,8 @@ internal fun IsiHariIni(
             }
         }
     }
-    val hakKini = hak ?: return
-    if (!hakKini.bolehPilihMenu) {
+    if (!hak.bolehPilihMenu) {
+        if (!terakhirTerbaca) return
         IsiGratisHabis(
             onBeli = bukaBeli,
             onPunyaKode = bukaBeli,
@@ -209,7 +206,7 @@ internal fun IsiHariIni(
         )
         return
     }
-    val sisaGratis = (hakKini as? HakPakai.Gratis)?.takeIf { hakKini.tampilSisaGratis }?.sisaHari
+    val sisaGratis = (hak as? HakPakai.Gratis)?.takeIf { hak.tampilSisaGratis }?.sisaHari
     dipilih?.let { menu ->
         MenuSudahDipilih(
             pilihan = menu,

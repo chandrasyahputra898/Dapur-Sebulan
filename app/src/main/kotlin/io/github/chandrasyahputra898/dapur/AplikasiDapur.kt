@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chandrasyahputra898.dapur.data.HasilSimpan
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.ambilTautan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
@@ -215,7 +216,13 @@ private fun KerangkaUtama(
         }
     }
 
-    if (menghapus) {
+    // PRD 6.2: hak pakai dibaca sekali per tanggal untuk semua tab, supaya berpindah tab tidak menunggu.
+    // Tanggal berganti: hak lama tetap dipakai sampai yang baru terbaca.
+    val tanggalHak = ingatHariIni()
+    var hak by remember { mutableStateOf<HakPakai?>(null) }
+    LaunchedEffect(tanggalHak) { hak = withContext(Dispatchers.IO) { gudang.hakPakai() } }
+    val hakKini = hak
+    if (menghapus || hakKini == null) {
         LayarPembuka()
         return
     }
@@ -327,10 +334,11 @@ private fun KerangkaUtama(
                     bukaResep = { resepTerbuka = it.nilai },
                     onIzinDitolak = { izinDitolak = true },
                     simpananPengaturan = simpananPengaturan,
+                    hak = hakKini,
                     bukaBeli = { beli = true },
                     bukaTab = ubahTab,
                 )
-                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, bukaResep = { resepTerbuka = it.nilai }, bukaBeli = { beli = true })
+                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, hak = hakKini, bukaResep = { resepTerbuka = it.nilai }, bukaBeli = { beli = true })
                 TabUtama.PENGATURAN -> IsiPengaturan(
                     konten = utama.konten,
                     gudang = gudang,
