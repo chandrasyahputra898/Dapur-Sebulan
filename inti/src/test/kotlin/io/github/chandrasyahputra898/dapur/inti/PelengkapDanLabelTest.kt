@@ -65,6 +65,23 @@ class PelengkapDanLabelTest {
     }
 
     @Test
+    fun `HI-17 dan T-HI-P1 batas atas dengan pelengkap dibandingkan setelah dibulatkan`() {
+        // Tahu dari ibu 4.200: L1+S2+P1 batas atas asli 39.200 tampil 39.500, melebihi uang 39.300.
+        val hasil = tambahPelengkap(
+            pasangan = listOf(pasangan(L2, S1), pasangan(L1, S2)),
+            pelengkap = LampiranUji.konten.masakan.filter { it.jenis == JenisMasakan.PELENGKAP },
+            uangBelanja = 39_300,
+            anggota = LampiranUji.ANGGOTA,
+            konten = LampiranUji.konten,
+            harga = LampiranUji.harga.denganHargaIbu(mapOf(LampiranUji.TAHU to 4_200)),
+            tersedia = BahanTersedia(),
+            urutan = LampiranUji.urutanMenurutKode,
+        )
+
+        assertEquals(listOf(null, null), hasil.map { it.pelengkap })
+    }
+
+    @Test
     fun `HI-17 pelengkap dengan nilai menu tertinggi didahulukan`() {
         val hasil = tambah(
             uangBelanja = 100_000,

@@ -128,6 +128,24 @@ class SaringDanKelompokTest {
     }
 
     @Test
+    fun `HI-8 dan T-HI-P1 batas atas dibandingkan setelah dibulatkan untuk tampil`() {
+        // Tempe dari ibu 6.200: L2+S1 batas atas asli 18.200 tampil 18.500, melebihi uang 18.300.
+        val hasil = susunPasangan(
+            masakan = LampiranUji.masakan,
+            tanggal = TANGGAL,
+            uangBelanja = 18_300,
+            anggota = LampiranUji.ANGGOTA,
+            konten = LampiranUji.konten,
+            harga = LampiranUji.harga.denganHargaIbu(mapOf(LampiranUji.TEMPE to 6_200)),
+            diRumah = emptySet(),
+            riwayat = emptyList(),
+            laukSudahTampil = emptySet(),
+        )
+
+        assertEquals(emptySet<Pair<MasakanId, MasakanId>>(), hasil.kelompok().keys)
+    }
+
+    @Test
     fun `HI-8 semua pasangan lauk dan sayur dibuat tanpa pelengkap`() {
         assertEquals(12, pasangan().size)
     }
