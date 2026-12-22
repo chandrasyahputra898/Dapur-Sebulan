@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # check = semua tes unit, lint (peringatan jadi galat), periksaIntiTanpaAndroid,
-      # dan periksaUkuranApk. --warning-mode=fail: peringatan Gradle juga membuat merah.
+      # periksaUkuranApk, dan :app:periksaRilis (izin dan pustaka APK rilis, T-AT-1). --warning-mode=fail: peringatan Gradle juga membuat merah.
       - name: Jalankan pemeriksaan
         run: ./gradlew --stacktrace --warning-mode=fail check
 

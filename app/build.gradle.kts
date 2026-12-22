@@ -1,3 +1,5 @@
+import com.android.build.api.artifact.SingleArtifact
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -100,3 +102,44 @@ dependencies {
 // :alatkonten:periksaKontenRilis, yang dipasang di build rilis bertanda tangan (tugas 95), bukan di
 // preReleaseBuild, karena check juga membangun APK rilis untuk memeriksa ukurannya.
 tasks.named("preBuild") { dependsOn(":alatkonten:periksaKonten") }
+
+// T-AT-1, AT-3, AT-4: izin di manifest gabungan rilis harus dijelaskan di izin-rilis.properties,
+// tanpa izin internet atau data pribadi, dan pustaka rilis bebas SDK analitik, iklan, dan pelacak.
+// Pemeriksanya ada di :alatrilis, yang tidak ikut masuk APK.
+val alatRilis: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+    }
+}
+
+dependencies {
+    alatRilis(project(":alatrilis"))
+}
+
+val berkasIzinRilis = file("izin-rilis.properties")
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { varian ->
+        val manifest = varian.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        val pustaka = configurations.named(varian.runtimeConfiguration.name)
+        val periksa = tasks.register<JavaExec>("periksaRilis") {
+            group = "verification"
+            description = "Memeriksa izin dan pustaka APK rilis (T-AT-1, AT-3, AT-4)."
+            classpath = alatRilis
+            mainClass.set("io.github.chandrasyahputra898.dapur.alatrilis.UtamaKt")
+            inputs.file(manifest)
+            inputs.file(berkasIzinRilis)
+            argumentProviders.add(CommandLineArgumentProvider {
+                val modul = pustaka.get().incoming.resolutionResult.allComponents
+                    .mapNotNull { (it.id as? ModuleComponentIdentifier)?.let { id -> "${id.group}:${id.module}" } }
+                    .sorted()
+                listOf("--manifest", manifest.get().asFile.absolutePath, "--izin", berkasIzinRilis.absolutePath, "--pustaka", modul.joinToString(","))
+            })
+        }
+        tasks.named("check") { dependsOn(periksa) }
+    }
+}
