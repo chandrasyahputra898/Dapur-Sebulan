@@ -44,6 +44,7 @@ Petunjuk lengkap dari komputer kosong sampai APK rilis: [docs/petunjuk-membangun
 | [rilis/masalah-diketahui.md](docs/rilis/masalah-diketahui.md) | Masalah yang diketahui |
 | [panduan-ukur-kinerja.md](docs/panduan-ukur-kinerja.md) | Mengukur buka dingin di HP |
 | [panduan-uji-manual-104.md](docs/panduan-uji-manual-104.md) | Mode pesawat, Accessibility Scanner, dan TalkBack |
+| [panduan-pasang/](docs/panduan-pasang/draf-panduan-pasang.md) | Draf panduan pasang untuk empat merek HP |
 
 ## Rahasia
 
