@@ -27,7 +27,7 @@ Isi lima tab di bawah. Kolom bertanda * wajib.
 | Kolom | Isi | Contoh |
 |---|---|---|
 | id* | id baru, lihat aturan di atas | `L051` |
-| nama* | nama yang tampil di aplikasi | `Pepes tahu` |
+| nama* | nama yang tampil di aplikasi; tidak boleh sama dengan masakan lain | `Pepes tahu` |
 | jenis* | `lauk`, `sayur`, atau `pelengkap` | `lauk` |
 | waktu_menit* | lama memasak, angka bulat | `40` |
 | pedas* | `0` tidak pedas sampai `3` sangat pedas | `1` |
@@ -52,7 +52,7 @@ Cari dulu di tab `bahan`; kalau bahannya sudah ada, pakai id-nya. Kalau belum:
 | Kolom | Isi | Contoh |
 |---|---|---|
 | id* | huruf kecil dan garis bawah, tanpa spasi | `daun_pisang` |
-| nama* | nama di daftar belanja | `Daun pisang` |
+| nama* | nama di daftar belanja; tidak boleh sama dengan bahan lain | `Daun pisang` |
 | kelompok* | kelompok di daftar belanja dan Ada Bahan Apa | `Sayur` |
 | satuan_dasar* | `gram`, `ml`, atau `butir` | `gram` |
 | satuan_pasar* | cara beli di pasar | `1 ikat` |

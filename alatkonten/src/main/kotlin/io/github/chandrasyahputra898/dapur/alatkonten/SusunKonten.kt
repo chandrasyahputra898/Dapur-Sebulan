@@ -77,12 +77,17 @@ private class Penyusun(private val lembar: LembarKerja) {
     private val idBahan = idDi(BAHAN)
 
     fun susun(): HasilSusun {
-        val masakan = baris(MASAKAN).let { semua -> val ganda = PenjagaGanda(); semua.mapNotNull { masakan(Sel(MASAKAN, it), ganda) } }
+        val masakan = baris(MASAKAN).let { semua ->
+            val ganda = PenjagaGanda()
+            val namaGanda = PenjagaGanda()
+            semua.mapNotNull { masakan(Sel(MASAKAN, it), ganda, namaGanda) }
+        }
         val langkah = baris(LANGKAH).let { semua -> val ganda = PenjagaGanda(); semua.mapNotNull { langkah(Sel(LANGKAH, it), ganda) } }
         val alergenBahan = mutableMapOf<String, Set<String>>()
         val bahan = baris(BAHAN).let { semua ->
             val ganda = PenjagaGanda()
-            semua.mapNotNull { bahan(Sel(BAHAN, it), ganda, alergenBahan) }
+            val namaGanda = PenjagaGanda()
+            semua.mapNotNull { bahan(Sel(BAHAN, it), ganda, namaGanda, alergenBahan) }
         }
         val masakanBahan = baris(MASAKAN_BAHAN).let { semua ->
             val ganda = PenjagaGanda()
@@ -112,9 +117,9 @@ private class Penyusun(private val lembar: LembarKerja) {
     private fun <K> letak(tab: String, kunci: (Sel) -> K): Map<K, Letak> =
         baris(tab).associate { kunci(Sel(tab, it)) to Letak(tab, it.nomor) }
 
-    private fun masakan(sel: Sel, ganda: PenjagaGanda): MasakanDb? {
+    private fun masakan(sel: Sel, ganda: PenjagaGanda, namaGanda: PenjagaGanda): MasakanDb? {
         val id = sel.id(ganda)
-        val nama = sel.wajib("nama")
+        val nama = sel.nama(namaGanda)
         val jenis = sel.pilihan("jenis", JENIS, "lauk, sayur, atau pelengkap")
         val waktu = sel.bulat("waktu_menit")
         val pedas = sel.bulat("pedas")?.let { if (it in PEDAS) it else sel.salah("pedas harus 0 sampai 3, tertulis \"$it\"") }
@@ -132,9 +137,14 @@ private class Penyusun(private val lembar: LembarKerja) {
         return LangkahDb(masakanId, urutan, teks)
     }
 
-    private fun bahan(sel: Sel, ganda: PenjagaGanda, alergenBahan: MutableMap<String, Set<String>>): BahanDb? {
+    private fun bahan(
+        sel: Sel,
+        ganda: PenjagaGanda,
+        namaGanda: PenjagaGanda,
+        alergenBahan: MutableMap<String, Set<String>>,
+    ): BahanDb? {
         val id = sel.id(ganda)
-        val nama = sel.wajib("nama")
+        val nama = sel.nama(namaGanda)
         val kelompok = sel.wajib("kelompok")
         val satuanDasar = sel.pilihan("satuan_dasar", SATUAN_DASAR, "gram, ml, atau butir")
         val satuanPasar = sel.wajib("satuan_pasar")
@@ -218,6 +228,17 @@ private class Penyusun(private val lembar: LembarKerja) {
             val id = wajib("id") ?: return null
             ganda.sudahAda(id, nomor)?.let { return salah("id \"$id\" sudah dipakai di baris $it") }
             return id
+        }
+
+        /**
+         * Nama yang tampil ke ibu. Dua masakan atau dua bahan dengan nama yang sama tidak bisa dibedakan
+         * di daftar, jadi ditolak; huruf besar kecil dan spasi ganda tidak membuat nama berbeda.
+         */
+        fun nama(ganda: PenjagaGanda): String? {
+            val nama = wajib("nama") ?: return null
+            val kunci = nama.lowercase().replace(Regex("""\s+"""), " ")
+            ganda.sudahAda(kunci, nomor)?.let { return salah("nama \"$nama\" sudah dipakai di baris $it") }
+            return nama
         }
 
         fun rujukan(kolom: String, ada: Set<String>, tabTujuan: String): String? {
