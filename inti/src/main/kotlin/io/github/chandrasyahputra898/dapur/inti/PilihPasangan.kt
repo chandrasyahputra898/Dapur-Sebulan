@@ -68,4 +68,13 @@ internal fun pilihPasangan(
 internal fun PengurutSeri.peringkat(id: MasakanId): Int = urutan.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it }
 
 /** BA-5: bahan di rumah yang dipakai [masakan], urut lauk lalu sayur lalu pelengkap, tanpa bumbu dapur. */
-fun bahanDiRumahDipakai(masakan: List<MasakanId>, konten: Konten, diRumah: Set<BahanId>): List<Bahan> = TODO()
+fun bahanDiRumahDipakai(masakan: List<MasakanId>, konten: Konten, diRumah: Set<BahanId>): List<Bahan> {
+    val bahan = konten.bahan.associateBy { it.id }
+    return masakan
+        .mapNotNull { id -> konten.masakan.firstOrNull { it.id == id } }
+        .flatMap { m -> m.bahan.map { it.bahan } }
+        .distinct()
+        .filter { it in diRumah }
+        .mapNotNull { bahan[it] }
+        .filterNot { it.bumbuDapur }
+}

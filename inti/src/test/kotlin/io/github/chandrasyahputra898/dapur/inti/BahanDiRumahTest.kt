@@ -5,6 +5,7 @@ import io.github.chandrasyahputra898.dapur.inti.LampiranUji.CABAI_MERAH
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.KANGKUNG
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.L2
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.L3
+import io.github.chandrasyahputra898.dapur.inti.LampiranUji.L4
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.MINYAK
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.S1
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.S3
@@ -72,6 +73,6 @@ class BahanDiRumahTest {
             listOf("Telur", "Cabai merah", "Kangkung"),
             bahanDiRumahDipakai(listOf(L3, S1), LampiranUji.konten, diRumah).map { it.nama },
         )
-        assertEquals(emptyList<Bahan>(), bahanDiRumahDipakai(listOf(L2, S3), LampiranUji.konten, diRumah))
+        assertEquals(emptyList<Bahan>(), bahanDiRumahDipakai(listOf(L4, S3), LampiranUji.konten, diRumah))
     }
 }

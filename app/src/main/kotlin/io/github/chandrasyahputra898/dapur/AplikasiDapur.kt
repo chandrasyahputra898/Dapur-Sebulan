@@ -100,7 +100,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
     if (adaBahan) {
-        BackHandler { adaBahan = false }
+        // Tombol kembali Android ditangani layarnya sendiri: menunggu centang tersimpan dulu.
         LayarAdaBahan(konten = utama.konten, gudang = gudang, onKembali = { adaBahan = false })
         return
     }

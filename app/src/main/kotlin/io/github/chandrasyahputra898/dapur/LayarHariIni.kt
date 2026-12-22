@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
 import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.bahanDiRumahDipakai
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import androidx.compose.ui.semantics.Role
@@ -116,6 +117,8 @@ internal fun IsiHariIni(
     var dipilih by remember { mutableStateOf<Pilihan?>(null) }
     // Kemajuan belanja menu yang dipilih: isi daftar dan centang hari itu.
     var belanja by remember { mutableStateOf<Pair<DaftarBelanja, Set<BahanId>>?>(null) }
+    // Bahan yang dicentang di rumah hari ini, untuk tulisan "Pakai ... di rumah" di kartu (BA-5).
+    var diRumah by remember { mutableStateOf<Set<BahanId>>(emptySet()) }
     // Mencegah Ganti atau Simpan diproses dua kali karena ditekan beruntun.
     var sibuk by remember { mutableStateOf(false) }
     var ubahUang by rememberSaveable { mutableStateOf(false) }
@@ -129,7 +132,11 @@ internal fun IsiHariIni(
             }
         }
         dipilih = menu
-        if (menu == null) hasil = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) }
+        if (menu == null) {
+            val (h, rumah) = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) to gudang.bahanTersedia(tanggal, konten).diRumah }
+            diRumah = rumah
+            hasil = h
+        }
         // AW-5: masa gratis dimulai saat Hari Ini pertama kali menampilkan hasil, apa pun statusnya.
         withContext(Dispatchers.IO) { gudang.catatHariIniTampil() }
     }
@@ -165,7 +172,7 @@ internal fun IsiHariIni(
         return
     }
     val kartu: @Composable (Pilihan) -> Unit = { p ->
-        KartuMenu(p, konten, onPilih = { bukaDetail(DetailTerbuka(Menu(p.lauk, p.sayur, p.pelengkap), tanggal)) })
+        KartuMenu(p, konten, diRumah, onPilih = { bukaDetail(DetailTerbuka(Menu(p.lauk, p.sayur, p.pelengkap), tanggal)) })
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         KepalaTab(judul = stringResource(R.string.judul_hari_ini))
@@ -496,7 +503,7 @@ private fun BarisUangBelanja(uangBelanja: Int, anggota: Int, onUbah: () -> Unit)
  * dan tombol Pilih menu ini sama-sama membuka Detail Menu; tombol Tidak doyan menyusul (tugas 67).
  */
 @Composable
-private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan, onPilih: () -> Unit) {
+private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan, diRumah: Set<BahanId>, onPilih: () -> Unit) {
     val bentuk = RoundedCornerShape(20.dp)
     val labelPilih = stringResource(R.string.pilih_menu_ini)
     Column(
@@ -535,6 +542,11 @@ private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan, onPilih: () -> Uni
                             .padding(horizontal = 9.dp, vertical = 2.dp),
                     )
                 }
+                val dipakai = remember(pilihan, diRumah) {
+                    bahanDiRumahDipakai(listOfNotNull(pilihan.lauk, pilihan.sayur, pilihan.pelengkap), konten.konten, diRumah)
+                        .map { it.nama.replaceFirstChar(Char::lowercase) }
+                }
+                if (dipakai.isNotEmpty()) PakaiDiRumah(gabungDan(dipakai))
             }
         }
         HorizontalDivider(color = WarnaDapur.GarisLembut)
@@ -551,6 +563,31 @@ private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan, onPilih: () -> Uni
             }
         }
     }
+}
+
+/** "Pakai telur dan kangkung di rumah" dengan ikon daun (23-Menu-Pakai-Bahan, BA-5). */
+@Composable
+private fun PakaiDiRumah(bahan: String) {
+    Row(
+        modifier = Modifier.padding(top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(painter = painterResource(R.drawable.ikon_daun), contentDescription = null, tint = WarnaDapur.HijauSebulan, modifier = Modifier.size(18.dp))
+        Text(
+            text = stringResource(R.string.pakai_di_rumah, bahan),
+            style = HurufDapur.keterangan.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
+            color = WarnaDapur.HijauSebulan,
+        )
+    }
+}
+
+/** "a", "a dan b", atau "a, b, dan c". */
+internal fun gabungDan(kata: List<String>): String = when (kata.size) {
+    0 -> ""
+    1 -> kata[0]
+    2 -> "${kata[0]} dan ${kata[1]}"
+    else -> kata.dropLast(1).joinToString(", ") + ", dan " + kata.last()
 }
 
 /** Foto lauk di kiri atas, sayur di kanan bawah, dan pelengkap di kiri bawah (02-Hari-Ini). */

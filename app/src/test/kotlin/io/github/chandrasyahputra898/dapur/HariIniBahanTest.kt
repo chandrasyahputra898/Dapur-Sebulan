@@ -123,7 +123,7 @@ class HariIniBahanTest {
             gudang.pilihanHariIni(hari, konten)
             gudang.gantiPilihan(hari, konten)
             assertTrue(pakaiPengguna { it.laukTampil(hari, konten.konten) }.isNotEmpty())
-            gudang.ubahTersedia(hari, diRumah.single(), diRumah = true, dicentang = true)
+            gudang.ubahTersedia(hari, konten, diRumah.single(), diRumah = true, dicentang = true)
         }
         assertEquals(emptySet<MasakanId>(), pakaiPengguna { it.laukTampil(hari, konten.konten) })
         val tersimpan = pakaiPengguna { it.pilihanHari(hari, konten.konten) }!!
@@ -142,8 +142,8 @@ class HariIniBahanTest {
         }
         val sebelum = pakaiPengguna { it.pilihanHari(hari, konten.konten) }
         runBlocking {
-            gudang.ubahTersedia(hari, bahan, diRumah = true, dicentang = true)
-            gudang.ubahTersedia(hari, bahan, diRumah = false, dicentang = true)
+            gudang.ubahTersedia(hari, konten, bahan, diRumah = true, dicentang = true)
+            gudang.ubahTersedia(hari, konten, bahan, diRumah = false, dicentang = true)
         }
         assertEquals(sebelum, pakaiPengguna { it.pilihanHari(hari, konten.konten) })
         assertEquals(listOf(MenuDimasak(hari, awal[0].lauk, awal[0].sayur, awal[0].pelengkap)), pakaiPengguna { it.riwayat(konten.konten) })

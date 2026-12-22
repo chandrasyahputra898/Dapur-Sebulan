@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +77,7 @@ private val SUDUT_PILIHAN = RoundedCornerShape(25.dp)
 /**
  * Ada Bahan Apa (20-Bahan-Kosong, 21-Bahan-Di-Rumah, 22-Bahan-Dijual). Dua bagian terpisah (BA-1),
  * bahan sebagai tombol pilihan per kelompok dengan pencarian nama (BA-2), tanpa bumbu dapur (HI-11).
- * Setiap ketukan langsung disimpan; Lihat menu kembali ke Hari Ini.
+ * Setiap ketukan langsung disimpan dan pilihan Hari Ini dihitung ulang; Lihat menu kembali ke Hari Ini.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,13 +99,23 @@ internal fun LayarAdaBahan(konten: KontenBawaan, gudang: GudangDapur, onKembali:
         tersedia = if (rumah) t.copy(diRumah = ganti(t.diRumah)) else t.copy(dijual = ganti(t.dijual))
         lingkup.launch(start = CoroutineStart.UNDISPATCHED) {
             withContext(NonCancellable) {
-                kunci.withLock { withContext(Dispatchers.IO) { gudang.ubahTersedia(tanggal, bahan, rumah, dicentang) } }
+                kunci.withLock { withContext(Dispatchers.IO) { gudang.ubahTersedia(tanggal, konten, bahan, rumah, dicentang) } }
             }
         }
     }
 
+    // Kembali ke Hari Ini setelah semua centang tersimpan, supaya Hari Ini membaca pilihan yang
+    // sudah dihitung ulang (HI-19).
+    fun selesai() {
+        lingkup.launch {
+            kunci.withLock { }
+            onKembali()
+        }
+    }
+    BackHandler { selesai() }
+
     Column(modifier = Modifier.fillMaxSize().background(WarnaDapur.LatarLayar)) {
-        KepalaKembali(judul = stringResource(R.string.ada_bahan_apa), onKembali = onKembali)
+        KepalaKembali(judul = stringResource(R.string.ada_bahan_apa), onKembali = ::selesai)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -158,7 +169,7 @@ internal fun LayarAdaBahan(konten: KontenBawaan, gudang: GudangDapur, onKembali:
             TombolUtama(
                 teks = stringResource(if (adaCentang) R.string.lihat_menu_cocok else R.string.lihat_menu),
                 ikon = null,
-                onClick = onKembali,
+                onClick = ::selesai,
             )
         }
     }

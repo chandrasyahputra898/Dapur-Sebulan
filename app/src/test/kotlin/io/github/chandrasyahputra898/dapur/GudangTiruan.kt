@@ -56,7 +56,7 @@ internal class GudangTiruan(
 
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = tersedia
 
-    override suspend fun ubahTersedia(tanggal: LocalDate, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) {
+    override suspend fun ubahTersedia(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) {
         fun ubah(s: Set<BahanId>) = if (dicentang) s + bahan else s - bahan
         tersedia = if (diRumah) tersedia.copy(diRumah = ubah(tersedia.diRumah)) else tersedia.copy(dijual = ubah(tersedia.dijual))
     }
