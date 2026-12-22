@@ -24,3 +24,5 @@ include(":inti")
 include(":data")
 include(":app")
 include(":alatkonten")
+// :alatrilis  alat pengembang: memeriksa izin dan pustaka APK rilis (T-AT-1, AT-3, AT-4), tidak masuk APK
+include(":alatrilis")
