@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -54,7 +55,7 @@ import kotlinx.coroutines.withContext
 /**
  * Isi tab Pengaturan (60-Pengaturan): keluarga dan belanja, pengingat, dan aplikasi. Semua isian bisa
  * diubah kapan saja (AT-1); uang dan anggota langsung menyusun ulang pilihan Hari Ini (HI-19). Beli dan
- * aktivasi menyusul di tahap 4, Hapus semua data saya di tugas 79.
+ * aktivasi menyusul di tahap 4. Hapus semua data saya bertanya dulu (62-Hapus-Data, AT-2).
  */
 @Composable
 internal fun IsiPengaturan(
@@ -71,6 +72,7 @@ internal fun IsiPengaturan(
     bukaKebijakanPrivasi: () -> Unit,
     izinDitolak: Boolean,
     ubahIzinDitolak: (Boolean) -> Unit,
+    hapusSemuaData: () -> Unit,
 ) {
     val konteks = LocalContext.current
     val tanggal = ingatHariIni()
@@ -79,6 +81,7 @@ internal fun IsiPengaturan(
         jumlah = withContext(Dispatchers.IO) { gudang.tidakDoyan(konten) }.let { it.masakan.size + it.bahan.size }
     }
     var ubahUang by rememberSaveable { mutableStateOf(false) }
+    var tanyaHapus by rememberSaveable { mutableStateOf(false) }
     val lingkup = rememberCoroutineScope()
     // Perubahan disimpan berurutan dan tetap selesai walaupun ibu langsung pindah tab; Hari Ini menunggu
     // kunci yang sama sebelum membaca pilihan, jadi selalu melihat pilihan yang sudah disusun ulang.
@@ -137,6 +140,24 @@ internal fun IsiPengaturan(
         )
         HorizontalDivider(color = WarnaDapur.GarisLembut)
         BarisPengaturan(ikon = R.drawable.ikon_resep, judul = stringResource(R.string.kebijakan_privasi), keterangan = null, onClick = bukaKebijakanPrivasi)
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
+        BarisPengaturan(
+            ikon = R.drawable.ikon_hapus,
+            judul = stringResource(R.string.hapus_semua_data_saya),
+            keterangan = null,
+            onClick = { tanyaHapus = true },
+            warnaJudul = WarnaDapur.CokelatTepiPanci,
+        )
+    }
+    if (tanyaHapus) {
+        LembarHapusData(
+            onTutup = { tanyaHapus = false },
+            onHapus = {
+                // Lembar ditutup lebih dulu supaya ketukan kedua tidak menghapus dua kali.
+                tanyaHapus = false
+                hapusSemuaData()
+            },
+        )
     }
     if (ubahUang) {
         LembarUbahUang(
@@ -213,7 +234,13 @@ private fun BarisAnggota(anggota: Int, onUbah: (Int) -> Unit) {
 
 /** Satu baris Pengaturan: ikon, judul, keterangan kecil, dan panah kalau bisa diketuk. */
 @Composable
-private fun BarisPengaturan(ikon: Int, judul: String, keterangan: String?, onClick: (() -> Unit)?) {
+private fun BarisPengaturan(
+    ikon: Int,
+    judul: String,
+    keterangan: String?,
+    onClick: (() -> Unit)?,
+    warnaJudul: Color = WarnaDapur.ArangLogo,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -225,7 +252,7 @@ private fun BarisPengaturan(ikon: Int, judul: String, keterangan: String?, onCli
     ) {
         Icon(painter = painterResource(ikon), contentDescription = null, tint = WarnaDapur.CokelatTepiPanci)
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = judul, style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = WarnaDapur.ArangLogo)
+            Text(text = judul, style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = warnaJudul)
             keterangan?.let { Text(text = it, style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup) }
         }
         if (onClick != null) Icon(painter = painterResource(R.drawable.ikon_lanjut), contentDescription = null, tint = WarnaDapur.TeksRedup)

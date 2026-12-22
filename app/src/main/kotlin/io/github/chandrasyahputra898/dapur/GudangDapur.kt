@@ -201,7 +201,11 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     override suspend fun ubahAnggota(anggota: Int, tanggal: LocalDate, konten: KontenBawaan): HasilPilihan =
         ubahLaluSusunUlang(tanggal, konten) { it.ubahAnggota(anggota) }
 
-    override suspend fun hapusSemuaData(): Unit = TODO("tugas 79")
+    override suspend fun hapusSemuaData() = pengguna {
+        it.hapusDataIbu()
+        // Pengingat berhenti; jamnya tidak dipakai saat mematikan.
+        JadwalPengingat.atur(context, aktif = false, jam = LocalTime.MIDNIGHT)
+    }
 
     override suspend fun ubahJamPengingat(jam: LocalTime) = pengguna {
         it.ubahJamPengingat(jam)

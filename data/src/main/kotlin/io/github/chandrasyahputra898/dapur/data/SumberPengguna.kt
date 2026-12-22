@@ -78,7 +78,7 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
      * AT-2: menghapus semua data ibu. Masa gratis, aktivasi, dan resep yang pernah dibuka tetap ada,
      * supaya penghapusan tidak mengulang masa gratis dan tidak mengunci resep yang sudah terbuka.
      */
-    suspend fun hapusDataIbu(): Unit = TODO("tugas 79")
+    suspend fun hapusDataIbu() = dao.hapusDataIbu()
 
     suspend fun masaGratis(): MasaGratis? = dao.masaGratis()?.let { MasaGratis(it.tanggalMulai, it.tanggalTerakhirDibuka) }
 

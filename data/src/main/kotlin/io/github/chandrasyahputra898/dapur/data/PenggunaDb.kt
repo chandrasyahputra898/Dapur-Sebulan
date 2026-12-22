@@ -170,6 +170,47 @@ internal abstract class PenggunaDao {
     @Query("UPDATE pengaturan SET jam_pengingat = :jam")
     abstract suspend fun ubahJamPengingat(jam: LocalTime)
 
+    @Query("DELETE FROM pengaturan")
+    protected abstract suspend fun kosongkanPengaturan()
+
+    @Query("DELETE FROM pilihan_hari")
+    protected abstract suspend fun kosongkanPilihanHari()
+
+    @Query("DELETE FROM riwayat_masak")
+    protected abstract suspend fun kosongkanRiwayat()
+
+    @Query("DELETE FROM belanja_centang")
+    protected abstract suspend fun kosongkanCentang()
+
+    @Query("DELETE FROM tidak_doyan")
+    protected abstract suspend fun kosongkanTidakDoyan()
+
+    @Query("DELETE FROM bahan_tersedia")
+    protected abstract suspend fun kosongkanBahanTersedia()
+
+    @Query("DELETE FROM harga_ibu")
+    protected abstract suspend fun kosongkanHargaIbu()
+
+    @Query("DELETE FROM simpanan")
+    protected abstract suspend fun kosongkanSimpanan()
+
+    /**
+     * AT-2: semua data ibu dihapus dalam satu transaksi. masa_gratis, aktivasi, dan resep_dibuka
+     * sengaja tidak disentuh supaya masa gratis tidak terulang dan resep yang sudah terbuka tetap terbuka.
+     */
+    @Transaction
+    open suspend fun hapusDataIbu() {
+        kosongkanPengaturan()
+        kosongkanPilihanHari()
+        hapusLaukTampil()
+        kosongkanRiwayat()
+        kosongkanCentang()
+        kosongkanTidakDoyan()
+        kosongkanBahanTersedia()
+        kosongkanHargaIbu()
+        kosongkanSimpanan()
+    }
+
     @Query("SELECT * FROM masa_gratis WHERE id = $BARIS_TUNGGAL")
     abstract suspend fun masaGratis(): MasaGratisEntitas?
 

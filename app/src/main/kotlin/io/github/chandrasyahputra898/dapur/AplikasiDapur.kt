@@ -53,6 +53,7 @@ import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.ambilTautan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -116,6 +117,13 @@ fun AplikasiDapur(gudang: GudangDapur, dibagikan: TautanDibagikan? = null, onDib
             ubahTab = { tab = it },
             onUangBerubah = { tahap = t.copy(uangBelanja = it) },
             onAnggotaBerubah = { tahap = t.copy(anggota = it) },
+            // T-AT-2: kembali ke Pertanyaan Awal; masa gratis dan aktivasi tetap tersimpan. Tanpa kabar,
+            // supaya tidak menutupi tombol Lihat menu di bawah layar.
+            onDataDihapus = {
+                kabar.currentSnackbarData?.dismiss()
+                tab = TabUtama.HARI_INI
+                tahap = Tahap.Bertanya(t.konten)
+            },
         )
     }
     val d = lembar
@@ -160,6 +168,7 @@ private fun KerangkaUtama(
     ubahTab: (TabUtama) -> Unit,
     onUangBerubah: (Int) -> Unit,
     onAnggotaBerubah: (Int) -> Unit,
+    onDataDihapus: () -> Unit,
 ) {
     // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
     // dari Hari Ini, aplikasi ditutup seperti biasa.
@@ -191,6 +200,14 @@ private fun KerangkaUtama(
     var privasi by rememberSaveable { mutableStateOf(false) }
     // Perubahan Pengaturan yang menyusun ulang pilihan; Hari Ini menunggunya sebelum membaca pilihan.
     val simpananPengaturan = remember { Mutex() }
+    // AT-2: menunggu perubahan Pengaturan yang masih berjalan, lalu menghapus; tetap selesai walaupun
+    // layar berganti di tengah jalan.
+    val hapusSemuaData: () -> Unit = {
+        lingkup.launch(start = CoroutineStart.UNDISPATCHED) {
+            withContext(NonCancellable) { simpananPengaturan.withLock { withContext(Dispatchers.IO) { gudang.hapusSemuaData() } } }
+            onDataDihapus()
+        }
+    }
 
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
@@ -311,6 +328,7 @@ private fun KerangkaUtama(
                     bukaKebijakanPrivasi = { privasi = true },
                     izinDitolak = izinDitolak,
                     ubahIzinDitolak = { izinDitolak = it },
+                    hapusSemuaData = hapusSemuaData,
                 )
                 TabUtama.SIMPANAN -> IsiSimpanan(gudang = gudang, beriKabar = beriKabar, beriKabarBatal = beriKabarBatal)
             }

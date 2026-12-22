@@ -87,7 +87,6 @@ class HapusDataTest {
             aturan.onNode(tombol(teks(R.string.ya_hapus_semua))).performClick()
 
             aturan.tungguTampil(judul(R.string.judul_pertanyaan_awal))
-            aturan.tungguTampil(hasText(teks(R.string.data_sudah_dihapus)))
             assertNull(pakaiPengguna { it.pengaturan() })
             assertTrue(pakaiPengguna { it.simpanan() }.isEmpty())
             assertEquals(gratis, pakaiPengguna { it.masaGratis() })
