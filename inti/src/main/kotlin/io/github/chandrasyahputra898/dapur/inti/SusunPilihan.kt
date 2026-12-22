@@ -32,7 +32,7 @@ fun susunPilihan(
     )
     val terpilih = pilihPasangan(pasangan, konten, tersedia, urutan)
     if (terpilih.isEmpty()) {
-        TODO("Status KURANG belum ada (tugas 46)")
+        return menuKurang(masakan, tanggal, uangBelanja, anggota, konten, harga, tersedia, urutan)
     }
 
     val pilihan = tambahPelengkap(
@@ -47,4 +47,37 @@ fun susunPilihan(
     )
     val berlabel = beriLabelPalingHemat(pilihan)
     return if (berlabel.size == AngkaTetap.JUMLAH_PILIHAN) HasilPilihan.Lengkap(berlabel) else HasilPilihan.Sebagian(berlabel)
+}
+
+/**
+ * PRD 4.5, status KURANG: tidak ada pasangan yang cukup. Tampilkan satu menu termurah tanpa
+ * pelengkap. Masa jeda dan lauk yang sudah tampil diabaikan; seri diputus HI-12 lalu HI-16.
+ * Kekurangan = batas atas yang dibulatkan untuk tampil dikurangi uang belanja.
+ */
+private fun menuKurang(
+    masakan: List<Masakan>,
+    tanggal: LocalDate,
+    uangBelanja: Int,
+    anggota: Int,
+    konten: Konten,
+    harga: DaftarHarga,
+    tersedia: BahanTersedia,
+    urutan: PengurutSeri,
+): HasilPilihan.Kurang {
+    val semuaPasangan = susunPasangan(
+        masakan = masakan,
+        tanggal = tanggal,
+        uangBelanja = Int.MAX_VALUE,
+        anggota = anggota,
+        konten = konten,
+        harga = harga,
+        diRumah = tersedia.diRumah,
+        riwayat = emptyList(),
+        laukSudahTampil = emptySet(),
+    )
+    val termurah = pilihPasangan(semuaPasangan, konten, tersedia, urutan).first()
+    return HasilPilihan.Kurang(
+        menu = Pilihan(termurah.lauk, termurah.sayur, pelengkap = null, biaya = termurah.biaya, palingHemat = false),
+        kekuranganRupiah = bulatkanAtasTampil(termurah.biaya.atas) - uangBelanja,
+    )
 }

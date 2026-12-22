@@ -6,11 +6,19 @@ package io.github.chandrasyahputra898.dapur.inti
  * Pembulatan ini hanya untuk tampil; perhitungan tetap memakai angka asli.
  */
 fun tampilkanBiaya(biaya: Biaya): String {
-    val kelipatan = AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH
-    val bawah = biaya.bawah / kelipatan * kelipatan
-    val atas = (biaya.atas + kelipatan - 1) / kelipatan * kelipatan
+    val bawah = bulatkanBawahTampil(biaya.bawah)
+    val atas = bulatkanAtasTampil(biaya.atas)
     return if (bawah == atas) rupiah(bawah) else "${rupiah(bawah)} - ${rupiah(atas)}"
 }
+
+/** Biaya bawah untuk tampil: dibulatkan turun ke kelipatan [AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH]. */
+internal fun bulatkanBawahTampil(rupiah: Int): Int =
+    rupiah / AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH * AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH
+
+/** Batas atas untuk tampil: dibulatkan naik ke kelipatan [AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH]. */
+internal fun bulatkanAtasTampil(rupiah: Int): Int =
+    (rupiah + AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH - 1) / AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH *
+        AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH
 
 /** "Rp15.000": titik sebagai pemisah ribuan, tanpa bergantung pada locale ponsel. */
 private fun rupiah(nilai: Int): String = "Rp" + nilai.toString().reversed().chunked(3).joinToString(".").reversed()
