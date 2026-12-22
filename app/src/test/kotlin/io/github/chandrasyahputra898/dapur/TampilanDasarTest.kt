@@ -18,6 +18,9 @@ class TampilanDasarTest {
     @get:Rule
     val aturan = createEmptyComposeRule()
 
+    @get:Rule
+    val tutup = TutupAplikasi()
+
     private val tab = listOf(R.string.tab_hari_ini, R.string.tab_resep, R.string.tab_simpanan, R.string.tab_pengaturan)
     private val judulTab = listOf(R.string.judul_hari_ini, R.string.judul_resep, R.string.judul_simpanan, R.string.judul_pengaturan)
 

@@ -50,6 +50,9 @@ class UbahDanGantiTest {
     @get:Rule
     val aturan = createEmptyComposeRule()
 
+    @get:Rule
+    val tutup = TutupAplikasi()
+
     private val senin: LocalDateTime = LocalDateTime.of(2027, 2, 1, 9, 0)
     private val hari: LocalDate = senin.toLocalDate()
 

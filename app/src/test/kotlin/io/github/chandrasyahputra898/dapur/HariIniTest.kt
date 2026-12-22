@@ -43,6 +43,9 @@ class HariIniTest {
     @get:Rule
     val aturan = createEmptyComposeRule()
 
+    @get:Rule
+    val tutup = TutupAplikasi()
+
     private val senin: LocalDateTime = LocalDateTime.of(2027, 2, 1, 9, 0)
 
     private val konten: KontenBawaan by lazy { runBlocking { SumberKonten.buka(konteks).use { it.muat() } } }

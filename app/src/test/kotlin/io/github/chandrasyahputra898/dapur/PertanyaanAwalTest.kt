@@ -35,6 +35,9 @@ class PertanyaanAwalTest {
     @get:Rule
     val aturan = createEmptyComposeRule()
 
+    @get:Rule
+    val tutup = TutupAplikasi()
+
     private fun bukaPertanyaan() = bukaAplikasi().also { aturan.tungguTampil(judul(R.string.judul_pertanyaan_awal)) }
 
     private val isianUang get() = aturan.onNode(hasSetTextAction())

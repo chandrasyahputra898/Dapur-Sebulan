@@ -9,12 +9,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.rules.ExternalResource
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -41,7 +43,22 @@ internal fun jamAsli() {
     JamDapur.jam = Clock.systemDefaultZone()
 }
 
-internal fun bukaAplikasi(): ActivityScenario<MainActivity> = ActivityScenario.launch(MainActivity::class.java)
+/** Aplikasi yang dibuka selama satu tes; ditutup oleh [TutupAplikasi] supaya tidak terbawa ke tes berikutnya. */
+private val aplikasiTerbuka = mutableListOf<ActivityScenario<MainActivity>>()
+
+internal fun bukaAplikasi(): ActivityScenario<MainActivity> =
+    ActivityScenario.launch(MainActivity::class.java).also { aplikasiTerbuka += it }
+
+/**
+ * Menutup setiap aplikasi yang masih terbuka setelah tes, termasuk pewaktu tengah malam dan kerja
+ * latar belakangnya, supaya tidak berjalan terus ke tes lain di JVM yang sama.
+ */
+class TutupAplikasi : ExternalResource() {
+    override fun after() {
+        aplikasiTerbuka.filter { it.state != Lifecycle.State.DESTROYED }.forEach { it.close() }
+        aplikasiTerbuka.clear()
+    }
+}
 
 internal fun judul(id: Int): SemanticsMatcher = hasText(teks(id)) and isHeading()
 
