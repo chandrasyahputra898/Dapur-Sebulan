@@ -11,6 +11,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -94,11 +95,11 @@ class AlurPenuhTest {
 
         // Pertanyaan Awal: uang diketik sendiri dan jumlah orang ditambah satu.
         aturan.tunggu(judul(R.string.judul_pertanyaan_awal))
-        aturan.onNode(hasSetTextAction()).performTextInput("50000")
-        aturan.onNodeWithContentDescription(teks(R.string.tambah_orang)).performClick()
+        // Jumlah orang lebih dulu, sebelum papan ketik terbuka dan menutupi penghitungnya.
+        aturan.onNodeWithContentDescription(teks(R.string.tambah_orang)).performScrollTo().performClick()
         val limaOrang = konteks.resources.getQuantityString(R.plurals.jumlah_orang, 5, 5)
-        // Papan ketik bisa menutupi penghitung orang; cukup dipastikan angkanya 5.
-        aturan.onNodeWithContentDescription(limaOrang).assertExists()
+        aturan.tunggu(hasContentDescription(limaOrang))
+        aturan.onNode(hasSetTextAction()).performScrollTo().performTextInput("50000")
 
         // MT-10: isian tetap setelah layar diputar.
         putar(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, judul(R.string.judul_pertanyaan_awal))
