@@ -185,7 +185,16 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
 
-    override suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan = TODO()
+    override suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan =
+        pengguna { p ->
+            p.ubahTidakDoyan(masakan, tandai)
+            // SK-3 dan HI-19: langsung disusun ulang; HI-16: putaran Ganti tetap; HI-20: catatan tampil dikosongkan.
+            val putaran = p.pilihanHari(tanggal, konten.konten)?.putaran ?: PUTARAN_AWAL
+            p.simpanLaukTampil(tanggal, emptySet())
+            val hasil = p.masukan(tanggal, konten).susun(tanggal, konten, emptySet(), putaran)
+            p.simpanPilihan(tanggal, putaran, hasil)
+            hasil
+        }
 
     override suspend fun ubahTersedia(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) = pengguna { p ->
         if (diRumah) p.ubahDiRumah(tanggal, bahan, dicentang) else p.ubahDijual(tanggal, bahan, dicentang)

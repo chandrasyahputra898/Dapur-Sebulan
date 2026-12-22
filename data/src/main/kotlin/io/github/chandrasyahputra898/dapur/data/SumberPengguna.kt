@@ -109,7 +109,8 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     }
 
     /** SK-1: menandai atau membatalkan tanda tidak doyan pada satu masakan. */
-    suspend fun ubahTidakDoyan(masakan: MasakanId, tandai: Boolean): Unit = TODO()
+    suspend fun ubahTidakDoyan(masakan: MasakanId, tandai: Boolean) =
+        if (tandai) dao.simpanTidakDoyan(TidakDoyanEntitas(JENIS_MASAKAN, masakan.nilai)) else dao.hapusTidakDoyan(JENIS_MASAKAN, masakan.nilai)
 
     /**
      * Centang Ada Bahan Apa untuk [tanggal]. Dijual hanya berlaku di tanggalnya (BA-3). Di rumah

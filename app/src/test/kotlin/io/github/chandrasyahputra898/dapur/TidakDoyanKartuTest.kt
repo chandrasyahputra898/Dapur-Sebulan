@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -142,5 +143,21 @@ class TidakDoyanKartuTest {
             assertEquals(namaKartu(awal), kartuTampil())
         }
         assertEquals(TidakDoyan(), tidakDoyanTersimpan())
+    }
+
+    @Test
+    fun `T-SK-2 Batalkan tetap tersimpan walaupun ibu sudah pindah tab`() {
+        val awal = harapan(TidakDoyan())
+        val x = awal[0].first()
+        bukaAplikasi().use {
+            aturan.waitUntil(10_000) { kartuTampil() == namaKartu(awal) }
+            tandaiDariKartuPertama(awal[0], x)
+            aturan.waitUntil(5_000) { aturan.onAllNodes(tombol(teks(R.string.batalkan))).fetchSemanticsNodes().isNotEmpty() }
+            aturan.onNode(hasText(teks(R.string.tab_pengaturan)) and hasClickAction()).performClick()
+            aturan.onNode(tombol(teks(R.string.batalkan))).performClick()
+            aturan.waitUntil(5_000) { tidakDoyanTersimpan() == TidakDoyan() }
+            aturan.onNode(hasText(teks(R.string.tab_hari_ini)) and hasClickAction()).performClick()
+            aturan.waitUntil(10_000) { kartuTampil() == namaKartu(awal) }
+        }
     }
 }

@@ -23,6 +23,12 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.delay
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,6 +91,9 @@ private sealed interface Tahap {
     data class Utama(val konten: KontenBawaan, val uangBelanja: Int, val anggota: Int) : Tahap
 }
 
+/** Lama tombol Batalkan tampil setelah menandai tidak doyan (SK-3). */
+private const val LAMA_BATALKAN_MS = 5_000L
+
 @Composable
 private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah: (Int) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
@@ -92,6 +101,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     // dari Hari Ini, aplikasi ditutup seperti biasa.
     BackHandler(enabled = tab != TabUtama.HARI_INI) { tab = TabUtama.HARI_INI }
     val kabar = remember { SnackbarHostState() }
+    val batalkan = stringResource(R.string.batalkan)
     val lingkup = rememberCoroutineScope()
     var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var belanja by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
@@ -130,8 +140,19 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
         containerColor = WarnaDapur.LatarLayar,
         snackbarHost = {
             SnackbarHost(kabar) { data ->
-                Snackbar(containerColor = WarnaDapur.ArangLogo, contentColor = WarnaDapur.Putih, shape = RoundedCornerShape(16.dp)) {
-                    Text(text = data.visuals.message, style = HurufDapur.isi)
+                Snackbar(
+                    containerColor = WarnaDapur.ArangLogo,
+                    contentColor = WarnaDapur.Putih,
+                    shape = RoundedCornerShape(16.dp),
+                    action = data.visuals.actionLabel?.let { label ->
+                        {
+                            TextButton(onClick = { data.performAction() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(text = label, style = HurufDapur.isi.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = WarnaDapur.KuningTerang)
+                            }
+                        }
+                    },
+                ) {
+                    Text(text = data.visuals.message, style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold))
                 }
             }
         },
@@ -173,6 +194,19 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     gudang = gudang,
                     onUangBerubah = onUangBerubah,
                     beriKabar = { pesan -> lingkup.launch { kabar.showSnackbar(pesan) } },
+                    // SK-3: Batalkan hanya selama 5 detik.
+                    beriKabarBatal = { pesan, onBatal ->
+                        lingkup.launch {
+                            kabar.currentSnackbarData?.dismiss()
+                            val batas = launch {
+                                delay(LAMA_BATALKAN_MS)
+                                kabar.currentSnackbarData?.dismiss()
+                            }
+                            val hasil = kabar.showSnackbar(pesan, actionLabel = batalkan, duration = SnackbarDuration.Indefinite)
+                            batas.cancel()
+                            if (hasil == SnackbarResult.ActionPerformed) onBatal()
+                        }
+                    },
                     // Selera Keluarga dibangun di tahap 3 sebagai bagian Pengaturan (tugas 68).
                     bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
                     bukaDetail = { detail = it },

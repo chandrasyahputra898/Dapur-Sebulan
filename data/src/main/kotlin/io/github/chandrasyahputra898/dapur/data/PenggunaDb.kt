@@ -209,6 +209,12 @@ internal abstract class PenggunaDao {
     @Query("SELECT * FROM tidak_doyan")
     abstract suspend fun tidakDoyan(): List<TidakDoyanEntitas>
 
+    @Upsert
+    abstract suspend fun simpanTidakDoyan(baris: TidakDoyanEntitas)
+
+    @Query("DELETE FROM tidak_doyan WHERE jenis = :jenis AND ref_id = :refId")
+    abstract suspend fun hapusTidakDoyan(jenis: String, refId: String)
+
     /** Centang dijual tanggal itu saja (BA-3) dan centang di rumah sejak tanggal mana pun sampai tanggal itu (BA-4). */
     @Query(
         "SELECT * FROM bahan_tersedia WHERE (jenis = '$TERSEDIA_DIJUAL' AND tanggal = :tanggal) " +

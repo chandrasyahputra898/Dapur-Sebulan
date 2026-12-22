@@ -44,6 +44,9 @@ object WarnaDapur {
     /** Latar kotak peringatan lembut, misalnya uang belanja kurang. */
     val KuningLembut = Color(0xFFFDF0D3)
 
+    /** Tombol di kabar singkat gelap, misalnya Batalkan (25-Ditandai). */
+    val KuningTerang = Color(0xFFFFC76B)
+
     /** Tepi tombol pilihan yang belum dipilih. */
     val GarisPilihan = Color(0xFFDEBC99)
     val LatarTerpilih = Color(0xFFFBE6D6)
@@ -116,6 +119,7 @@ fun pasanganKontras(): List<PasanganKontras> = with(WarnaDapur) {
         PasanganKontras("pesan isian salah", CokelatTepiPanci, LatarLayar, teksBesar = false),
         PasanganKontras("kotak uang kurang", ArangLogo, KuningLembut, teksBesar = false),
         PasanganKontras("kabar singkat", Putih, ArangLogo, teksBesar = false),
+        PasanganKontras("Batalkan di kabar singkat", KuningTerang, ArangLogo, teksBesar = false),
         PasanganKontras("tombol Pilih menu ini", CokelatTepiPanci, LatarTerpilih, teksBesar = false),
     )
 }
