@@ -225,4 +225,22 @@ class SumberPenggunaTest {
         assertEquals(HasilSimpan.SUDAH_ADA, pakai { simpanTautan("https://contoh.id/abc", "Judul lain", LocalDate.of(2027, 2, 3)) })
         assertEquals(listOf("https://contoh.id/abc" to "Sayur asem"), pakai { simpanan() }.map { it.tautan to it.judul })
     }
+
+    @Test
+    fun `SM-5 simpanan dihapus, lalu Batalkan memulihkannya di tempat semula`() {
+        val semua = pakai {
+            simpanTautan("https://satu.id/a", "Satu", LocalDate.of(2027, 2, 1))
+            simpanTautan("https://dua.id/b", "Dua", LocalDate.of(2027, 2, 2))
+            simpanTautan("https://tiga.id/c", "Tiga", LocalDate.of(2027, 2, 3))
+            simpanan()
+        }
+        val dua = semua[1]
+        pakai { hapusSimpanan(dua.id) }
+        assertEquals(listOf("Tiga", "Satu"), pakai { simpanan() }.map { it.judul })
+        pakai { pulihkanSimpanan(dua) }
+        assertEquals(semua, pakai { simpanan() })
+        // Memulihkan dua kali tidak menggandakan.
+        pakai { pulihkanSimpanan(dua) }
+        assertEquals(semua, pakai { simpanan() })
+    }
 }
