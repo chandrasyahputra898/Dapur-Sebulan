@@ -151,10 +151,12 @@ internal fun IsiHariIni(
         }
         dipilih = menu
         if (menu == null) {
-            val (h, rumah) = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) to gudang.bahanTersedia(tanggal, konten).diRumah }
+            // Tawaran pengingat diputuskan bersama pilihan, supaya tidak muncul belakangan dan menggeser kartu.
+            val (h, rumah, tawarkan) = withContext(Dispatchers.IO) {
+                Triple(gudang.pilihanHariIni(tanggal, konten), gudang.bahanTersedia(tanggal, konten).diRumah, gudang.tawarkanPengingat(tanggal))
+            }
             diRumah = rumah
-            // Diputuskan sebelum kartu tampil, supaya tawaran tidak muncul belakangan dan menggeser kartu.
-            tawaran = withContext(Dispatchers.IO) { gudang.tawarkanPengingat(tanggal) }
+            tawaran = tawarkan
             hasil = h
         }
         // AW-5: masa gratis dimulai saat Hari Ini pertama kali menampilkan hasil, apa pun statusnya.

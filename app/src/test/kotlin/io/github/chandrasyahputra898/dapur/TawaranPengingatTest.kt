@@ -89,7 +89,10 @@ class TawaranPengingatTest {
             }
         }
         hariKe(2)
-        bukaAplikasi().use { aturan.tungguTampil(hasText(tawaran)) }
+        bukaAplikasi().use {
+            aturan.tungguTampil(hasText(tawaran))
+            aturan.periksaMt7("16-Tawaran-Pengingat")
+        }
     }
 
     @Test
@@ -147,6 +150,11 @@ class TawaranPengingatTest {
             bukaTabPengaturan()
             aturan.onNode(isToggleable()).assertIsOff()
             aturan.tungguTampil(hasText(teks(R.string.izin_notifikasi_belum)))
+            aturan.periksaMt7("61-Izin-Ditolak")
+            // Kabar dari Hari Ini menutupi bagian bawah layar sampai hilang sendiri.
+            aturan.waitUntil(15_000) { aturan.onAllNodes(hasText(teks(R.string.izin_ditolak_kabar))).fetchSemanticsNodes().isEmpty() }
+            // Permintaan izin tadi juga tercatat sebagai activity yang dibuka; yang diperiksa hanya tombol ini.
+            shadowOf(konteks as Application).clearNextStartedActivities()
             aturan.onNode(tombol(teks(R.string.buka_pengaturan_hp))).performScrollTo().performClick()
             val buka = shadowOf(konteks as Application).nextStartedActivity
             assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, buka.action)

@@ -104,6 +104,7 @@ class PengaturanTest {
             aturan.onNode(hasText(BuildConfig.VERSION_NAME, substring = true)).assertExists()
             aturan.onNode(barisJudul(R.string.hubungi_bantuan)).performScrollTo()
             aturan.onNode(barisJudul(R.string.kebijakan_privasi)).performScrollTo()
+            aturan.periksaMt7("60-Pengaturan")
         }
     }
 
@@ -146,8 +147,11 @@ class PengaturanTest {
         pakaiPengguna { it.simpanPengaturan(it.pengaturan()!!.copy(pengingatAktif = true)) }
         bukaAplikasi().use {
             bukaPengaturan()
+            // Baris jam muncul setelah pengaturan pengingat selesai dimuat.
+            aturan.tungguTampil(barisJudul(R.string.jam_pengingat))
             aturan.onNode(barisJudul(R.string.jam_pengingat)).performScrollTo().performClick()
             aturan.tungguTampil(isSelectable() and hasText("17.00"))
+            aturan.periksaMt7("Jam pengingat")
             aturan.onNode(isSelectable() and hasText("17.00")).performClick()
             aturan.waitUntil(10_000) { pengaturan().jamPengingat == LocalTime.of(17, 0) }
             aturan.tungguTampil(hasText(teks(R.string.pengingat_setiap_hari, "17.00")))
@@ -193,6 +197,7 @@ class PengaturanTest {
             aturan.onNode(barisJudul(R.string.kebijakan_privasi)).performScrollTo().performClick()
             aturan.tungguTampil(hasText(teks(R.string.kebijakan_privasi)) and isHeading())
             aturan.onNode(hasText(teks(R.string.privasi_tanpa_internet))).assertExists()
+            aturan.periksaMt7("Kebijakan privasi")
             aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performClick()
             aturan.tungguTampil(hasText(teks(R.string.uang_belanja_sehari)))
             aturan.onNode(barisJudul(R.string.kebijakan_privasi)).performScrollTo().performClick()

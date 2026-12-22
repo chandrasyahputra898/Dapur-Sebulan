@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import android.app.Application
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -17,6 +18,7 @@ import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.rules.ExternalResource
+import org.robolectric.Shadows.shadowOf
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -67,6 +69,8 @@ class TutupAplikasi : ExternalResource() {
     override fun after() {
         aplikasiTerbuka.filter { it.state != Lifecycle.State.DESTROYED }.forEach { it.close() }
         aplikasiTerbuka.clear()
+        // checkActivities(true) dari satu tes tersimpan di luar tes; dikembalikan supaya tidak terbawa.
+        shadowOf(konteks as Application).checkActivities(false)
     }
 }
 
