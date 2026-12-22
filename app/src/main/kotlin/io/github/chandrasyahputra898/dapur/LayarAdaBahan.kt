@@ -6,6 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -114,7 +117,13 @@ internal fun LayarAdaBahan(konten: KontenBawaan, gudang: GudangDapur, onKembali:
     }
     BackHandler { selesai() }
 
-    Column(modifier = Modifier.fillMaxSize().background(WarnaDapur.LatarLayar)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(WarnaDapur.LatarLayar)
+            // Layar ini menutupi kerangka utama, jadi memberi ruang sendiri untuk status bar dan navigasi.
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
         KepalaKembali(judul = stringResource(R.string.ada_bahan_apa), onKembali = ::selesai)
         Column(
             modifier = Modifier

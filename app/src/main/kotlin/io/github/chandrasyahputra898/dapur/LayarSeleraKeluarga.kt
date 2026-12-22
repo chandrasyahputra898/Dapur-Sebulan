@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -95,7 +98,13 @@ internal fun LayarSeleraKeluarga(konten: KontenBawaan, gudang: GudangDapur, onKe
     }
     BackHandler { selesai(onKembali) }
 
-    Column(modifier = Modifier.fillMaxSize().background(WarnaDapur.LatarLayar)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(WarnaDapur.LatarLayar)
+            // Layar ini menutupi kerangka utama, jadi memberi ruang sendiri untuk status bar dan navigasi.
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
         KepalaKembali(judul = stringResource(R.string.selera_keluarga), onKembali = { selesai(onKembali) })
         Column(
             modifier = Modifier

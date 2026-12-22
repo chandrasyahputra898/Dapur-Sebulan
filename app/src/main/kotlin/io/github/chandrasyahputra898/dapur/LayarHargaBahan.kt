@@ -6,6 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -114,7 +117,13 @@ internal fun LayarHargaBahan(konten: KontenBawaan, gudang: GudangDapur, onKembal
     }
     BackHandler { selesai() }
 
-    Column(modifier = Modifier.fillMaxSize().background(WarnaDapur.LatarLayar)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(WarnaDapur.LatarLayar)
+            // Layar ini menutupi kerangka utama, jadi memberi ruang sendiri untuk status bar dan navigasi.
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
         KepalaKembali(judul = stringResource(R.string.harga_bahan), onKembali = ::selesai)
         val ibu = hargaIbu ?: return@Column
         Column(
