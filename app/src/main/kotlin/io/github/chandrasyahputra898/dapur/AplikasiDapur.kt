@@ -230,6 +230,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     bukaBelanja = { belanja = it },
                     bukaAdaBahan = { adaBahan = true },
                 )
+                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang)
                 TabUtama.PENGATURAN -> IsiPengaturan(
                     konten = utama.konten,
                     gudang = gudang,

@@ -20,9 +20,7 @@ internal data class Pasangan(
  * pelengkap dan bumbu dapur. Tidak pernah dilonggarkan.
  */
 internal fun saringTidakDoyan(konten: Konten, tidakDoyan: TidakDoyan): List<Masakan> =
-    konten.masakan.filter { masakan ->
-        masakan.id !in tidakDoyan.masakan && masakan.bahan.none { it.bahan in tidakDoyan.bahan }
-    }
+    konten.masakan.filter { !tidakDoyan.menolak(it) }
 
 /**
  * HI-8: semua pasangan lauk dan sayur dari [masakan] yang batas atasnya tidak melebihi uang belanja.

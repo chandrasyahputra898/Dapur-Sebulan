@@ -139,7 +139,7 @@ internal fun LayarAdaBahan(konten: KontenBawaan, gudang: GudangDapur, onKembali:
                 style = HurufDapur.isi,
                 color = WarnaDapur.ArangLogo,
             )
-            KotakCari(cari = cari, onUbah = { cari = it })
+            KotakCari(cari = cari, label = stringResource(R.string.cari_nama_bahan), onUbah = { cari = it })
             if (t != null) {
                 val kata = cari.trim()
                 val tampil = pilihan.filter { kata.isEmpty() || it.nama.contains(kata, ignoreCase = true) }
@@ -228,10 +228,9 @@ private fun PemilihBagian(diRumah: Boolean, tersedia: BahanTersedia?, onPilih: (
     }
 }
 
-/** Kotak pencarian nama bahan, dengan tombol hapus saat terisi (BA-2). */
+/** Kotak pencarian berlabel [label], dengan tombol hapus saat terisi (BA-2, RS-1). */
 @Composable
-private fun KotakCari(cari: String, onUbah: (String) -> Unit) {
-    val label = stringResource(R.string.cari_nama_bahan)
+internal fun KotakCari(cari: String, label: String, onUbah: (String) -> Unit) {
     val bentuk = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier
@@ -252,11 +251,12 @@ private fun KotakCari(cari: String, onUbah: (String) -> Unit) {
                 singleLine = true,
                 textStyle = HurufDapur.isi.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = WarnaDapur.ArangLogo),
                 cursorBrush = SolidColor(WarnaDapur.ArangLogo),
+                // Area sentuh isian sendiri setinggi 48dp (MT-7), tulisannya di tengah.
+                decorationBox = { isian ->
+                    Box(modifier = Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { isian() }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    // Tulisan di tengah tinggi kotak; area sentuhnya tetap 48dp (MT-7).
-                    .padding(vertical = 12.dp)
                     .semantics { contentDescription = label },
             )
         }

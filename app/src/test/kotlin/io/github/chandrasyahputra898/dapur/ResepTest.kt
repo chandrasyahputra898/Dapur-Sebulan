@@ -117,7 +117,12 @@ class ResepTest {
         bukaAplikasi().use {
             bukaResep()
             cari("tempe orek")
-            aturan.waitUntil(5_000) { barisTampil() == listOf(listOf(ditandai.nama, info(ditandai), teks(R.string.tidak_doyan))) }
+            // Data uji punya dua masakan bernama Tempe orek; hanya yang ditandai yang bertanda.
+            val harapan = urut(konten.konten.masakan.filter { it.nama.equals("tempe orek", ignoreCase = true) }).map { m ->
+                listOf(m.nama, info(m)) + if (m.id == ditandai.id || m in lewatBahan) listOf(teks(R.string.tidak_doyan)) else emptyList()
+            }
+            runCatching { aturan.waitUntil(5_000) { barisTampil() == harapan } }
+            assertEquals(harapan, barisTampil())
             cari("")
             aturan.waitUntil(5_000) { barisTampil().size == konten.konten.masakan.size }
             val bertanda = barisTampil().filter { teks(R.string.tidak_doyan) in it }.map { it.first() }.toSet()
