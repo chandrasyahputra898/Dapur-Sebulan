@@ -3,6 +3,9 @@ package io.github.chandrasyahputra898.dapur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontListFontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.ResourceFont
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.pasanganKontras
 import io.github.chandrasyahputra898.dapur.tema.tipografiDapur
@@ -46,5 +49,15 @@ class TemaDapurTest {
     private fun kontras(a: Color, b: Color): Double {
         val (terang, gelap) = listOf(a.luminance(), b.luminance()).sortedDescending()
         return (terang + 0.05) / (gelap + 0.05)
+    }
+
+    @Test
+    fun `Panduan Gaya semua gaya teks memakai huruf Barlow 500, 600, dan 700`() {
+        val gaya = listOf(HurufDapur.judulLayar, HurufDapur.langkahResep, HurufDapur.namaMasakan, HurufDapur.isi, HurufDapur.keterangan, HurufDapur.tombol, HurufDapur.labelTab)
+        val keluarga = gaya.map { it.fontFamily }.distinct().single() as FontListFontFamily
+        assertEquals(
+            listOf(R.font.barlow_medium to FontWeight.Medium, R.font.barlow_semibold to FontWeight.SemiBold, R.font.barlow_bold to FontWeight.Bold),
+            keluarga.fonts.map { (it as ResourceFont).resId to it.weight },
+        )
     }
 }
