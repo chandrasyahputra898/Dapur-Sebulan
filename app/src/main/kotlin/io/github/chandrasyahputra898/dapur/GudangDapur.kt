@@ -15,6 +15,7 @@ import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.HakPakai
+import io.github.chandrasyahputra898.dapur.inti.hakPakai
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
@@ -407,10 +408,16 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     private suspend fun <T> pengguna(blok: suspend (SumberPengguna) -> T): T = SumberPengguna.buka(context).use { blok(it) }
 
-    override suspend fun hakPakai(): HakPakai = TODO()
+    override suspend fun hakPakai(): HakPakai = pengguna {
+        val gratis = it.masaGratis()
+        hakPakai(gratis?.tanggalMulai, gratis?.tanggalTerakhirDibuka, hariIni(), it.sudahAktif())
+    }
 
-    override suspend fun resepDibuka(konten: KontenBawaan): Set<MasakanId> = TODO()
+    override suspend fun resepDibuka(konten: KontenBawaan): Set<MasakanId> = pengguna { it.resepDibuka(konten.konten) }
 
-    override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = TODO()
+    override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = pengguna { p ->
+        val hari = hariIni()
+        p.riwayat(konten.konten).filter { it.tanggal <= hari }.maxByOrNull { it.tanggal }
+    }
 
 }

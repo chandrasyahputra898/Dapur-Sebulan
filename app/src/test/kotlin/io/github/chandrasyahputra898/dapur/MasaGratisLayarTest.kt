@@ -5,7 +5,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -43,7 +42,9 @@ class MasaGratisLayarTest {
 
     private val hari = LocalDate.of(2027, 2, 22)
     private val konten: KontenBawaan by lazy { runBlocking { SumberKonten.buka(konteks).use { it.muat() } } }
-    private fun masakan(jenis: JenisMasakan, ke: Int = 0): Masakan = konten.konten.masakan.filter { it.jenis == jenis }[ke]
+    /** Masakan ke-[ke] dari [jenis] yang namanya tidak kembar, supaya barisnya bisa dicari dengan nama. */
+    private fun masakan(jenis: JenisMasakan, ke: Int = 0): Masakan = konten.konten.masakan
+        .filter { m -> m.jenis == jenis && konten.konten.masakan.count { it.nama == m.nama } == 1 }[ke]
 
     @Before
     fun siapkan() {
@@ -69,6 +70,7 @@ class MasaGratisLayarTest {
         bukaAplikasi().use {
             aturan.tungguTampil(hasTestTag(TAG_KARTU_MENU))
             aturan.onNode(hasText(sisa(3))).assertExists()
+            aturan.periksaMt7("50-Sisa-Gratis")
             aturan.onNode(tombol(teks(R.string.lihat))).performClick()
             aturan.tungguTampil(judul(R.string.beli_dan_aktivasi))
         }
@@ -95,9 +97,10 @@ class MasaGratisLayarTest {
             aturan.onNode(hasText(InfoRilis.HARGA)).assertExists()
             aturan.onNode(hasText(teks(R.string.harga_di_halaman_beli))).assertExists()
             aturan.onNode(tombol(teks(R.string.beli_di_lynk))).assertExists()
+            aturan.periksaMt7("51-Gratis-Habis")
             aturan.onNode(tombol(teks(R.string.belanja_terakhir))).performScrollTo().performClick()
             aturan.tungguTampil(judul(R.string.daftar_belanja))
-            aturan.onNode(hasText(lauk.nama, substring = true)).assertExists()
+            aturan.tungguTampil(hasText(lauk.nama, substring = true))
         }
     }
 
@@ -109,6 +112,7 @@ class MasaGratisLayarTest {
             tidakAda(hasText(teks(R.string.belanja_terakhir)))
             aturan.onNode(tombol(teks(R.string.sudah_punya_kode))).performScrollTo().performClick()
             aturan.tungguTampil(judul(R.string.beli_dan_aktivasi))
+            aturan.periksaMt7("53-Beli-Aktivasi")
         }
     }
 
@@ -122,9 +126,11 @@ class MasaGratisLayarTest {
             aturan.tungguTampil(judul(R.string.gratis_habis_judul))
             bukaTab(R.string.tab_resep)
             aturan.tungguTampil(hasText(teks(R.string.sebagian_resep_terkunci)))
-            val baris = { m: Masakan -> hasTestTag(TAG_BARIS_RESEP) and hasAnyDescendant(hasText(m.nama)) }
-            aturan.onNode(baris(dibuka)).assert(hasAnyDescendant(hasText(teks(R.string.terkunci))).not())
-            aturan.onNode(baris(lain)).assert(hasAnyDescendant(hasText(teks(R.string.terkunci))))
+            aturan.periksaMt7("52-Resep-Terkunci")
+            // Isi baris digabung ke barisnya karena barisnya bisa diketuk.
+            val baris = { m: Masakan -> hasTestTag(TAG_BARIS_RESEP) and hasText(m.nama) }
+            aturan.onNode(baris(dibuka)).assert(hasText(teks(R.string.terkunci)).not())
+            aturan.onNode(baris(lain)).assert(hasText(teks(R.string.terkunci)))
             aturan.onNode(baris(dibuka)).performScrollTo().performClick()
             aturan.tungguTampil(hasText(dibuka.nama) and isHeading())
             aturan.onNode(hasContentDescription(teks(R.string.kembali))).performClick()

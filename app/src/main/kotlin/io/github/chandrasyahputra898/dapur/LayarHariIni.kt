@@ -69,6 +69,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.chandrasyahputra898.dapur.data.FOLDER_FOTO
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.tampilSisaGratis
+import io.github.chandrasyahputra898.dapur.inti.bolehPilihMenu
+import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
@@ -104,7 +108,8 @@ internal const val TAG_TAWARAN_PENGINGAT = "tawaran_pengingat"
  * Isi tab Hari Ini di bawah judulnya (02-Hari-Ini): uang belanja dengan tombol Ubah (11-Ubah-Uang),
  * kartu menu untuk tanggal hari ini, dan tombol Ganti pilihan (15-Ganti-Pilihan). Keadaan SEBAGIAN,
  * KURANG, dan HABIS mengikuti PRD 4.5 dan layar 12, 13, dan 14. Tombol Ada bahan apa membuka
- * layar 20-Bahan-Kosong; Tidak doyan membuka 24-Pilih-Tidak-Doyan.
+ * layar 20-Bahan-Kosong; Tidak doyan membuka 24-Pilih-Tidak-Doyan. Tiga hari terakhir masa gratis ada
+ * baris Sisa gratis (50-Sisa-Gratis); setelah habis dan belum aktif, isinya penawaran (51-Gratis-Habis).
  */
 @Composable
 internal fun IsiHariIni(
@@ -122,8 +127,15 @@ internal fun IsiHariIni(
     bukaResep: (MasakanId) -> Unit,
     onIzinDitolak: () -> Unit,
     simpananPengaturan: Mutex,
+    bukaBeli: () -> Unit,
+    bukaTab: (TabUtama) -> Unit,
 ) {
     val tanggal = ingatHariIni()
+    // PRD 6.2: hak pakai hari ini; selama belum terbaca, Hari Ini belum digambar supaya penawaran tidak
+    // didahului kartu menu.
+    var hak by remember { mutableStateOf<HakPakai?>(null) }
+    // 51-Gratis-Habis: menu terakhir yang dipilih, untuk Daftar belanja terakhir.
+    var terakhir by remember { mutableStateOf<MenuDimasak?>(null) }
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
     // HI-23: menu yang sudah dipilih hari ini; selama ada, pilihan tidak ditampilkan atau dihitung ulang.
     var dipilih by remember { mutableStateOf<Pilihan?>(null) }
@@ -143,6 +155,15 @@ internal fun IsiHariIni(
     LaunchedEffect(tanggal) {
         // Uang atau anggota yang baru diubah di Pengaturan disimpan dulu, baru pilihannya dibaca.
         simpananPengaturan.withLock { }
+        val (h, akhir) = withContext(Dispatchers.IO) {
+            gudang.hakPakai().let { h -> h to if (h.bolehPilihMenu) null else gudang.menuTerakhir(konten) }
+        }
+        terakhir = akhir
+        hak = h
+        if (!h.bolehPilihMenu) {
+            withContext(Dispatchers.IO) { gudang.catatHariIniTampil() }
+            return@LaunchedEffect
+        }
         val menu = withContext(Dispatchers.IO) { gudang.menuDipilih(tanggal, konten) }
         belanja = menu?.let { p ->
             withContext(Dispatchers.IO) {
@@ -177,9 +198,23 @@ internal fun IsiHariIni(
             }
         }
     }
+    val hakKini = hak ?: return
+    if (!hakKini.bolehPilihMenu) {
+        IsiGratisHabis(
+            onBeli = bukaBeli,
+            onPunyaKode = bukaBeli,
+            onBelanjaTerakhir = terakhir?.let { m -> { bukaBelanja(DetailTerbuka(Menu(m.lauk, m.sayur, m.pelengkap), m.tanggal)) } },
+            onResepDibuka = { bukaTab(TabUtama.RESEP) },
+            onSimpanan = { bukaTab(TabUtama.SIMPANAN) },
+        )
+        return
+    }
+    val sisaGratis = (hakKini as? HakPakai.Gratis)?.takeIf { hakKini.tampilSisaGratis }?.sisaHari
     dipilih?.let { menu ->
         MenuSudahDipilih(
             pilihan = menu,
+            sisaGratis = sisaGratis,
+            onLihatSisa = bukaBeli,
             konten = konten,
             belanja = belanja,
             onBukaBelanja = { bukaBelanja(DetailTerbuka(Menu(menu.lauk, menu.sayur, menu.pelengkap), tanggal)) },
@@ -218,6 +253,7 @@ internal fun IsiHariIni(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         KepalaTab(judul = stringResource(R.string.judul_hari_ini))
         BarisUangBelanja(uangBelanja, anggota, onUbah = { ubahUang = true })
+        sisaGratis?.let { BarisSisaGratis(it, onLihat = bukaBeli) }
         if (tawaran && hasil != null) {
             BarisTawaranPengingat(onMau = nyalakanPengingat, onTutup = { simpanTawaran { gudang.tutupTawaranPengingat() } })
         }
@@ -402,6 +438,8 @@ internal fun TombolGaris(
 @Composable
 private fun MenuSudahDipilih(
     pilihan: Pilihan,
+    sisaGratis: Int?,
+    onLihatSisa: () -> Unit,
     konten: KontenBawaan,
     belanja: Pair<DaftarBelanja, Set<BahanId>>?,
     onBukaBelanja: () -> Unit,
@@ -411,6 +449,7 @@ private fun MenuSudahDipilih(
     val menu = Menu(pilihan.lauk, pilihan.sayur, pilihan.pelengkap)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         KepalaTab(judul = stringResource(R.string.judul_menu_siap))
+        sisaGratis?.let { BarisSisaGratis(it, onLihat = onLihatSisa) }
         FotoBesarMenu(menu, konten)
         DaftarMasakanMenu(menu, konten, bukaResep = bukaResep) {
             HorizontalDivider(color = WarnaDapur.GarisLembut)

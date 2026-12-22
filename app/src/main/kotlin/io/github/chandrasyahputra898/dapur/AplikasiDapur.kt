@@ -198,6 +198,8 @@ private fun KerangkaUtama(
     // PG-2: izin notifikasi ditolak saat menyalakan pengingat; petunjuknya tampil di Pengaturan.
     var izinDitolak by rememberSaveable { mutableStateOf(false) }
     var privasi by rememberSaveable { mutableStateOf(false) }
+    // 53-Beli-Aktivasi, dibuka dari Sisa gratis, penawaran setelah masa gratis habis, dan resep terkunci.
+    var beli by rememberSaveable { mutableStateOf(false) }
     // Perubahan Pengaturan yang menyusun ulang pilihan; Hari Ini menunggunya sebelum membaca pilihan.
     val simpananPengaturan = remember { Mutex() }
     // AT-2: menunggu perubahan Pengaturan yang masih berjalan, lalu menghapus; tetap selesai walaupun
@@ -229,6 +231,11 @@ private fun KerangkaUtama(
                 ubahTab(TabUtama.HARI_INI)
             },
         )
+        return
+    }
+    if (beli) {
+        // Tombol Beli membuka lynk.id di tugas 87; sampai saat itu tetap di layar ini.
+        LayarBeliAktivasi(onKembali = { beli = false }, onBeli = {})
         return
     }
     resepTerbuka?.let { id ->
@@ -320,8 +327,10 @@ private fun KerangkaUtama(
                     bukaResep = { resepTerbuka = it.nilai },
                     onIzinDitolak = { izinDitolak = true },
                     simpananPengaturan = simpananPengaturan,
+                    bukaBeli = { beli = true },
+                    bukaTab = ubahTab,
                 )
-                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, bukaResep = { resepTerbuka = it.nilai })
+                TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, bukaResep = { resepTerbuka = it.nilai }, bukaBeli = { beli = true })
                 TabUtama.PENGATURAN -> IsiPengaturan(
                     konten = utama.konten,
                     gudang = gudang,

@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +40,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.resepTerbuka
+import io.github.chandrasyahputra898.dapur.inti.bolehPilihMenu
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
@@ -60,17 +64,32 @@ internal const val TAG_LANGKAH_RESEP = "langkah_resep"
  * Isi tab Resep (40-Resep, 41-Cari-Resep, 42-Resep-Tidak-Ada): semua resep di konten.db per jenis,
  * dengan pencarian nama yang tidak membedakan huruf besar dan kecil (RS-1). Masakan tidak doyan,
  * termasuk yang memuat bahan tidak doyan, tetap tampil dengan tandanya (T-SK-3). Mengetuk satu
- * resep membuka Detail Resep; keadaan terkunci setelah masa gratis menyusul di tahap 4.
+ * resep membuka Detail Resep. Setelah masa gratis habis dan belum aktif, hanya resep yang pernah
+ * dibuka yang terbuka; yang lain bertanda Terkunci dan membuka Beli dan aktivasi (PRD 6.2,
+ * 52-Resep-Terkunci).
  */
 @Composable
-internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, bukaResep: (MasakanId) -> Unit) {
+internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, bukaResep: (MasakanId) -> Unit, bukaBeli: () -> Unit) {
     var cari by rememberSaveable { mutableStateOf("") }
-    var tidakDoyan by remember { mutableStateOf<TidakDoyan?>(null) }
-    LaunchedEffect(Unit) { tidakDoyan = withContext(Dispatchers.IO) { gudang.tidakDoyan(konten) } }
+    var keadaan by remember { mutableStateOf<KeadaanResep?>(null) }
+    LaunchedEffect(Unit) {
+        keadaan = withContext(Dispatchers.IO) {
+            val hak = gudang.hakPakai()
+            KeadaanResep(gudang.tidakDoyan(konten), hak, if (hak.bolehPilihMenu) emptySet() else gudang.resepDibuka(konten))
+        }
+    }
 
     KotakCari(cari = cari, label = stringResource(R.string.cari_nama_masakan), onUbah = { cari = it })
-    // Baris tampil setelah tanda tidak doyan terbaca, supaya tandanya tidak muncul belakangan.
-    val tanda = tidakDoyan ?: return
+    // Baris tampil setelah tanda tidak doyan dan kunci terbaca, supaya tandanya tidak muncul belakangan.
+    val (tanda, hak, dibuka) = keadaan ?: return
+    if (!hak.bolehPilihMenu) {
+        BarisPemberitahuan(
+            ikon = R.drawable.ikon_kunci,
+            teks = stringResource(R.string.sebagian_resep_terkunci),
+            aksi = stringResource(R.string.buka_semua),
+            onAksi = bukaBeli,
+        )
+    }
     val hasil = cariMasakan(konten.konten.masakan, cari)
     if (hasil.isEmpty()) {
         ResepTidakAda(onLihatSemua = { cari = "" })
@@ -95,16 +114,23 @@ internal fun IsiResep(konten: KontenBawaan, gudang: GudangDapur, bukaResep: (Mas
             ) {
                 isi.forEachIndexed { i, m ->
                     if (i > 0) HorizontalDivider(color = WarnaDapur.GarisLembut)
-                    BarisResep(m, konten, tidakDoyan = tanda.menolak(m), onBuka = { bukaResep(m.id) })
+                    val terkunci = !hak.resepTerbuka(m.id, dibuka)
+                    BarisResep(m, konten, tidakDoyan = tanda.menolak(m), terkunci = terkunci, onBuka = { if (terkunci) bukaBeli() else bukaResep(m.id) })
                 }
             }
         }
     }
 }
 
-/** Satu resep: foto, nama, lama masak dan tingkat pedas, dan tanda Tidak doyan kalau ada. */
+/** Tanda yang dibaca sekali saat tab Resep dibuka. */
+private data class KeadaanResep(val tidakDoyan: TidakDoyan, val hak: HakPakai, val dibuka: Set<MasakanId>)
+
+/** Foto resep terkunci dibuat pudar (52-Resep-Terkunci). */
+private const val PUDAR_TERKUNCI = 0.5f
+
+/** Satu resep: foto, nama, lama masak dan tingkat pedas, dan tanda Tidak doyan atau Terkunci kalau ada. */
 @Composable
-private fun BarisResep(masakan: Masakan, konten: KontenBawaan, tidakDoyan: Boolean, onBuka: () -> Unit) {
+private fun BarisResep(masakan: Masakan, konten: KontenBawaan, tidakDoyan: Boolean, terkunci: Boolean, onBuka: () -> Unit) {
     val pedas = stringArrayResource(R.array.tingkat_pedas)
     Row(
         modifier = Modifier
@@ -116,7 +142,7 @@ private fun BarisResep(masakan: Masakan, konten: KontenBawaan, tidakDoyan: Boole
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FotoMasakan(konten.foto[masakan.id], 58.dp)
+        FotoMasakan(konten.foto[masakan.id], 58.dp, Modifier.alpha(if (terkunci) PUDAR_TERKUNCI else 1f))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = masakan.nama, style = HurufDapur.namaMasakan, color = WarnaDapur.ArangLogo)
             konten.info[masakan.id]?.let { info ->
@@ -129,6 +155,16 @@ private fun BarisResep(masakan: Masakan, konten: KontenBawaan, tidakDoyan: Boole
                     style = HurufDapur.keterangan,
                     color = WarnaDapur.TeksRedup,
                 )
+            }
+            if (terkunci) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Icon(painter = painterResource(R.drawable.ikon_kunci), contentDescription = null, tint = WarnaDapur.TeksRedup, modifier = Modifier.size(18.dp))
+                    Text(
+                        text = stringResource(R.string.terkunci),
+                        style = HurufDapur.keterangan.copy(fontWeight = FontWeight.Bold),
+                        color = WarnaDapur.TeksRedup,
+                    )
+                }
             }
             if (tidakDoyan) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {

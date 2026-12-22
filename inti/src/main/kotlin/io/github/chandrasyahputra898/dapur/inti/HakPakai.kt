@@ -18,13 +18,18 @@ sealed interface HakPakai {
  * Hak pakai pada [hariIni]. Masa gratis yang belum dimulai ([mulai] kosong, sebelum Hari Ini pertama
  * kali tampil) dihitung penuh. Tanggal HP yang dimundurkan memakai [terakhirDibuka] (BY-2).
  */
-fun hakPakai(mulai: LocalDate?, terakhirDibuka: LocalDate?, hariIni: LocalDate, sudahAktif: Boolean): HakPakai = TODO()
+fun hakPakai(mulai: LocalDate?, terakhirDibuka: LocalDate?, hariIni: LocalDate, sudahAktif: Boolean): HakPakai {
+    if (sudahAktif) return HakPakai.Aktif
+    if (mulai == null) return HakPakai.Gratis(AngkaTetap.HARI_GRATIS.toInt())
+    val sisa = sisaHariGratis(mulai, terakhirDibuka ?: mulai, hariIni)
+    return if (sisa > 0) HakPakai.Gratis(sisa) else HakPakai.Habis
+}
 
 /** BY-3: baris "Sisa gratis" tampil di Hari Ini. */
-val HakPakai.tampilSisaGratis: Boolean get() = TODO()
+val HakPakai.tampilSisaGratis: Boolean get() = this is HakPakai.Gratis && sisaHari <= AngkaTetap.HARI_SISA_GRATIS_TAMPIL
 
 /** PRD 6.2: tiga pilihan dan Ganti Pilihan hanya selama masa gratis atau setelah aktif. */
-val HakPakai.bolehPilihMenu: Boolean get() = TODO()
+val HakPakai.bolehPilihMenu: Boolean get() = this != HakPakai.Habis
 
 /** PRD 6.2: setelah masa gratis habis, hanya resep yang pernah [dibuka] yang terbuka. */
-fun HakPakai.resepTerbuka(masakan: MasakanId, dibuka: Set<MasakanId>): Boolean = TODO()
+fun HakPakai.resepTerbuka(masakan: MasakanId, dibuka: Set<MasakanId>): Boolean = bolehPilihMenu || masakan in dibuka
