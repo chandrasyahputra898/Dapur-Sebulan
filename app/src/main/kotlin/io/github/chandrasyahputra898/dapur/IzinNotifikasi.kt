@@ -11,8 +11,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -34,14 +37,23 @@ internal fun izinNotifikasiAda(context: Context): Boolean =
 internal fun ingatMintaIzinNotifikasi(onHasil: (Boolean) -> Unit): () -> Unit {
     val konteks = LocalContext.current
     val hasil by rememberUpdatedState(onHasil)
-    val minta = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasil(izinNotifikasiAda(konteks)) }
+    // Ketukan kedua saat jendela izin masih terbuka diabaikan: Android membatalkan permintaan kedua
+    // dan jawabannya akan terbaca seperti ditolak.
+    var menunggu by rememberSaveable { mutableStateOf(false) }
+    val minta = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        menunggu = false
+        hasil(izinNotifikasiAda(konteks))
+    }
     return remember(minta, konteks) {
         {
             when {
+                menunggu -> Unit
                 izinNotifikasiAda(konteks) -> hasil(true)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    ContextCompat.checkSelfPermission(konteks, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
+                    ContextCompat.checkSelfPermission(konteks, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED -> {
+                    menunggu = true
                     minta.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
                 // Izinnya ada tetapi notifikasi aplikasi dimatikan di pengaturan HP.
                 else -> hasil(false)
             }

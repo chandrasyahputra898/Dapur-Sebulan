@@ -155,6 +155,21 @@ class TawaranPengingatTest {
     }
 
     @Test
+    fun `PG-2 Mau diketuk dua kali hanya meminta izin sekali`() {
+        hariKe(2)
+        bukaAplikasi().use { layar ->
+            aturan.tungguTampil(hasText(tawaran))
+            aturan.onNode(tombol(teks(R.string.mau))).performClick()
+            aturan.waitForIdle()
+            var pertama: Any? = null
+            layar.onActivity { pertama = shadowOf(it).lastRequestedPermission }
+            aturan.onNode(tombol(teks(R.string.mau))).performClick()
+            aturan.waitForIdle()
+            layar.onActivity { assertTrue("izin diminta lagi saat jendelanya masih terbuka", shadowOf(it).lastRequestedPermission === pertama) }
+        }
+    }
+
+    @Test
     fun `PG-1 pengingat bisa dinyalakan dan dimatikan di Pengaturan`() {
         izinkan()
         hariKe(1)
