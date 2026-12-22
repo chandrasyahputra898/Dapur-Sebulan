@@ -14,5 +14,18 @@ data class HargaSatuan(val bawah: Int, val atas: Int)
  * Bawah = terendah x 0,9 x berat satuan, dibulatkan turun ke Rp100.
  * Atas = tertinggi x 1,1 x berat satuan, dibulatkan naik ke Rp100.
  */
-fun hargaPerSatuan(terendahPerKg: Int, tertinggiPerKg: Int, gramPerSatuan: Int): HargaSatuan =
-    TODO("KN-5 belum dibuat (tugas 49)")
+fun hargaPerSatuan(terendahPerKg: Int, tertinggiPerKg: Int, gramPerSatuan: Int): HargaSatuan {
+    // Dihitung dengan bilangan bulat supaya tidak ada galat pecahan: persen, gram per kg, lalu Rp100.
+    val pembagi = 100L * GRAM_PER_KG * PEMBULATAN_HARGA_RUPIAH
+    val bawah = Math.floorDiv(kali(terendahPerKg, 100 - KELONGGARAN_HARGA_PERSEN, gramPerSatuan), pembagi)
+    val atas = -Math.floorDiv(-kali(tertinggiPerKg, 100 + KELONGGARAN_HARGA_PERSEN, gramPerSatuan), pembagi)
+    return HargaSatuan(
+        bawah = Math.toIntExact(bawah * PEMBULATAN_HARGA_RUPIAH),
+        atas = Math.toIntExact(atas * PEMBULATAN_HARGA_RUPIAH),
+    )
+}
+
+private const val GRAM_PER_KG = 1_000L
+
+/** Perkalian yang gagal kalau meluap, bukan diam-diam salah. */
+private fun kali(a: Int, b: Int, c: Int): Long = Math.multiplyExact(Math.multiplyExact(a.toLong(), b.toLong()), c.toLong())

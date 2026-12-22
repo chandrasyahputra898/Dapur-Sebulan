@@ -19,7 +19,7 @@ internal const val JUDUL_HARGA_KG = "bahan_id|terendah_per_kg|tertinggi_per_kg|g
 
 internal val BARIS_MASAKAN = arrayOf(
     "L1|Tongkol balado|lauk|30|2|Sumatera Barat|L1.webp|",
-    "L3|Telur bumbu merah|lauk|25.0|2|Jawa Timur|L3.webp|Telur",
+    "L3|Telur bumbu merah|lauk|25|2|Jawa Timur|L3.webp|Telur",
     "S1|Tumis kangkung|sayur|15|1|DKI Jakarta|S1.webp|",
 )
 internal val BARIS_LANGKAH = arrayOf("L1|1|Goreng tongkol.", "L1|2|Masak dengan sambal.", "L3|1|Rebus telur.", "S1|1|Tumis kangkung.")

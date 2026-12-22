@@ -83,7 +83,8 @@ class SusunKontenTest {
                     JUDUL_MASAKAN,
                     "L1|Tongkol balado|Lauk pauk|30|4|Sumatera Barat|L1.webp|",
                     "L3|Telur bumbu merah|lauk|25|2|Jawa Timur|L3.webp|telur, gluten",
-                    BARIS_MASAKAN[2],
+                    // Sel teks "1.000" berarti seribu, bukan satu: angka di sel teks harus tanpa titik.
+                    "S1|Tumis kangkung|sayur|1.000|1|DKI Jakarta|S1.webp|",
                 ),
             )
             .ganti("langkah", tab(JUDUL_LANGKAH, "L1|1|", *BARIS_LANGKAH.drop(1).toTypedArray()))
@@ -101,6 +102,7 @@ class SusunKontenTest {
                 "masakan baris 2: jenis harus lauk, sayur, atau pelengkap, tertulis \"Lauk pauk\"",
                 "masakan baris 2: pedas harus 0 sampai 3, tertulis \"4\"",
                 "masakan baris 3: alergen hanya boleh telur, kacang, udang, atau susu, tertulis \"gluten\"",
+                "masakan baris 4: waktu_menit harus bilangan bulat, tertulis \"1.000\"",
                 "langkah baris 2: teks kosong",
                 "bahan baris 4: satuan_dasar harus gram, ml, atau butir, tertulis \"kg\"",
                 "bahan baris 4: bumbu_dapur harus TRUE atau FALSE, tertulis \"ya\"",
