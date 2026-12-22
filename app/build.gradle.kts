@@ -207,6 +207,8 @@ androidComponents {
         val adaKunci = kunciRilis != null
         val lokasiKunci = berkasKunciRilis.path
         val rilisSebelumnya = rootProject.file("konten/rilis-sebelumnya.properties")
+        // BY-6: kontak bantuan dan tautan beli harus sudah asli sebelum APK disusun.
+        val infoRilis = file("src/main/kotlin/io/github/chandrasyahputra898/dapur/InfoRilis.kt")
         val folderRilis = layout.buildDirectory.dir("rilis")
         tasks.register<JavaExec>("apkRilis") {
             group = "rilis"
@@ -216,6 +218,7 @@ androidComponents {
             mainClass.set("io.github.chandrasyahputra898.dapur.alatrilis.RilisBaruKt")
             inputs.dir(apk)
             inputs.files(rilisSebelumnya)
+            inputs.file(infoRilis)
             outputs.dir(folderRilis)
             doFirst {
                 check(adaKunci) { "Kunci rilis belum ada di $lokasiKunci. Buat dulu dengan docs/panduan-kunci-rilis.md (tugas 94)." }
@@ -227,6 +230,7 @@ androidComponents {
                     "--versi", keluaran.versionName.get(),
                     "--sebelumnya", rilisSebelumnya.absolutePath,
                     "--keluar", folderRilis.get().asFile.absolutePath,
+                    "--info-rilis", infoRilis.absolutePath,
                 )
             })
         }

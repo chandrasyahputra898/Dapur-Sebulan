@@ -13,8 +13,8 @@ class HasilRilisBaru(val temuan: List<String>, val catatan: String)
 
 /**
  * `--apk <folder atau berkas APK rilis> --versi-kode N --versi NAMA --sebelumnya <rilis-sebelumnya.properties>
- * --keluar <folder>`: memeriksa T-PS-3, lalu menyalin APK menjadi dapur-sebulan-<versi>.apk dan menulis
- * rilis.properties untuk rilis berikutnya.
+ * --keluar <folder> --info-rilis <InfoRilis.kt>`: memeriksa BY-6 (isian rilis bukan contoh) dan T-PS-3,
+ * lalu menyalin APK menjadi dapur-sebulan-<versi>.apk dan menulis rilis.properties untuk rilis berikutnya.
  */
 fun jalankanRilisBaru(argumen: List<String>): HasilRilisBaru {
     val nilai = argumen.chunked(2).associate { it[0] to it.getOrElse(1) { "" } }
@@ -26,7 +26,7 @@ fun jalankanRilisBaru(argumen: List<String>): HasilRilisBaru {
     require(Regex("[0-9A-Za-z._-]+").matches(versi)) { "Nama versi \"$versi\" tidak bisa dipakai untuk nama berkas." }
     val baru = CatatanRilis(sidikSertifikatApk(apk.single()), wajib("--versi-kode").toLong(), versi)
     val sebelumnya = bacaCatatanRilis(Path.of(wajib("--sebelumnya")))
-    val temuan = periksaPembaruan(baru, sebelumnya)
+    val temuan = periksaInfoRilis(Files.readString(Path.of(wajib("--info-rilis")))) + periksaPembaruan(baru, sebelumnya)
     if (temuan.isNotEmpty()) return HasilRilisBaru(temuan, "APK rilis $versi tidak disusun.")
 
     val keluar = Path.of(wajib("--keluar"))
