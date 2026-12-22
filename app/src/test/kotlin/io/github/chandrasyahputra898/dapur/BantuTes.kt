@@ -118,8 +118,7 @@ internal fun ComposeTestRule.periksaTidakTerpotong(tempat: String) {
             when {
                 tata.multiParagraph.didExceedMaxLines || tata.didOverflowHeight -> "\"$isi\" terpotong batas baris"
                 (0 until tata.lineCount).any { tata.isLineEllipsized(it) } -> "\"$isi\" diberi elipsis"
-                // Letak baris dihitung dari lebar paragraf, jadi yang dibandingkan lebar baris itu sendiri.
-                (0 until tata.lineCount).any { tata.getLineRight(it) - tata.getLineLeft(it) > tata.size.width + 0.5f } -> "\"$isi\" lebih lebar dari tempatnya"
+                (0 until tata.lineCount).any { lebarTerlihat(tata, it) > tata.size.width + 0.5f } -> "\"$isi\" lebih lebar dari tempatnya"
                 b.width > 0f && (b.left < -1f || b.right > lebar + 1f) -> "\"$isi\" keluar dari lebar layar (${b.left}..${b.right} dari $lebar)"
                 else -> null
             }
@@ -138,6 +137,16 @@ internal fun ComposeTestRule.periksaLabelTalkBack(tempat: String) {
         .filter { namaNode(it).isBlank() }
         .map { n -> "${n.config.getOrNull(SemanticsProperties.Role) ?: "tanpa peran"} di ${n.boundsInRoot}" }
     assertTrue("tanpa nama TalkBack di $tempat: $tanpaNama", tanpaNama.isEmpty())
+}
+
+/**
+ * Lebar huruf yang terlihat di baris [baris], tanpa spasi di ujung baris yang dipatahkan. Letak baris
+ * dihitung dari lebar paragraf, jadi yang dipakai selisih kiri dan ujung huruf terakhir.
+ */
+private fun lebarTerlihat(tata: TextLayoutResult, baris: Int): Float {
+    val ujung = tata.getLineEnd(baris, visibleEnd = true)
+    if (ujung <= tata.getLineStart(baris)) return 0f
+    return tata.getHorizontalPosition(ujung, usePrimaryDirection = true) - tata.getLineLeft(baris)
 }
 
 /** Teks atau keterangan gambar sebuah node, untuk pesan gagal dan pemeriksaan TalkBack. */
