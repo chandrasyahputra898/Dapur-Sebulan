@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.text.TextLayoutResult
@@ -96,6 +97,32 @@ internal fun ComposeTestRule.periksaMt7(tempat: String) {
         val cukup = (b.width >= minimal && b.height >= minimal) || (node.size.width >= minimal && node.size.height >= minimal)
         assertTrue("area sentuh ${node.size.width}x${node.size.height}px di $tempat", cukup)
     }
+}
+
+/**
+ * MT-6: tidak ada tulisan yang terpotong, baik dipotong batas baris (elipsis) maupun keluar dari lebar
+ * layar. Dipakai bersama huruf 200% dan layar 320dp.
+ */
+internal fun ComposeTestRule.periksaTidakTerpotong(tempat: String) {
+    waitForIdle()
+    val lebar = onAllNodes(isRoot()).fetchSemanticsNodes().maxOf { it.size.width }
+    val temuan = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+        .fetchSemanticsNodes().mapNotNull { node ->
+            val hasil = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(hasil)
+            val tata = hasil.singleOrNull() ?: return@mapNotNull null
+            val isi = tata.layoutInput.text.text
+            val b = node.boundsInRoot
+            when {
+                tata.multiParagraph.didExceedMaxLines || tata.didOverflowHeight -> "\"$isi\" terpotong batas baris"
+                (0 until tata.lineCount).any { tata.isLineEllipsized(it) } -> "\"$isi\" diberi elipsis"
+                // Letak baris dihitung dari lebar paragraf, jadi yang dibandingkan lebar baris itu sendiri.
+                (0 until tata.lineCount).any { tata.getLineRight(it) - tata.getLineLeft(it) > tata.size.width + 0.5f } -> "\"$isi\" lebih lebar dari tempatnya"
+                b.width > 0f && (b.left < -1f || b.right > lebar + 1f) -> "\"$isi\" keluar dari lebar layar (${b.left}..${b.right} dari $lebar)"
+                else -> null
+            }
+        }
+    assertTrue("di $tempat: ${temuan.joinToString("; ")}", temuan.isEmpty())
 }
 
 private fun ukuranTeks(node: SemanticsNode): Pair<String, Float> {
