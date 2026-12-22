@@ -119,4 +119,6 @@
     <string name="bahan_tidak_ditemukan">Tidak ada bahan bernama “%s”.</string>
     <string name="lihat_menu">Lihat menu</string>
     <string name="lihat_menu_cocok">Lihat menu yang cocok</string>
+    <!-- 23-Menu-Pakai-Bahan -->
+    <string name="pakai_di_rumah">Pakai %s di rumah</string>
 </resources>
