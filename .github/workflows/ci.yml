@@ -32,6 +32,17 @@ jobs:
       - name: Jalankan pemeriksaan
         run: ./gradlew --stacktrace --warning-mode=fail check
 
+      # Hasil tes disimpan kalau merah, supaya penyebab kegagalan yang hanya muncul di CI bisa dibaca.
+      - name: Simpan hasil tes
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hasil-tes
+          path: |
+            */build/test-results/
+            */build/reports/tests/
+          retention-days: 7
+
   alur:
     name: Alur penuh di emulator
     runs-on: ubuntu-latest
@@ -62,3 +73,13 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew --stacktrace --warning-mode=fail :app:connectedDebugAndroidTest
+
+      - name: Simpan hasil tes instrumentasi
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hasil-tes-alur
+          path: |
+            app/build/outputs/androidTest-results/
+            app/build/reports/androidTests/
+          retention-days: 7

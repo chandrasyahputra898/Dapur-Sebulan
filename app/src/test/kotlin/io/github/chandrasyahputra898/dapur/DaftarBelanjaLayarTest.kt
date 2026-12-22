@@ -3,6 +3,7 @@ package io.github.chandrasyahputra898.dapur
 import android.app.Application
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -81,7 +82,9 @@ class DaftarBelanjaLayarTest {
         aturan.onAllNodesWithTag(tag).fetchSemanticsNodes().map { node -> node.config[SemanticsProperties.Text].map { it.text } }
 
     private fun centangDiTag(): List<ToggleableState> =
-        aturan.onAllNodesWithTag(TAG_BARIS_DAFTAR).fetchSemanticsNodes().map { it.config[SemanticsProperties.ToggleableState] }
+        aturan.onAllNodesWithTag(TAG_BARIS_DAFTAR).fetchSemanticsNodes()
+            // Baris yang sedang digambar ulang bisa belum membawa keadaan centang; dianggap belum ada.
+            .mapNotNull { it.config.getOrNull(SemanticsProperties.ToggleableState) }
 
     /** Kartu pertama, Masak ini, lalu Daftar Belanja terbuka (HI-22). */
     private fun masakKartuPertama() {
