@@ -19,4 +19,8 @@ kotlin {
 
 dependencies {
     testImplementation(libs.junit)
+    // Uji sifat T-HI-P (PRD 11): generator acak, penyusutan contoh gagal, dan seed yang dicetak
+    // supaya kegagalan bisa diulang. Dipakai langsung dari tes JUnit 4 tanpa mengganti runner.
+    testImplementation(libs.kotest.property)
+    testImplementation(libs.kotlinx.coroutines.core)
 }
