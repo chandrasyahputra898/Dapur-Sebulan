@@ -17,7 +17,19 @@ enum class SatuanDasar(val teks: String) {
  * kelipatan [AngkaTetap.KELIPATAN_TAKARAN_RESEP] terdekat, butir dibulatkan ke atas; paling
  * sedikit satu kelipatan atau satu butir.
  */
-fun takaranKeluarga(jumlahEmpatPorsi: Int, anggota: Int, satuan: SatuanDasar): Int = TODO()
+fun takaranKeluarga(jumlahEmpatPorsi: Int, anggota: Int, satuan: SatuanDasar): Int {
+    // Dihitung dengan bilangan bulat: total / PORSI_RESEP adalah takaran sebenarnya.
+    val total = jumlahEmpatPorsi.toLong() * anggota
+    val porsi = AngkaTetap.PORSI_RESEP.toLong()
+    return when (satuan) {
+        SatuanDasar.BUTIR -> maxOf(1L, (total + porsi - 1) / porsi)
+        SatuanDasar.GRAM, SatuanDasar.ML -> {
+            val kelipatan = AngkaTetap.KELIPATAN_TAKARAN_RESEP.toLong()
+            val penyebut = porsi * kelipatan
+            maxOf(kelipatan, (total + penyebut / 2) / penyebut * kelipatan)
+        }
+    }.toInt()
+}
 
 /** "750 gram", "6 butir". */
 fun tulisTakaranResep(jumlah: Int, satuan: SatuanDasar): String = "$jumlah ${satuan.teks}"

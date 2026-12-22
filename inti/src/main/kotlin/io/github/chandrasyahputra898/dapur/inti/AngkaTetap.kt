@@ -10,6 +10,9 @@ object AngkaTetap {
     /** Semua resep ditulis untuk 4 porsi (HI-1). */
     const val PORSI_RESEP: Int = 4
 
+    /** Takaran gram dan ml di Detail Resep dibulatkan ke kelipatan ini (RS-2). */
+    const val KELIPATAN_TAKARAN_RESEP: Int = 5
+
     /** Masakan yang dimasak pada tanggal D dijeda sampai D+9, tampil lagi mulai D+10 (HI-10). */
     const val MASA_JEDA_HARI: Long = 10
 
