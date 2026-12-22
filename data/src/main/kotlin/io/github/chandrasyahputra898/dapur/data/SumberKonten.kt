@@ -14,6 +14,7 @@ import io.github.chandrasyahputra898.dapur.inti.KelompokBahan
 import io.github.chandrasyahputra898.dapur.inti.Konten
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.SatuanDasar
 import java.time.LocalDate
 import java.util.Locale
 
@@ -28,6 +29,21 @@ data class KontenBawaan(
     val info: Map<MasakanId, InfoMasakan>,
     /** Tanggal data harga awal terbaru, untuk "diperbarui [bulan tahun]" (HG-5); null kalau belum ada harga. */
     val tanggalHarga: LocalDate? = null,
+    /** Isi Detail Resep per masakan (PRD 7.1). */
+    val resep: Map<MasakanId, IsiResep> = emptyMap(),
+    /** Satuan dasar setiap bahan untuk takaran resep (RS-2). */
+    val satuanDasar: Map<BahanId, SatuanDasar> = emptyMap(),
+)
+
+/**
+ * Isi Detail Resep: [langkah] urut, [asalDaerah], [alergen] (misalnya "telur", SK-4), dan
+ * [pengganti] bahan kalau ada ("tongkol bisa diganti ikan kembung").
+ */
+data class IsiResep(
+    val langkah: List<String>,
+    val asalDaerah: String,
+    val alergen: List<String>,
+    val pengganti: Map<BahanId, String>,
 )
 
 /** Keterangan masakan untuk tampilan: lama memasak dan tingkat pedas 0 sampai 3 (PRD 7.1). */

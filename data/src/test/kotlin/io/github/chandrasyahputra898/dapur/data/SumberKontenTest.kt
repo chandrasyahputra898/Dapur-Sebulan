@@ -9,6 +9,7 @@ import io.github.chandrasyahputra898.dapur.inti.Harga
 import io.github.chandrasyahputra898.dapur.inti.JenisMasakan
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.SatuanDasar
 import io.github.chandrasyahputra898.dapur.inti.laukYangCukup
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -103,5 +104,20 @@ class SumberKontenTest {
             assertTrue("waktu $id", info.waktuMenit > 0)
             assertTrue("pedas $id", info.pedas in 0..3)
         }
+    }
+
+    @Test
+    fun `PRD 7_1 isi resep dibaca - langkah urut, asal daerah, pengganti, alergen, dan satuan dasar`() {
+        val konten = muat(1)
+        assertEquals(konten.konten.masakan.map { it.id }.toSet(), konten.resep.keys)
+        konten.resep.forEach { (id, r) -> assertTrue("langkah $id", r.langkah.size >= 2) }
+        val tongkolBalado = konten.resep.getValue(MasakanId("L1"))
+        assertEquals(listOf("Potong tongkol, goreng sampai matang, angkat.", "Haluskan cabai, bawang merah, dan bawang putih, lalu tumis sampai harum.", "Masukkan tongkol, aduk rata dengan sambal, masak sebentar."), tongkolBalado.langkah)
+        assertEquals(mapOf(BahanId("tongkol") to "ikan kembung"), tongkolBalado.pengganti)
+        assertEquals(emptyList<String>(), tongkolBalado.alergen)
+        assertEquals(listOf("telur"), konten.resep.getValue(MasakanId("L3")).alergen)
+        assertEquals(konten.konten.bahan.map { it.id }.toSet(), konten.satuanDasar.keys)
+        assertEquals(SatuanDasar.GRAM, konten.satuanDasar[BahanId("tongkol")])
+        assertEquals(SatuanDasar.BUTIR, konten.satuanDasar[BahanId("telur")])
     }
 }

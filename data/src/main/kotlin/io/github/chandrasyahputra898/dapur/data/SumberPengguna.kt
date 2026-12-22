@@ -153,6 +153,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     /** HG-4: Kembali ke harga awal. */
     suspend fun hapusHargaIbu(bahan: BahanId) = dao.hapusHargaIbu(bahan.nilai)
 
+    /** RS-4: resep [masakan] pernah dibuka. */
+    suspend fun catatResepDibuka(masakan: MasakanId): Unit = TODO()
+
+    /** RS-4: resep yang pernah dibuka dan masih ada di konten. */
+    suspend fun resepDibuka(konten: Konten): Set<MasakanId> = TODO()
+
     suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> =
         konten.idBahan().let { ada -> dao.hargaIbu().filter { it.bahanId in ada }.associate { BahanId(it.bahanId) to it.harga } }
 

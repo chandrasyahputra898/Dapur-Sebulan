@@ -187,4 +187,16 @@ class SumberPenggunaTest {
         pakai { ubahTidakDoyanBahan(BahanId("tongkol"), tandai = false) }
         assertEquals(TidakDoyan(setOf(MasakanId("L1")), setOf(BahanId("tempe"))), pakai { tidakDoyan(konten) })
     }
+
+    @Test
+    fun `RS-4 resep yang dibuka dicatat sekali, masakan yang hilang dari konten diabaikan`() {
+        assertEquals(emptySet<MasakanId>(), pakai { resepDibuka(konten) })
+        pakai {
+            catatResepDibuka(MasakanId("L1"))
+            catatResepDibuka(MasakanId("L1"))
+            catatResepDibuka(MasakanId("S1"))
+            catatResepDibuka(MasakanId("X9"))
+        }
+        assertEquals(setOf(MasakanId("L1"), MasakanId("S1")), pakai { resepDibuka(konten) })
+    }
 }
