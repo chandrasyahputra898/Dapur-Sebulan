@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -287,12 +288,14 @@ private fun RincianBelanja(belanja: DaftarBelanja, anggota: Int) {
             }
         }
         HorizontalDivider(thickness = 2.dp, color = WarnaDapur.ArangLogo)
-        Row(
+        // Di layar sempit dengan huruf besar, harga turun ke baris berikutnya supaya kata tidak terpotong (MT-6).
+        FlowRow(
             modifier = Modifier.fillMaxWidth().testTag(TAG_PERKIRAAN).semantics(mergeDescendants = true) {},
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             val tebal = HurufDapur.namaMasakan
-            Text(text = stringResource(R.string.perkiraan), style = tebal, color = WarnaDapur.ArangLogo, modifier = Modifier.weight(1f))
+            Text(text = stringResource(R.string.perkiraan), style = tebal, color = WarnaDapur.ArangLogo, modifier = Modifier.padding(end = 10.dp))
             Text(text = tampilkanBiaya(belanja.biaya), style = tebal, color = WarnaDapur.ArangLogo, softWrap = false)
         }
     }
