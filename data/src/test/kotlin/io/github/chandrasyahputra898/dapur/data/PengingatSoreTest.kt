@@ -142,6 +142,15 @@ class PengingatSoreTest {
     }
 
     @Test
+    fun `PG-3 kerja yang jalan sebelum jamnya menjadwalkan besok, bukan hari itu lagi`() {
+        // Jam HP dimundurkan setelah dijadwalkan: kerja jalan pukul 14 menurut jam dinding.
+        pengaturan(aktif = true)
+        aturJam(hari.atTime(14, 0))
+        jalankan()
+        assertEquals(Duration.ofHours(25).toMillis(), menunggu().single().initialDelayMillis)
+    }
+
+    @Test
     fun `PG-3 menyalakan pukul 9 menjadwalkan pukul 15 hari itu, mematikan membatalkannya`() {
         aturJam(hari.atTime(9, 0))
         JadwalPengingat.atur(konteks, aktif = true, jam = jam15)

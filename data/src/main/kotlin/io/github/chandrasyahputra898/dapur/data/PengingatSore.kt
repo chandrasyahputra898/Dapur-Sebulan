@@ -56,12 +56,12 @@ object JadwalPengingat {
     }
 
     /**
-     * Kerja menuju jam pengingat berikutnya. Dari dalam [PengingatSore] dipakai APPEND_OR_REPLACE,
-     * karena REPLACE akan membatalkan kerja yang sedang berjalan itu sendiri.
+     * Kerja menuju jam pengingat berikutnya, sesudah [setelah] kalau ada. Dari dalam [PengingatSore]
+     * dipakai APPEND_OR_REPLACE, karena REPLACE akan membatalkan kerja yang sedang berjalan itu sendiri.
      */
-    internal fun jadwalkan(context: Context, jam: LocalTime, kebijakan: ExistingWorkPolicy) {
+    internal fun jadwalkan(context: Context, jam: LocalTime, kebijakan: ExistingWorkPolicy, setelah: LocalDateTime? = null) {
         val sekarang = LocalDateTime.now(JamPengingat.jam)
-        val tujuan = waktuPengingatBerikut(sekarang, jam)
+        val tujuan = waktuPengingatBerikut(maxOf(sekarang, setelah ?: sekarang), jam)
         val kerja = OneTimeWorkRequestBuilder<PengingatSore>()
             .setInitialDelay(Duration.between(sekarang, tujuan).toMillis(), TimeUnit.MILLISECONDS)
             .setInputData(workDataOf(DATA_TANGGAL to tujuan.toLocalDate().toString()))
@@ -94,7 +94,14 @@ class PengingatSore(context: Context, params: WorkerParameters) : CoroutineWorke
             pengaturan
         }
         if (pengaturan.pengingatAktif) {
-            JadwalPengingat.jadwalkan(applicationContext, pengaturan.jamPengingat, ExistingWorkPolicy.APPEND_OR_REPLACE)
+            // Kerja yang jalan sebelum jamnya (jam HP dimundurkan) tetap menjadwalkan hari sesudah
+            // tujuannya, supaya tanggal itu tidak mendapat pengingat kedua.
+            JadwalPengingat.jadwalkan(
+                applicationContext,
+                pengaturan.jamPengingat,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                setelah = tujuan?.atTime(pengaturan.jamPengingat),
+            )
         }
         return Result.success()
     }
