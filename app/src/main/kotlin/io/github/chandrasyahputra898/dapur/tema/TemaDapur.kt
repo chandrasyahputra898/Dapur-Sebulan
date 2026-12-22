@@ -6,9 +6,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import io.github.chandrasyahputra898.dapur.R
 
 /** Warna Panduan Gaya (Desain/Panduan Gaya.png), diambil dari logo. */
 object WarnaDapur {
@@ -43,10 +45,14 @@ object WarnaDapur {
 }
 
 /**
- * Huruf Barlow (Panduan Gaya) belum disertakan karena berkasnya perlu diunduh; sampai itu,
- * huruf bawaan HP dipakai. Cukup ganti nilai ini setelah berkas Barlow ada di res/font.
+ * Huruf Barlow (Panduan Gaya), tebal 500, 600, dan 700, disertakan di res/font dari google/fonts
+ * dengan lisensi SIL Open Font License 1.1 (assets/lisensi/OFL-Barlow.txt).
  */
-private val HurufBarlow: FontFamily = FontFamily.Default
+private val HurufBarlow = FontFamily(
+    Font(R.font.barlow_medium, FontWeight.Medium),
+    Font(R.font.barlow_semibold, FontWeight.SemiBold),
+    Font(R.font.barlow_bold, FontWeight.Bold),
+)
 
 /** Gaya teks Panduan Gaya. Semua minimal 16sp, langkah resep minimal 20sp (MT-7). */
 object HurufDapur {
