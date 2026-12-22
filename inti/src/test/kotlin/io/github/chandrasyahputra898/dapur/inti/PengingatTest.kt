@@ -29,6 +29,29 @@ class PengingatTest {
     }
 
     @Test
+    fun `T-BY-11 mulai 1 Februari, Sisa gratis 3 hari belum ada pada 18 Februari dan muncul pada 19 Februari`() {
+        fun tampil(tanggal: LocalDate) = tampilSisaGratis(mulai, tanggal, tanggal)
+        assertFalse(tampil(LocalDate.of(2027, 2, 18)))
+        assertTrue(tampil(LocalDate.of(2027, 2, 19)))
+        assertTrue(tampil(LocalDate.of(2027, 2, 21)))
+        // Setelah habis, baris sisa diganti penawaran (PRD 6.2), jadi tidak tampil lagi.
+        assertFalse(tampil(LocalDate.of(2027, 2, 22)))
+        // Tanggal HP dimundurkan setelah dibuka 19 Februari: barisnya tetap ada (BY-2).
+        assertTrue(tampilSisaGratis(mulai, LocalDate.of(2027, 2, 19), LocalDate.of(2027, 2, 10)))
+    }
+
+    @Test
+    fun `BY-1 sisa hari gratis menghitung hari pertama dan tidak pernah di bawah nol`() {
+        assertEquals(21, sisaHariGratis(mulai, mulai, mulai))
+        assertEquals(3, sisaHariGratis(mulai, mulai, LocalDate.of(2027, 2, 19)))
+        assertEquals(1, sisaHariGratis(mulai, mulai, LocalDate.of(2027, 2, 21)))
+        assertEquals(0, sisaHariGratis(mulai, mulai, LocalDate.of(2027, 2, 22)))
+        assertEquals(0, sisaHariGratis(mulai, mulai, LocalDate.of(2027, 6, 1)))
+        // BY-2: yang dipakai tanggal terakhir dibuka kalau tanggal HP lebih awal.
+        assertEquals(0, sisaHariGratis(mulai, LocalDate.of(2027, 2, 22), LocalDate.of(2027, 2, 5)))
+    }
+
+    @Test
     fun `PG-3 pengingat berikutnya pukul 15, hari ini kalau belum lewat, kalau sudah besok`() {
         assertEquals(LocalDateTime.of(2027, 2, 10, 15, 0), waktuPengingatBerikut(LocalDateTime.of(2027, 2, 10, 9, 30), jam15))
         assertEquals(LocalDateTime.of(2027, 2, 10, 15, 0), waktuPengingatBerikut(LocalDateTime.of(2027, 2, 10, 14, 59, 59), jam15))

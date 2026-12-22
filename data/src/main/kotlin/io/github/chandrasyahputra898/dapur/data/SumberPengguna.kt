@@ -82,6 +82,9 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
 
     suspend fun masaGratis(): MasaGratis? = dao.masaGratis()?.let { MasaGratis(it.tanggalMulai, it.tanggalTerakhirDibuka) }
 
+    /** BY-2: aplikasi dibuka pada [tanggal]; tanggal terakhir dibuka hanya maju. Tanpa masa gratis, tidak ada yang diubah. */
+    suspend fun catatDibuka(tanggal: LocalDate): Unit = TODO()
+
     suspend fun simpanMasaGratis(masaGratis: MasaGratis) =
         dao.simpan(MasaGratisEntitas(tanggalMulai = masaGratis.tanggalMulai, tanggalTerakhirDibuka = masaGratis.tanggalTerakhirDibuka))
 

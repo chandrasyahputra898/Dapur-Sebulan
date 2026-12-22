@@ -14,6 +14,12 @@ fun masaGratisAktif(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalD
     return ChronoUnit.DAYS.between(mulai, dipakai) < AngkaTetap.HARI_GRATIS
 }
 
+/** BY-1 dan BY-2: sisa hari masa gratis, termasuk hari ini; 0 kalau sudah habis. */
+fun sisaHariGratis(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Int = TODO()
+
+/** BY-3: baris "Sisa gratis" tampil di Hari Ini mulai 3 hari sebelum habis, selama belum habis. */
+fun tampilSisaGratis(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Boolean = TODO()
+
 /** PG-3: pengingat berikutnya pada [jam], hari ini kalau belum lewat, kalau sudah besok. */
 fun waktuPengingatBerikut(sekarang: LocalDateTime, jam: LocalTime): LocalDateTime {
     val hariIni = sekarang.toLocalDate().atTime(jam)

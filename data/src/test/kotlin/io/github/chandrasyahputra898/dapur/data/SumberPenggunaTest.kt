@@ -247,6 +247,19 @@ class SumberPenggunaTest {
     }
 
     @Test
+    fun `BY-2 tanggal terakhir dibuka hanya maju, tidak ikut mundur bersama tanggal HP`() {
+        val mulai = MasaGratis(hari, hari)
+        pakai {
+            catatDibuka(hari.plusDays(3))
+            assertEquals(null, masaGratis())
+            simpanMasaGratis(mulai)
+            catatDibuka(hari.plusDays(21))
+            catatDibuka(hari.plusDays(4))
+        }
+        assertEquals(MasaGratis(hari, hari.plusDays(21)), pakai { masaGratis() })
+    }
+
+    @Test
     fun `AT-2 hapus data ibu menyisakan masa gratis, aktivasi, dan resep yang pernah dibuka`() {
         val gratis = MasaGratis(hari, hari.plusDays(9))
         pakai {
