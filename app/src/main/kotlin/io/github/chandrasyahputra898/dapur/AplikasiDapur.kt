@@ -201,14 +201,22 @@ private fun KerangkaUtama(
     // Perubahan Pengaturan yang menyusun ulang pilihan; Hari Ini menunggunya sebelum membaca pilihan.
     val simpananPengaturan = remember { Mutex() }
     // AT-2: menunggu perubahan Pengaturan yang masih berjalan, lalu menghapus; tetap selesai walaupun
-    // layar berganti di tengah jalan.
-    val hapusSemuaData: () -> Unit = {
+    // layar berganti di tengah jalan. Selama menghapus, layar utama diganti layar pembuka supaya tidak
+    // ada isian yang diubah lagi dan disimpan sesudah datanya terhapus.
+    var menghapus by remember { mutableStateOf(false) }
+    val hapusSemuaData: () -> Unit = hapus@{
+        if (menghapus) return@hapus
+        menghapus = true
         lingkup.launch(start = CoroutineStart.UNDISPATCHED) {
             withContext(NonCancellable) { simpananPengaturan.withLock { withContext(Dispatchers.IO) { gudang.hapusSemuaData() } } }
             onDataDihapus()
         }
     }
 
+    if (menghapus) {
+        LayarPembuka()
+        return
+    }
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
     if (selera) {
