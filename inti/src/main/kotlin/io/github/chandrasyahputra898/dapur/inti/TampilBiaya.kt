@@ -29,3 +29,6 @@ fun tulisRupiah(nilai: Int): String = "Rp" + nilai.toString().reversed().chunked
  */
 fun DaftarHarga.denganHargaIbu(hargaIbu: Map<BahanId, Int>): DaftarHarga =
     DaftarHarga(harga + hargaIbu.mapValues { (_, nilai) -> Harga(bawah = nilai, atas = nilai) })
+
+/** HG-3: harga yang dibetulkan ibu harus Rp100 sampai Rp1.000.000 per satuan pasar. */
+fun hargaIbuSah(rupiah: Int): Boolean = TODO()

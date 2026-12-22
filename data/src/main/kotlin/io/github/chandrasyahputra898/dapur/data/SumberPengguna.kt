@@ -143,6 +143,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     /** BA-3: centang "Dijual hari ini", hanya untuk [tanggal]. */
     suspend fun ubahDijual(tanggal: LocalDate, bahan: BahanId, dijual: Boolean) = dao.ubahDijual(tanggal, bahan.nilai, dijual)
 
+    /** HG-2: satu angka per satuan pasar untuk [bahan], dipakai sebagai harga bawah dan atas. Di luar HG-3 ditolak. */
+    suspend fun simpanHargaIbu(bahan: BahanId, harga: Int, tanggal: LocalDate): Unit = TODO()
+
+    /** HG-4: Kembali ke harga awal. */
+    suspend fun hapusHargaIbu(bahan: BahanId): Unit = TODO()
+
     suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> =
         konten.idBahan().let { ada -> dao.hargaIbu().filter { it.bahanId in ada }.associate { BahanId(it.bahanId) to it.harga } }
 
