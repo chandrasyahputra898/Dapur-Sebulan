@@ -121,4 +121,11 @@
     <string name="lihat_menu_cocok">Lihat menu yang cocok</string>
     <!-- 23-Menu-Pakai-Bahan -->
     <string name="pakai_di_rumah">Pakai %s di rumah</string>
+    <!-- 24-Pilih-Tidak-Doyan, 25-Ditandai -->
+    <string name="tidak_doyan">Tidak doyan</string>
+    <string name="mana_tidak_doyan">Mana yang tidak doyan?</string>
+    <string name="pilih_satu_tidak_doyan">Pilih satu. Masakan itu tidak akan muncul lagi.</string>
+    <string name="tidak_jadi">Tidak jadi</string>
+    <string name="tidak_muncul_lagi">%s tidak akan muncul lagi.</string>
+    <string name="batalkan">Batalkan</string>
 </resources>

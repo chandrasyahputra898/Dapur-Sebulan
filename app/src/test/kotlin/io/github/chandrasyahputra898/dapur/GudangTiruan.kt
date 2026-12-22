@@ -8,6 +8,7 @@ import io.github.chandrasyahputra898.dapur.inti.Biaya
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
+import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import java.time.LocalDate
@@ -60,4 +61,6 @@ internal class GudangTiruan(
         fun ubah(s: Set<BahanId>) = if (dicentang) s + bahan else s - bahan
         tersedia = if (diRumah) tersedia.copy(diRumah = ubah(tersedia.diRumah)) else tersedia.copy(dijual = ubah(tersedia.dijual))
     }
+
+    override suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean) = hasil
 }

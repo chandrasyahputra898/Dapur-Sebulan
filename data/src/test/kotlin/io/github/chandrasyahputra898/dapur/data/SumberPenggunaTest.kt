@@ -162,4 +162,16 @@ class SumberPenggunaTest {
 
         assertEquals(setOf(MasakanId("L1")), pakai { laukTampil(hari, konten) })
     }
+
+    @Test
+    fun `SK-1 dan T-SK-2 masakan ditandai tidak doyan lalu dibatalkan`() {
+        pakai { ubahTidakDoyan(MasakanId("L1"), tandai = true) }
+        pakai { ubahTidakDoyan(MasakanId("S1"), tandai = true) }
+        // Ditandai dua kali tetap satu tanda.
+        pakai { ubahTidakDoyan(MasakanId("L1"), tandai = true) }
+        assertEquals(TidakDoyan(setOf(MasakanId("L1"), MasakanId("S1")), emptySet()), pakai { tidakDoyan(konten) })
+
+        pakai { ubahTidakDoyan(MasakanId("L1"), tandai = false) }
+        assertEquals(TidakDoyan(setOf(MasakanId("S1")), emptySet()), pakai { tidakDoyan(konten) })
+    }
 }

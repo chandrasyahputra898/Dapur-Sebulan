@@ -80,6 +80,9 @@ interface GudangDapur {
 
     /** Mencentang atau melepas [bahan] di bagian di rumah atau dijual hari ini (BA-1). */
     suspend fun ubahTersedia(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, diRumah: Boolean, dicentang: Boolean)
+
+    /** SK-1 dan SK-3: menandai atau membatalkan tidak doyan pada [masakan], lalu pilihan [tanggal] disusun ulang. */
+    suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -181,6 +184,8 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         pengguna { it.ubahCentang(tanggal, bahan, dicentang) }
 
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
+
+    override suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan = TODO()
 
     override suspend fun ubahTersedia(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) = pengguna { p ->
         if (diRumah) p.ubahDiRumah(tanggal, bahan, dicentang) else p.ubahDijual(tanggal, bahan, dicentang)

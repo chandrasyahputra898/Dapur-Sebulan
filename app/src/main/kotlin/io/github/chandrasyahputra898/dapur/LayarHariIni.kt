@@ -634,3 +634,6 @@ private fun bacaFoto(context: Context, berkas: String, sisiPx: Int): ImageBitmap
 }.getOrNull()
 
 internal fun KontenBawaan.nama(id: MasakanId): String = konten.masakan.first { it.id == id }.nama
+
+/** Tanda setiap masakan di lembar Mana yang tidak doyan, untuk tes. */
+internal const val TAG_PILIH_TIDAK_DOYAN = "pilih_tidak_doyan"

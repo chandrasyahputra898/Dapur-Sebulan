@@ -108,6 +108,9 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         return TidakDoyan(masakan.map { MasakanId(it.refId) }.toSet(), bahan.map { BahanId(it.refId) }.toSet())
     }
 
+    /** SK-1: menandai atau membatalkan tanda tidak doyan pada satu masakan. */
+    suspend fun ubahTidakDoyan(masakan: MasakanId, tandai: Boolean): Unit = TODO()
+
     /**
      * Centang Ada Bahan Apa untuk [tanggal]. Dijual hanya berlaku di tanggalnya (BA-3). Di rumah
      * berlaku sejak dicentang, kecuali bahannya dipakai menu yang dimasak dari hari dicentang sampai
