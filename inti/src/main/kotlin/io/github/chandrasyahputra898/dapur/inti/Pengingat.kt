@@ -9,16 +9,18 @@ import java.time.temporal.ChronoUnit
  * BY-1 dan BY-2: masa gratis aktif selama [AngkaTetap.HARI_GRATIS] hari kalender termasuk hari
  * pertama. Kalau tanggal HP dimundurkan sebelum [terakhirDibuka], yang dipakai tanggal terakhir itu.
  */
-fun masaGratisAktif(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Boolean {
-    val dipakai = maxOf(hariIni, terakhirDibuka)
-    return ChronoUnit.DAYS.between(mulai, dipakai) < AngkaTetap.HARI_GRATIS
-}
+fun masaGratisAktif(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Boolean =
+    sisaHariGratis(mulai, terakhirDibuka, hariIni) > 0
 
 /** BY-1 dan BY-2: sisa hari masa gratis, termasuk hari ini; 0 kalau sudah habis. */
-fun sisaHariGratis(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Int = TODO()
+fun sisaHariGratis(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Int {
+    val dipakai = maxOf(hariIni, terakhirDibuka)
+    return (AngkaTetap.HARI_GRATIS - ChronoUnit.DAYS.between(mulai, dipakai)).coerceIn(0, AngkaTetap.HARI_GRATIS).toInt()
+}
 
 /** BY-3: baris "Sisa gratis" tampil di Hari Ini mulai 3 hari sebelum habis, selama belum habis. */
-fun tampilSisaGratis(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Boolean = TODO()
+fun tampilSisaGratis(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Boolean =
+    sisaHariGratis(mulai, terakhirDibuka, hariIni) in 1..AngkaTetap.HARI_SISA_GRATIS_TAMPIL
 
 /** PG-3: pengingat berikutnya pada [jam], hari ini kalau belum lewat, kalau sudah besok. */
 fun waktuPengingatBerikut(sekarang: LocalDateTime, jam: LocalTime): LocalDateTime {

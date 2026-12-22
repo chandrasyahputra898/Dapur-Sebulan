@@ -45,7 +45,7 @@ interface GudangDapur {
     /** Jawaban Pertanyaan Awal (AW-2, AW-3). */
     suspend fun simpanJawaban(uangBelanja: Int, anggota: Int)
 
-    /** Hari Ini menampilkan hasil: masa gratis dimulai kalau belum (AW-5). */
+    /** Hari Ini menampilkan hasil: masa gratis dimulai kalau belum (AW-5), kalau sudah tanggal dibuka dicatat (BY-2). */
     suspend fun catatHariIniTampil()
 
     /**
@@ -150,7 +150,14 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         val konten = SumberKonten.buka(context).use { it.muat() }
         // T-PG-2: jadwal pengingat yang hilang (misalnya dihapus sistem) dibuat lagi saat aplikasi dibuka.
         JadwalPengingat.pastikan(context)
-        return DataAwal(konten, pengguna { it.pengaturan() })
+        return DataAwal(
+            konten,
+            pengguna {
+                // BY-2: setiap aplikasi dibuka, tanggal terakhir dibuka dimajukan.
+                it.catatDibuka(hariIni())
+                it.pengaturan()
+            },
+        )
     }
 
     override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = pengguna {
@@ -181,9 +188,12 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     }
 
     override suspend fun catatHariIniTampil() = pengguna {
+        val tanggal = hariIni()
         if (it.masaGratis() == null) {
-            val tanggal = hariIni()
             it.simpanMasaGratis(MasaGratis(tanggalMulai = tanggal, tanggalTerakhirDibuka = tanggal))
+        } else {
+            // BY-2: aplikasi yang lama di latar belakang juga tercatat dibuka saat Hari Ini tampil lagi.
+            it.catatDibuka(tanggal)
         }
     }
 

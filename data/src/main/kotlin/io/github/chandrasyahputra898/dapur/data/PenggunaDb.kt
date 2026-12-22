@@ -217,6 +217,10 @@ internal abstract class PenggunaDao {
     @Upsert
     abstract suspend fun simpan(masaGratis: MasaGratisEntitas)
 
+    /** BY-2: hanya memajukan tanggal terakhir dibuka, satu pernyataan supaya tidak berebut dengan penulis lain. */
+    @Query("UPDATE masa_gratis SET tanggal_terakhir_dibuka = :tanggal WHERE id = $BARIS_TUNGGAL AND tanggal_terakhir_dibuka < :tanggal")
+    abstract suspend fun catatDibuka(tanggal: LocalDate)
+
     @Query("SELECT * FROM pilihan_hari WHERE tanggal = :tanggal ORDER BY urutan")
     abstract suspend fun pilihanHari(tanggal: LocalDate): List<PilihanHariEntitas>
 

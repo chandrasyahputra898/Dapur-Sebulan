@@ -13,6 +13,9 @@ object AngkaTetap {
     /** BY-1: lama masa gratis dalam hari kalender, termasuk hari pertama. */
     const val HARI_GRATIS: Long = 21
 
+    /** BY-3: baris "Sisa gratis" tampil kalau sisa masa gratis paling banyak sekian hari. */
+    const val HARI_SISA_GRATIS_TAMPIL: Int = 3
+
     /** Takaran gram dan ml di Detail Resep dibulatkan ke kelipatan ini (RS-2). */
     const val KELIPATAN_TAKARAN_RESEP: Int = 5
 
