@@ -68,4 +68,8 @@ internal class GudangTiruan(
     override suspend fun tidakDoyan(konten: KontenBawaan) = TidakDoyan()
 
     override suspend fun tandaiBahanTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, tandai: Boolean) = Unit
+
+    override suspend fun hargaIbu(konten: KontenBawaan) = emptyMap<BahanId, Int>()
+
+    override suspend fun ubahHargaIbu(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, harga: Int?) = Unit
 }

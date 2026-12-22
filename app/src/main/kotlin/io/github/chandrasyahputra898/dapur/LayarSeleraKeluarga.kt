@@ -256,3 +256,6 @@ internal fun IsiPengaturan(konten: KontenBawaan, gudang: GudangDapur, bukaSelera
 
 /** Tanda setiap tombol pilihan bahan di Selera Keluarga, untuk tes. */
 internal const val TAG_BAHAN_TIDAK_DOYAN = "bahan_tidak_doyan"
+
+/** Tanda setiap baris bahan di Harga Bahan, untuk tes. */
+internal const val TAG_BARIS_HARGA = "baris_harga"

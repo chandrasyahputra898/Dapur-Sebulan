@@ -128,6 +128,18 @@
     <string name="tidak_jadi">Tidak jadi</string>
     <string name="tidak_muncul_lagi">%s tidak akan muncul lagi.</string>
     <string name="batalkan">Batalkan</string>
+    <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
+    <string name="harga_bahan">Harga bahan</string>
+    <string name="harga_wilayah">Jabodetabek, %1$s</string>
+    <string name="harga_bahan_keterangan">Perkiraan harga Jabodetabek, diperbarui %1$s. Betulkan yang beda saja, nanti kami ingat.</string>
+    <string name="per_satuan">per %1$s</string>
+    <string name="harga_dari_ibu">Harga dari Ibu</string>
+    <string name="judul_harga">Harga %1$s</string>
+    <string name="perkiraan_kami">Perkiraan kami %1$s per %2$s.</string>
+    <string name="harga_di_tempat_ibu">Harga di tempat Ibu, per %1$s</string>
+    <string name="simpan_harga">Simpan harga</string>
+    <string name="kembali_harga_awal">Kembali ke harga awal</string>
+    <string name="betulkan_harga">Betulkan harga %1$s</string>
     <!-- 26-Selera-Keluarga -->
     <string name="selera_keluarga">Selera keluarga</string>
     <string name="selera_keterangan">Yang ditandai di sini tidak akan muncul di pilihan menu.</string>

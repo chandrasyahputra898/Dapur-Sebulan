@@ -14,6 +14,7 @@ import io.github.chandrasyahputra898.dapur.inti.KelompokBahan
 import io.github.chandrasyahputra898.dapur.inti.Konten
 import io.github.chandrasyahputra898.dapur.inti.Masakan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import java.time.LocalDate
 import java.util.Locale
 
 /**
@@ -25,6 +26,8 @@ data class KontenBawaan(
     val harga: DaftarHarga,
     val foto: Map<MasakanId, String>,
     val info: Map<MasakanId, InfoMasakan>,
+    /** Tanggal data harga awal terbaru, untuk "diperbarui [bulan tahun]" (HG-5); null kalau belum ada harga. */
+    val tanggalHarga: LocalDate? = null,
 )
 
 /** Keterangan masakan untuk tampilan: lama memasak dan tingkat pedas 0 sampai 3 (PRD 7.1). */

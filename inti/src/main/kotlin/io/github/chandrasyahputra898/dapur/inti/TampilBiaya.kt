@@ -32,3 +32,6 @@ fun DaftarHarga.denganHargaIbu(hargaIbu: Map<BahanId, Int>): DaftarHarga =
 
 /** HG-3: harga yang dibetulkan ibu harus Rp100 sampai Rp1.000.000 per satuan pasar. */
 fun hargaIbuSah(rupiah: Int): Boolean = rupiah in AngkaTetap.HARGA_IBU_MIN..AngkaTetap.HARGA_IBU_MAKS
+
+/** "Desember 2026": bulan dan tahun data harga (HG-5), tanpa bergantung pada locale ponsel. */
+fun tulisBulanTahun(tanggal: java.time.LocalDate): String = TODO()
