@@ -67,6 +67,8 @@ abstract class JelajahSemuaLayar {
             periksa("Hari Ini")
             aturan.onAllNodesWithTag(TAG_KARTU_MENU)[0].performClick()
             aturan.tungguTampil(judul(R.string.menu_pilihan_ibu))
+            // Bahan dan perkiraan belanja dihitung sesudah layar tampil; tunggu supaya ikut diperiksa.
+            aturan.tungguTampil(hasTestTag(TAG_PERKIRAAN))
             periksa("Detail Menu")
             klik(R.string.masak_ini)
             aturan.tungguTampil(judul(R.string.daftar_belanja))
