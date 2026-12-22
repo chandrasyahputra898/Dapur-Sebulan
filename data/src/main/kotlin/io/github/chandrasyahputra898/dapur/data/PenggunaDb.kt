@@ -261,6 +261,9 @@ internal abstract class PenggunaDao {
     @Query("SELECT * FROM simpanan ORDER BY id DESC")
     abstract suspend fun simpanan(): List<SimpananEntitas>
 
+    @Query("DELETE FROM simpanan WHERE id = :id")
+    abstract suspend fun hapusSimpanan(id: Long)
+
     @Upsert
     abstract suspend fun simpanHargaIbu(harga: HargaIbuEntitas)
 

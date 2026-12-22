@@ -167,10 +167,13 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     suspend fun simpanan(): List<Simpanan> = dao.simpanan().map { Simpanan(it.id, it.tautan, it.judul, it.dibuatPada) }
 
     /** SM-5: hapus satu simpanan. */
-    suspend fun hapusSimpanan(id: Long): Unit = TODO()
+    suspend fun hapusSimpanan(id: Long) = dao.hapusSimpanan(id)
 
     /** SM-5: Batalkan hapus; simpanan kembali dengan id yang sama, jadi urutannya tetap. */
-    suspend fun pulihkanSimpanan(simpanan: Simpanan): Unit = TODO()
+    suspend fun pulihkanSimpanan(simpanan: Simpanan) {
+        // Kalau tautan yang sama sudah disimpan lagi selama itu, yang baru dibiarkan (IGNORE).
+        dao.simpanSimpanan(SimpananEntitas(simpanan.id, simpanan.tautan, simpanan.judul, simpanan.dibuatPada))
+    }
 
     /** RS-4: resep [masakan] pernah dibuka. */
     suspend fun catatResepDibuka(masakan: MasakanId) = dao.catatResepDibuka(ResepDibukaEntitas(masakan.nilai))
