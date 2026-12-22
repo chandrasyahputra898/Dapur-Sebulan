@@ -349,8 +349,9 @@ private fun KerangkaUtama(
 private fun KabarDapur(kabar: SnackbarHostState, modifier: Modifier = Modifier) {
     SnackbarHost(kabar, modifier = modifier) { data ->
         Snackbar(
-            containerColor = WarnaDapur.ArangLogo,
-            contentColor = WarnaDapur.Putih,
+            // Kabar singkat sama gelapnya di kedua mode, supaya Batalkan kuning tetap terbaca.
+            containerColor = WarnaDapur.ArangTetap,
+            contentColor = WarnaDapur.PutihTetap,
             shape = RoundedCornerShape(16.dp),
             action = data.visuals.actionLabel?.let { label ->
                 {

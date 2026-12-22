@@ -127,7 +127,7 @@ fun LayarPertanyaanAwal(onSelesai: (uangBelanja: Int, anggota: Int) -> Unit) {
                 }
             },
             shape = SUDUT,
-            colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+            colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.PutihTetap),
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)

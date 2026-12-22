@@ -360,7 +360,7 @@ internal fun LembarUbahUang(uangSekarang: Int, onTutup: () -> Unit, onSimpan: (I
                     }
                 },
                 shape = SUDUT,
-                colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+                colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.PutihTetap),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) {
                 Text(text = stringResource(R.string.simpan), style = HurufDapur.tombol)
@@ -504,7 +504,7 @@ private fun SemuaTidakDoyan(habis: HasilPilihan.Habis, bukaSeleraKeluarga: () ->
         Button(
             onClick = bukaSeleraKeluarga,
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+            colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.PutihTetap),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Text(text = stringResource(R.string.buka_selera_keluarga), style = HurufDapur.tombol)
@@ -602,7 +602,7 @@ private fun KartuMenu(pilihan: Pilihan, konten: KontenBawaan, diRumah: Set<Bahan
                     Text(
                         text = stringResource(R.string.paling_hemat),
                         style = HurufDapur.keterangan.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
-                        color = WarnaDapur.ArangLogo,
+                        color = WarnaDapur.ArangTetap,
                         modifier = Modifier
                             .background(WarnaDapur.KuningLogo, RoundedCornerShape(8.dp))
                             .padding(horizontal = 9.dp, vertical = 2.dp),

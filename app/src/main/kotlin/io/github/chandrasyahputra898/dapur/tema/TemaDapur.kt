@@ -1,9 +1,16 @@
 package io.github.chandrasyahputra898.dapur.tema
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -12,45 +19,93 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.chandrasyahputra898.dapur.R
 
-/** Warna Panduan Gaya (Desain/Panduan Gaya.png), diambil dari logo. */
+/**
+ * Warna yang ikut mode terang dan gelap (GL). Mode terang dari Panduan Gaya (Desain/Panduan Gaya.png),
+ * mode gelap dari layar 63-Gelap-Hari-Ini, 64-Gelap-Belanja, dan 65-Gelap-Resep.
+ */
+@Immutable
+data class PaletDapur(
+    /** Tulisan. Arang logo di mode terang. */
+    val teks: Color,
+    val teksRedup: Color,
+    /** Tautan, peringatan, tab terpilih. Cokelat tepi panci di mode terang. */
+    val aksen: Color,
+    /** Tulisan hijau. */
+    val hijauTeks: Color,
+    val latarLayar: Color,
+    /** Kartu dan lembar. Putih di mode terang. */
+    val kartu: Color,
+    /** Latar bagian. Krem logo di mode terang. */
+    val latarBagian: Color,
+    val garisTegas: Color,
+    val garisLembut: Color,
+    /** Tepi tombol pilihan yang belum dipilih. */
+    val garisPilihan: Color,
+    val latarTerpilih: Color,
+    val latarHijauTerpilih: Color,
+    /** Latar kotak peringatan lembut, misalnya uang belanja kurang. */
+    val latarPeringatan: Color,
+) {
+    companion object {
+        val Terang = PaletDapur(
+            teks = Color(0xFF2F3238),
+            teksRedup = Color(0xFF5F5A52),
+            aksen = Color(0xFF963F21),
+            hijauTeks = Color(0xFF20512F),
+            latarLayar = Color(0xFFFAF9F5),
+            kartu = Color(0xFFFFFFFF),
+            latarBagian = Color(0xFFF5EFE3),
+            garisTegas = Color(0xFF8B8276),
+            garisLembut = Color(0xFFEADBC6),
+            garisPilihan = Color(0xFFDEBC99),
+            latarTerpilih = Color(0xFFFBE6D6),
+            latarHijauTerpilih = Color(0xFFE4F1E2),
+            latarPeringatan = Color(0xFFFDF0D3),
+        )
+
+        val Gelap = Terang
+    }
+}
+
+/** Palet yang sedang dipakai; diisi [TemaDapur]. */
+val LocalPaletDapur = staticCompositionLocalOf { PaletDapur.Terang }
+
+/**
+ * Warna Panduan Gaya, diambil dari logo. Warna logo dan warna "tetap" sama di kedua mode; yang lain
+ * dibaca dari [LocalPaletDapur], jadi namanya mengikuti mode terang.
+ */
 object WarnaDapur {
-    /** Tombol utama. Tetap merah logo. */
+    /** Tombol utama. Tetap merah logo di kedua mode. */
     val MerahLogo = Color(0xFFD94A1E)
 
     /** Terpilih, menyala. */
     val HijauLogo = Color(0xFF2B8A3E)
 
-    /** Koin, Paling hemat. */
+    /** Koin, Paling hemat, nomor langkah. */
     val KuningLogo = Color(0xFFF5A623)
 
-    /** Tulisan. */
-    val ArangLogo = Color(0xFF2F3238)
-
-    /** Tautan, peringatan, tab terpilih. */
-    val CokelatTepiPanci = Color(0xFF963F21)
-
-    /** Tulisan hijau. */
-    val HijauSebulan = Color(0xFF20512F)
-
-    /** Latar bagian. */
-    val KremLogo = Color(0xFFF5EFE3)
-
-    val LatarLayar = Color(0xFFFAF9F5)
-    val Putih = Color(0xFFFFFFFF)
-    val TeksRedup = Color(0xFF5F5A52)
-    val GarisTegas = Color(0xFF8B8276)
-    val GarisLembut = Color(0xFFEADBC6)
-
-    /** Latar kotak peringatan lembut, misalnya uang belanja kurang. */
-    val KuningLembut = Color(0xFFFDF0D3)
-
-    /** Tombol di kabar singkat gelap, misalnya Batalkan (25-Ditandai). */
+    /** Tombol di kabar singkat, misalnya Batalkan (25-Ditandai). */
     val KuningTerang = Color(0xFFFFC76B)
 
-    /** Tepi tombol pilihan yang belum dipilih. */
-    val GarisPilihan = Color(0xFFDEBC99)
-    val LatarTerpilih = Color(0xFFFBE6D6)
-    val LatarHijauTerpilih = Color(0xFFE4F1E2)
+    /** Tulisan di atas merah logo dan ibu jari sakelar. */
+    val PutihTetap = Color(0xFFFFFFFF)
+
+    /** Tulisan di atas kuning logo dan latar kabar singkat. */
+    val ArangTetap = Color(0xFF2F3238)
+
+    val ArangLogo: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.teks
+    val TeksRedup: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.teksRedup
+    val CokelatTepiPanci: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.aksen
+    val HijauSebulan: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.hijauTeks
+    val LatarLayar: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.latarLayar
+    val Putih: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.kartu
+    val KremLogo: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.latarBagian
+    val GarisTegas: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.garisTegas
+    val GarisLembut: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.garisLembut
+    val GarisPilihan: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.garisPilihan
+    val LatarTerpilih: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.latarTerpilih
+    val LatarHijauTerpilih: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.latarHijauTerpilih
+    val KuningLembut: Color @Composable @ReadOnlyComposable get() = LocalPaletDapur.current.latarPeringatan
 }
 
 /**
@@ -100,58 +155,70 @@ fun tipografiDapur(): Typography = with(HurufDapur) {
 /** Pasangan warna teks dan latarnya. Teks besar (minimal 18sp, atau 14sp tebal) cukup 3:1 (MT-7). */
 data class PasanganKontras(val nama: String, val teks: Color, val latar: Color, val teksBesar: Boolean)
 
-/** Setiap pasangan teks dan latar yang dipakai tampilan, diperiksa tesnya terhadap MT-7. */
-fun pasanganKontras(): List<PasanganKontras> = with(WarnaDapur) {
+/** Setiap pasangan teks dan latar yang dipakai tampilan dengan [palet], diperiksa tesnya terhadap MT-7. */
+fun pasanganKontras(palet: PaletDapur = PaletDapur.Terang): List<PasanganKontras> = with(palet) {
+    val merah = WarnaDapur.MerahLogo
+    val kuning = WarnaDapur.KuningLogo
+    val putihTetap = WarnaDapur.PutihTetap
+    val arangTetap = WarnaDapur.ArangTetap
     listOf(
-        PasanganKontras("tombol utama", Putih, MerahLogo, teksBesar = true),
-        PasanganKontras("teks di latar layar", ArangLogo, LatarLayar, teksBesar = false),
-        PasanganKontras("teks di kartu", ArangLogo, Putih, teksBesar = false),
-        PasanganKontras("teks di latar krem", ArangLogo, KremLogo, teksBesar = false),
-        PasanganKontras("teks redup di latar layar", TeksRedup, LatarLayar, teksBesar = false),
-        PasanganKontras("teks redup di kartu", TeksRedup, Putih, teksBesar = false),
-        PasanganKontras("teks redup di latar krem", TeksRedup, KremLogo, teksBesar = false),
-        PasanganKontras("Sudah ada di latar krem", HijauSebulan, KremLogo, teksBesar = false),
-        PasanganKontras("tab terpilih", CokelatTepiPanci, LatarTerpilih, teksBesar = false),
-        PasanganKontras("tab biasa", TeksRedup, Putih, teksBesar = false),
-        PasanganKontras("tautan", CokelatTepiPanci, Putih, teksBesar = false),
-        PasanganKontras("Paling hemat", ArangLogo, KuningLogo, teksBesar = false),
-        PasanganKontras("pilihan terpilih", HijauSebulan, LatarHijauTerpilih, teksBesar = false),
-        PasanganKontras("pesan isian salah", CokelatTepiPanci, LatarLayar, teksBesar = false),
-        PasanganKontras("kotak uang kurang", ArangLogo, KuningLembut, teksBesar = false),
-        PasanganKontras("kabar singkat", Putih, ArangLogo, teksBesar = false),
-        PasanganKontras("Batalkan di kabar singkat", KuningTerang, ArangLogo, teksBesar = false),
-        PasanganKontras("tombol Pilih menu ini", CokelatTepiPanci, LatarTerpilih, teksBesar = false),
+        PasanganKontras("tombol utama", putihTetap, merah, teksBesar = true),
+        PasanganKontras("teks di latar layar", teks, latarLayar, teksBesar = false),
+        PasanganKontras("teks di kartu", teks, kartu, teksBesar = false),
+        PasanganKontras("teks di latar krem", teks, latarBagian, teksBesar = false),
+        PasanganKontras("teks redup di latar layar", teksRedup, latarLayar, teksBesar = false),
+        PasanganKontras("teks redup di kartu", teksRedup, kartu, teksBesar = false),
+        PasanganKontras("teks redup di latar krem", teksRedup, latarBagian, teksBesar = false),
+        PasanganKontras("Sudah ada di latar krem", hijauTeks, latarBagian, teksBesar = false),
+        PasanganKontras("tab terpilih", aksen, latarTerpilih, teksBesar = false),
+        PasanganKontras("tab biasa", teksRedup, kartu, teksBesar = false),
+        PasanganKontras("tautan", aksen, kartu, teksBesar = false),
+        PasanganKontras("tautan di latar layar", aksen, latarLayar, teksBesar = false),
+        PasanganKontras("Paling hemat", arangTetap, kuning, teksBesar = false),
+        PasanganKontras("pilihan terpilih", hijauTeks, latarHijauTerpilih, teksBesar = false),
+        PasanganKontras("pesan isian salah", aksen, latarLayar, teksBesar = false),
+        PasanganKontras("kotak uang kurang", teks, latarPeringatan, teksBesar = false),
+        PasanganKontras("kabar singkat", putihTetap, arangTetap, teksBesar = false),
+        PasanganKontras("Batalkan di kabar singkat", WarnaDapur.KuningTerang, arangTetap, teksBesar = false),
+        PasanganKontras("tombol Pilih menu ini", aksen, latarTerpilih, teksBesar = false),
     )
 }
 
-private val warnaDapur = with(WarnaDapur) {
-    lightColorScheme(
-        primary = MerahLogo,
-        onPrimary = Putih,
-        primaryContainer = LatarTerpilih,
-        onPrimaryContainer = CokelatTepiPanci,
-        secondary = HijauLogo,
-        onSecondary = Putih,
-        secondaryContainer = LatarHijauTerpilih,
-        onSecondaryContainer = HijauSebulan,
-        tertiary = KuningLogo,
-        onTertiary = ArangLogo,
-        background = LatarLayar,
-        onBackground = ArangLogo,
-        surface = LatarLayar,
-        onSurface = ArangLogo,
-        surfaceVariant = KremLogo,
-        onSurfaceVariant = TeksRedup,
-        surfaceContainer = Putih,
-        outline = GarisTegas,
-        outlineVariant = GarisLembut,
-        error = CokelatTepiPanci,
-        onError = Putih,
+/** Skema Material dari [palet], supaya komponen bawaan ikut mode terang atau gelap. */
+private fun skemaWarna(palet: PaletDapur, gelap: Boolean): ColorScheme = with(palet) {
+    val dasar = if (gelap) darkColorScheme() else lightColorScheme()
+    dasar.copy(
+        primary = WarnaDapur.MerahLogo,
+        onPrimary = WarnaDapur.PutihTetap,
+        primaryContainer = latarTerpilih,
+        onPrimaryContainer = aksen,
+        secondary = WarnaDapur.HijauLogo,
+        onSecondary = WarnaDapur.PutihTetap,
+        secondaryContainer = latarHijauTerpilih,
+        onSecondaryContainer = hijauTeks,
+        tertiary = WarnaDapur.KuningLogo,
+        onTertiary = WarnaDapur.ArangTetap,
+        background = latarLayar,
+        onBackground = teks,
+        surface = latarLayar,
+        onSurface = teks,
+        surfaceVariant = latarBagian,
+        onSurfaceVariant = teksRedup,
+        surfaceContainer = kartu,
+        surfaceContainerLow = kartu,
+        surfaceContainerHigh = kartu,
+        outline = garisTegas,
+        outlineVariant = garisLembut,
+        error = aksen,
+        onError = WarnaDapur.PutihTetap,
     )
 }
 
-/** Tema aplikasi: warna dan huruf Panduan Gaya. */
+/** Tema aplikasi: warna dan huruf Panduan Gaya, mengikuti mode gelap HP (GL). */
 @Composable
-fun TemaDapur(isi: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = warnaDapur, typography = tipografiDapur(), content = isi)
+fun TemaDapur(gelap: Boolean = isSystemInDarkTheme(), isi: @Composable () -> Unit) {
+    val palet = if (gelap) PaletDapur.Gelap else PaletDapur.Terang
+    CompositionLocalProvider(LocalPaletDapur provides palet) {
+        MaterialTheme(colorScheme = skemaWarna(palet, gelap), typography = tipografiDapur(), content = isi)
+    }
 }

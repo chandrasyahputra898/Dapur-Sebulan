@@ -295,7 +295,7 @@ internal fun LembarBetulkanHarga(
                     }
                 },
                 shape = SUDUT,
-                colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+                colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.PutihTetap),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) {
                 Text(text = stringResource(R.string.simpan_harga), style = HurufDapur.tombol)

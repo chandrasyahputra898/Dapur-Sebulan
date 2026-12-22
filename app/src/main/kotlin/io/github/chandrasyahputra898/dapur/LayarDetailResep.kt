@@ -255,7 +255,7 @@ private fun BagianLangkah(langkah: List<String>) {
         langkah.forEachIndexed { i, isi ->
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(modifier = Modifier.size(40.dp).background(WarnaDapur.KuningLogo, CircleShape), contentAlignment = Alignment.Center) {
-                    Text(text = "${i + 1}", style = HurufDapur.tombol.copy(fontSize = 21.sp), color = WarnaDapur.ArangLogo)
+                    Text(text = "${i + 1}", style = HurufDapur.tombol.copy(fontSize = 21.sp), color = WarnaDapur.ArangTetap)
                 }
                 Text(
                     text = isi,

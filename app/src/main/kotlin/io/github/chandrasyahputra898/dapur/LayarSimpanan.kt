@@ -210,7 +210,7 @@ private fun LangkahCaraSimpan() {
         langkah.forEachIndexed { i, isi ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(modifier = Modifier.size(36.dp).background(WarnaDapur.KuningLogo, CircleShape), contentAlignment = Alignment.Center) {
-                    Text(text = "${i + 1}", style = HurufDapur.tombol.copy(fontSize = 19.sp), color = WarnaDapur.ArangLogo)
+                    Text(text = "${i + 1}", style = HurufDapur.tombol.copy(fontSize = 19.sp), color = WarnaDapur.ArangTetap)
                 }
                 Text(text = isi, style = HurufDapur.isi.copy(fontSize = 18.sp, lineHeight = 24.sp), color = WarnaDapur.ArangLogo, modifier = Modifier.weight(1f))
             }

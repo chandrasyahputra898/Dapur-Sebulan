@@ -152,10 +152,10 @@ internal fun BagianPengingat(gudang: GudangDapur, izinDitolak: Boolean, ubahIzin
                 checked = aktif,
                 onCheckedChange = null,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = WarnaDapur.Putih,
+                    checkedThumbColor = WarnaDapur.PutihTetap,
                     checkedTrackColor = WarnaDapur.HijauLogo,
                     checkedBorderColor = WarnaDapur.HijauLogo,
-                    uncheckedThumbColor = WarnaDapur.Putih,
+                    uncheckedThumbColor = WarnaDapur.PutihTetap,
                     uncheckedTrackColor = WarnaDapur.GarisTegas,
                     uncheckedBorderColor = WarnaDapur.GarisTegas,
                 ),

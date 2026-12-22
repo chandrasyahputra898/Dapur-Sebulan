@@ -172,7 +172,7 @@ internal fun TombolUtama(teks: String, ikon: Int?, onClick: () -> Unit, modifier
     Button(
         onClick = onClick,
         shape = SUDUT,
-        colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+        colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.PutihTetap),
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         if (ikon != null) {
