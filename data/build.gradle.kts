@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.android.library)
     // Room membuat kode basis data dari anotasi lewat KSP.
     alias(libs.plugins.ksp)
+    // Mengekspor skema pengguna.db ke data/schemas untuk migrasi dan tesnya nanti (PRD 7.2).
+    alias(libs.plugins.androidx.room)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
