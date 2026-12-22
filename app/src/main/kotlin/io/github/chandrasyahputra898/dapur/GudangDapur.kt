@@ -10,6 +10,7 @@ import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
+import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
@@ -68,6 +69,11 @@ interface GudangDapur {
 
     /** Ganti menu: catatan dimasak [tanggal] dihapus, pilihan hari itu tetap (HI-23). */
     suspend fun gantiMenu(tanggal: LocalDate)
+
+    /** Bahan yang sudah dicentang di daftar belanja [tanggal]; tanggal lain tidak ikut (DB-4). */
+    suspend fun centangBelanja(tanggal: LocalDate, konten: KontenBawaan): Set<BahanId>
+
+    suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean)
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -161,6 +167,12 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     }
 
     override suspend fun gantiMenu(tanggal: LocalDate) = pengguna { it.hapusMasak(tanggal) }
+
+    override suspend fun centangBelanja(tanggal: LocalDate, konten: KontenBawaan): Set<BahanId> =
+        pengguna { it.centangBelanja(tanggal, konten.konten) }
+
+    override suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean) =
+        pengguna { it.ubahCentang(tanggal, bahan, dicentang) }
 
     /** Masukan aturan dari pengguna.db untuk [tanggal]. */
     private class Masukan(

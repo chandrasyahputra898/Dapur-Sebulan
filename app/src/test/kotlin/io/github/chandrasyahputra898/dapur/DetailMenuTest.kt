@@ -3,6 +3,7 @@ package io.github.chandrasyahputra898.dapur
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -103,14 +104,20 @@ class DetailMenuTest {
             aturan.onNodeWithText(nama(id)).assertIsDisplayed()
             aturan.onAllNodesWithText(keterangan(id)).fetchSemanticsNodes().let { assertTrue("keterangan ${nama(id)}", it.isNotEmpty()) }
         }
-        aturan.onNodeWithText(konteks.resources.getQuantityString(R.plurals.belanja_untuk_orang, 4, 4)).performScrollTo().assertIsDisplayed()
+        // Rincian dimuat di luar utas utama.
+        val judulRincian = konteks.resources.getQuantityString(R.plurals.belanja_untuk_orang, 4, 4)
+        aturan.tungguTampil(hasText(judulRincian))
+        aturan.onNodeWithText(judulRincian).performScrollTo().assertIsDisplayed()
         assertEquals(rincian(p), teksDiTag(TAG_BARIS_BELANJA))
         // Perkiraan total sama dengan biaya di kartunya (HI-6).
         assertEquals(listOf(listOf(teks(R.string.perkiraan), tampilkanBiaya(p.biaya))), teksDiTag(TAG_PERKIRAAN))
     }
 
+    /** HI-22: Masak ini membuka Daftar Belanja; tombol kembalinya menuju Hari Ini yang menampilkan menunya. */
     private fun masakIni() {
         aturan.onNode(tombol(teks(R.string.masak_ini))).performClick()
+        aturan.tungguTampil(judul(R.string.daftar_belanja))
+        aturan.onNodeWithContentDescription(teks(R.string.kembali)).performClick()
         aturan.tungguTampil(judul(R.string.judul_menu_siap))
     }
 

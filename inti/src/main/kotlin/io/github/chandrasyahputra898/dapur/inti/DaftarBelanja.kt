@@ -1,9 +1,10 @@
 package io.github.chandrasyahputra898.dapur.inti
 
-/** Satu baris yang dibeli: nama bahan, takaran satuan pasar (DB-2), dan biayanya. */
+/** Satu baris yang dibeli: nama bahan, kelompoknya (DB-1), takaran satuan pasar (DB-2), dan biayanya. */
 data class BarisBelanja(
     val bahan: BahanId,
     val nama: String,
+    val kelompok: KelompokBahan,
     val takaran: String,
     val biaya: Biaya,
 )
@@ -44,7 +45,7 @@ fun susunDaftarBelanja(
         anggota = anggota,
         menu = masakan.map { id -> konten.masakan.first { it.id == id }.nama },
         barang = dipakai.mapNotNull { b ->
-            biayaBarang[b.id]?.let { BarisBelanja(b.id, b.nama, tulisTakaran(it.jumlahBeli, b.satuanPasar), it.biaya) }
+            biayaBarang[b.id]?.let { BarisBelanja(b.id, b.nama, b.kelompok, tulisTakaran(it.jumlahBeli, b.satuanPasar), it.biaya) }
         },
         sudahAda = dipakai.filter { !it.bumbuDapur && it.id in diRumah }.map { it.nama.hurufAwalKecil() },
         cekDiRumah = dipakai.filter { it.bumbuDapur }.map { it.nama.hurufAwalKecil() },

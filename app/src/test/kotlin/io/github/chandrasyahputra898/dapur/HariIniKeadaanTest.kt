@@ -12,14 +12,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
-import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.inti.Biaya
-import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
-import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
-import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import io.github.chandrasyahputra898.dapur.tema.TemaDapur
 import kotlinx.coroutines.runBlocking
@@ -28,8 +24,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.LocalTime
 
 /**
  * Keadaan Hari Ini selain LENGKAP (PRD 4.5): 12-Pilihan-Sedikit, 13-Uang-Kurang, dan
@@ -42,29 +36,6 @@ class HariIniKeadaanTest {
     val aturan = createAndroidComposeRule<ComponentActivity>()
 
     private val konten: KontenBawaan by lazy { runBlocking { SumberKonten.buka(konteks).use { it.muat() } } }
-
-    private class GudangTiruan(val konten: KontenBawaan, val uangBelanja: Int, val hasil: HasilPilihan) : GudangDapur {
-        override suspend fun muat() = DataAwal(konten, Pengaturan(uangBelanja, 4, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0)))
-
-        override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = Unit
-
-        override suspend fun catatHariIniTampil() = Unit
-
-        override suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan) = hasil
-
-        override suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan) = hasil
-
-        override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
-
-        override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu) =
-            DaftarBelanja(4, emptyList(), emptyList(), emptyList(), emptyList(), Biaya(0, 0))
-
-        override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = null
-
-        override suspend fun masakIni(tanggal: LocalDate, menu: Menu) = Unit
-
-        override suspend fun gantiMenu(tanggal: LocalDate) = Unit
-    }
 
     private fun tampilkan(uangBelanja: Int, hasil: HasilPilihan) {
         aturan.setContent { TemaDapur { AplikasiDapur(GudangTiruan(konten, uangBelanja, hasil)) } }

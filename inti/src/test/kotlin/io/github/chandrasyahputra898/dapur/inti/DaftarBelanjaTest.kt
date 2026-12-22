@@ -107,6 +107,10 @@ class DaftarBelanjaTest {
         val daftar = susun(listOf(L3, S3, P1))
 
         assertEquals(listOf("Wortel 1/2 kg", "Cabai merah 1 ons", "Tahu 1 bungkus", "Telur 4 butir"), daftar.baris())
+        assertEquals(
+            listOf(KelompokBahan.SAYUR, KelompokBahan.BUMBU_SEGAR, KelompokBahan.LAUK, KelompokBahan.LAUK),
+            daftar.barang.map { it.kelompok },
+        )
         assertEquals(listOf("Telur bumbu merah", "Sop wortel", "Tahu goreng"), daftar.menu)
         assertEquals(listOf("bawang merah", "bawang putih", "garam", "minyak"), daftar.cekDiRumah)
         assertTrue(daftar.teksKirim().startsWith("Belanja hari ini (4 orang)\nMenu: Telur bumbu merah + Sop wortel + Tahu goreng\n"))

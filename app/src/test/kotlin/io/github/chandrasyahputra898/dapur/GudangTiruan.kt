@@ -1,0 +1,53 @@
+package io.github.chandrasyahputra898.dapur
+
+import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.data.Pengaturan
+import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.Biaya
+import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
+import io.github.chandrasyahputra898.dapur.inti.HasilGanti
+import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
+import io.github.chandrasyahputra898.dapur.inti.Menu
+import io.github.chandrasyahputra898.dapur.inti.Pilihan
+import java.time.LocalDate
+import java.time.LocalTime
+
+/**
+ * Gudang tiruan untuk menguji keadaan layar yang sulit dibuat dari pengguna.db: hasil aturan,
+ * menu yang sudah dipilih, dan isi daftar belanja dimasukkan langsung. Centang disimpan di memori.
+ */
+internal class GudangTiruan(
+    private val konten: KontenBawaan,
+    private val uangBelanja: Int,
+    private val hasil: HasilPilihan,
+    private val dipilih: Pilihan? = null,
+    private val daftar: DaftarBelanja = DaftarBelanja(4, emptyList(), emptyList(), emptyList(), emptyList(), Biaya(0, 0)),
+) : GudangDapur {
+    private val centang = mutableSetOf<BahanId>()
+
+    override suspend fun muat() = DataAwal(konten, Pengaturan(uangBelanja, 4, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0)))
+
+    override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = Unit
+
+    override suspend fun catatHariIniTampil() = Unit
+
+    override suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan) = hasil
+
+    override suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan) = hasil
+
+    override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
+
+    override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu) = daftar
+
+    override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = dipilih
+
+    override suspend fun masakIni(tanggal: LocalDate, menu: Menu) = Unit
+
+    override suspend fun gantiMenu(tanggal: LocalDate) = Unit
+
+    override suspend fun centangBelanja(tanggal: LocalDate, konten: KontenBawaan): Set<BahanId> = centang.toSet()
+
+    override suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean) {
+        if (dicentang) centang += bahan else centang -= bahan
+    }
+}

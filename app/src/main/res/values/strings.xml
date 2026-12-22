@@ -63,6 +63,34 @@
     <string name="judul_menu_siap">Menunya sudah siap, Bu</string>
     <string name="perkiraan_belanja">Perkiraan belanja</string>
     <string name="ganti_menu">Ganti menu</string>
+    <!-- 04-Daftar-Belanja, 30-Belanja-Sebagian-Ada, 31-Belanja-Semua-Ada (PRD 5.5) -->
+    <string name="daftar_belanja">Daftar belanja</string>
+    <string name="buka_daftar_belanja">Buka daftar belanja</string>
+    <plurals name="untuk_orang_maju">
+        <item quantity="one">Untuk %1$d orang. %2$s.</item>
+        <item quantity="other">Untuk %1$d orang. %2$s.</item>
+    </plurals>
+    <plurals name="bahan_perlu_dibeli">
+        <item quantity="one">%d bahan perlu dibeli</item>
+        <item quantity="other">%d bahan perlu dibeli</item>
+    </plurals>
+    <plurals name="sudah_dibeli_dari">
+        <item quantity="one">%1$d dari %2$d sudah dibeli</item>
+        <item quantity="other">%1$d dari %2$d sudah dibeli</item>
+    </plurals>
+    <string name="semua_sudah_dibeli">Semua sudah dibeli</string>
+    <string name="semua_bahan_sudah_ada">Semua bahan sudah ada</string>
+    <string name="semua_ada_tinggal_masak">Semua bahan sudah ada. Tinggal masak, Bu.</string>
+    <string-array name="kelompok_bahan">
+        <item>Sayur</item>
+        <item>Bumbu segar</item>
+        <item>Lauk</item>
+        <item>Lainnya</item>
+    </string-array>
+    <string name="sudah_ada_label">Sudah ada:</string>
+    <string name="cek_di_rumah_label">Cek di rumah:</string>
+    <string name="kirim_daftar_belanja">Kirim daftar belanja</string>
+    <string name="buka_resepnya">Buka resepnya</string>
     <string name="kabar_ulang_dari_awal">Semua menu yang cukup sudah tampil. Kami ulang dari awal, ya.</string>
     <!-- Navigasi bawah (PRD 3) -->
     <string name="tab_hari_ini">Hari Ini</string>
