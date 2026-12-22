@@ -3,6 +3,7 @@ package io.github.chandrasyahputra898.dapur
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.Biaya
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
@@ -49,5 +50,14 @@ internal class GudangTiruan(
 
     override suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean) {
         if (dicentang) centang += bahan else centang -= bahan
+    }
+
+    private var tersedia = BahanTersedia()
+
+    override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = tersedia
+
+    override suspend fun ubahTersedia(tanggal: LocalDate, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) {
+        fun ubah(s: Set<BahanId>) = if (dicentang) s + bahan else s - bahan
+        tersedia = if (diRumah) tersedia.copy(diRumah = ubah(tersedia.diRumah)) else tersedia.copy(dijual = ubah(tersedia.dijual))
     }
 }

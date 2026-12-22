@@ -104,4 +104,19 @@
     <string name="judul_pengaturan">Pengaturan</string>
     <!-- Isi sementara sampai layarnya dibangun -->
     <string name="isi_tab_menyusul">Bagian ini sedang disiapkan.</string>
+    <!-- 20-Bahan-Kosong, 21-Bahan-Di-Rumah, 22-Bahan-Dijual -->
+    <string name="ada_bahan_apa">Ada bahan apa?</string>
+    <string name="bagian_di_rumah">Ada di rumah</string>
+    <string name="bagian_dijual">Dijual hari ini</string>
+    <string name="belum_ada">Belum ada</string>
+    <plurals name="jumlah_dicentang">
+        <item quantity="other">%d dicentang</item>
+    </plurals>
+    <string name="keterangan_di_rumah">Bahan di rumah tidak perlu dibeli, jadi tidak dihitung.</string>
+    <string name="keterangan_dijual">Bahan ini tetap dibeli. Menunya mengikuti yang dijual hari ini.</string>
+    <string name="cari_nama_bahan">Cari nama bahan</string>
+    <string name="hapus_pencarian">Hapus pencarian</string>
+    <string name="bahan_tidak_ditemukan">Tidak ada bahan bernama “%s”.</string>
+    <string name="lihat_menu">Lihat menu</string>
+    <string name="lihat_menu_cocok">Lihat menu yang cocok</string>
 </resources>

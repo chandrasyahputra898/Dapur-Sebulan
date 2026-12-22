@@ -74,6 +74,12 @@ interface GudangDapur {
     suspend fun centangBelanja(tanggal: LocalDate, konten: KontenBawaan): Set<BahanId>
 
     suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean)
+
+    /** Centang Ada Bahan Apa untuk [tanggal] (BA-3, BA-4). */
+    suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan): BahanTersedia
+
+    /** Mencentang atau melepas [bahan] di bagian di rumah atau dijual hari ini (BA-1). */
+    suspend fun ubahTersedia(tanggal: LocalDate, bahan: BahanId, diRumah: Boolean, dicentang: Boolean)
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -173,6 +179,12 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     override suspend fun ubahCentang(tanggal: LocalDate, bahan: BahanId, dicentang: Boolean) =
         pengguna { it.ubahCentang(tanggal, bahan, dicentang) }
+
+    override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
+
+    override suspend fun ubahTersedia(tanggal: LocalDate, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) = pengguna {
+        if (diRumah) it.ubahDiRumah(tanggal, bahan, dicentang) else it.ubahDijual(tanggal, bahan, dicentang)
+    }
 
     /** Masukan aturan dari pengguna.db untuk [tanggal]. */
     private class Masukan(
