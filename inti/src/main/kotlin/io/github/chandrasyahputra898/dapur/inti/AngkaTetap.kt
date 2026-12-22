@@ -10,6 +10,9 @@ object AngkaTetap {
     /** Semua resep ditulis untuk 4 porsi (HI-1). */
     const val PORSI_RESEP: Int = 4
 
+    /** BY-1: lama masa gratis dalam hari kalender, termasuk hari pertama. */
+    const val HARI_GRATIS: Long = 21
+
     /** Takaran gram dan ml di Detail Resep dibulatkan ke kelipatan ini (RS-2). */
     const val KELIPATAN_TAKARAN_RESEP: Int = 5
 
