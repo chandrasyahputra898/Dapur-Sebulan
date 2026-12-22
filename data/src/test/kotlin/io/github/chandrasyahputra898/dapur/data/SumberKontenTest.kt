@@ -120,4 +120,11 @@ class SumberKontenTest {
         assertEquals(SatuanDasar.GRAM, konten.satuanDasar[BahanId("tongkol")])
         assertEquals(SatuanDasar.BUTIR, konten.satuanDasar[BahanId("telur")])
     }
+
+    @Test
+    fun `BY-10 tabel kode_aktivasi ada di konten db dan bisa dibaca`() {
+        val daftar = SumberKonten.buka(context, 1L).use { runBlocking { it.kodeAktivasi() } }
+        // Isinya dibuat di tugas 93; setiap baris berlaku paling sedikit sebulan.
+        daftar.forEach { assertTrue(it.berlakuSampai > it.berlakuDari) }
+    }
 }

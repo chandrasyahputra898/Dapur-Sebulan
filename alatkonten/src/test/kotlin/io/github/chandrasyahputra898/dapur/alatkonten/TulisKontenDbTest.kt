@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur.alatkonten
 
+import io.github.chandrasyahputra898.dapur.inti.SidikKode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -22,6 +23,7 @@ class TulisKontenDbTest {
         ),
         masakanBahan = listOf(MasakanBahanDb("L1", "tongkol", 500, "ikan kembung"), MasakanBahanDb("L1", "garam", 5, null)),
         hargaAwal = listOf(HargaAwalDb("tongkol", 8_900, 11_000, "SISP Kemendag", LocalDate.of(2026, 12, 7))),
+        kodeAktivasi = listOf(SidikKode("b5a093d7", LocalDate.of(2027, 2, 1), LocalDate.of(2027, 3, 31))),
     )
 
     private fun <T> buka(berkas: Path, kerja: (Connection) -> T): T =
@@ -37,11 +39,11 @@ class TulisKontenDbTest {
         }
 
     @Test
-    fun `PRD 7_1 lima tabel dengan kolomnya dan versi skema`() {
+    fun `PRD 7_1 enam tabel dengan kolomnya dan versi skema`() {
         val berkas = folder.root.toPath().resolve("konten.db")
         tulisKontenDb(isiKecil, berkas)
         buka(berkas) { db ->
-            val kolom = listOf("masakan", "langkah", "bahan", "masakan_bahan", "harga_awal").associateWith { tabel ->
+            val kolom = listOf("masakan", "langkah", "bahan", "masakan_bahan", "harga_awal", "kode_aktivasi").associateWith { tabel ->
                 db.baris("PRAGMA table_info($tabel)").map { it[1] }
             }
             assertEquals(
@@ -51,6 +53,7 @@ class TulisKontenDbTest {
                     "bahan" to listOf("id", "nama", "kelompok", "satuan_dasar", "satuan_pasar", "isi_per_satuan", "bumbu_dapur"),
                     "masakan_bahan" to listOf("masakan_id", "bahan_id", "jumlah", "pengganti"),
                     "harga_awal" to listOf("bahan_id", "bawah", "atas", "sumber", "tanggal"),
+                    "kode_aktivasi" to listOf("sidik", "berlaku_dari", "berlaku_sampai"),
                 ),
                 kolom,
             )
@@ -82,6 +85,10 @@ class TulisKontenDbTest {
             assertEquals(
                 listOf(listOf<Any?>("tongkol", 8_900, 11_000, "SISP Kemendag", "2026-12-07")),
                 db.baris("SELECT * FROM harga_awal"),
+            )
+            assertEquals(
+                listOf(listOf<Any?>("b5a093d7", "2027-02-01", "2027-03-31")),
+                db.baris("SELECT * FROM kode_aktivasi"),
             )
         }
     }

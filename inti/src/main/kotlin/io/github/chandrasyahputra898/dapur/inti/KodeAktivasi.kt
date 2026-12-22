@@ -1,5 +1,8 @@
 package io.github.chandrasyahputra898.dapur.inti
 
+import java.time.LocalDate
+import java.time.YearMonth
+
 /** BY-7: huruf yang dipakai kode aktivasi, A-Z tanpa I dan O, lalu angka 2-9. */
 const val HURUF_KODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -35,3 +38,26 @@ private val POLA_KODE = run {
 
 /** BY-9: kode yang paling mungkin dimaksud dari [masukan], atau null. */
 fun ambilKode(masukan: String): String? = calonKode(masukan).firstOrNull()
+
+/** BY-10: satu baris tabel kode_aktivasi di konten.db: sidik SHA-256 kode dan masa berlakunya. */
+data class SidikKode(val sidik: String, val berlakuDari: LocalDate, val berlakuSampai: LocalDate)
+
+/** BY-10: sidik SHA-256 (heksadesimal huruf kecil) dari 12 karakter kode tanpa tanda hubung. */
+fun sidikKode(kode: String): String = TODO()
+
+/** BY-8: kode bulan [bulan] berlaku sejak tanggal 1 bulan itu sampai hari terakhir bulan berikutnya. */
+fun masaKode(bulan: YearMonth, sidik: String): SidikKode = TODO()
+
+/** Hasil memeriksa kode yang dimasukkan (BY-8, BY-11, PRD 3). */
+sealed interface HasilKode {
+    data class Diterima(val sidik: String) : HasilKode
+    data object Salah : HasilKode
+    data object Lewat : HasilKode
+    data object TanggalTerlaluAwal : HasilKode
+}
+
+/**
+ * BY-8, BY-10, dan BY-11: mencocokkan semua [calonKode] dari [masukan] dengan [daftar] sidik, dan
+ * memeriksa masa berlakunya dengan [hariIni] apa adanya (tanggal HP, bukan aturan BY-2).
+ */
+fun periksaKode(masukan: String, daftar: List<SidikKode>, hariIni: LocalDate): HasilKode = TODO()

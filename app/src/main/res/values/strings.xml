@@ -252,5 +252,8 @@
     <string name="tanpa_browser_isi">Tidak ada browser di HP ini. Salin alamat di bawah, lalu buka di browser atau kirim ke HP lain.</string>
     <string name="salin_alamat">Salin alamat</string>
     <string name="alamat_disalin">Alamat sudah disalin.</string>
+    <string name="kode_salah">Kodenya belum cocok. Coba salin lagi dari pesan pembelian.</string>
+    <string name="kode_lewat">Kode ini sudah lewat masanya. Hubungi kami dengan bukti beli, nanti kami kirim yang baru.</string>
+    <string name="kode_tanggal_hp">Periksa tanggal di HP Ibu, lalu coba lagi.</string>
     <string name="beli_dan_aktivasi">Beli dan aktivasi</string>
 </resources>

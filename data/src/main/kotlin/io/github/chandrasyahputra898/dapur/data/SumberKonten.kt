@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.room.Room
+import io.github.chandrasyahputra898.dapur.inti.SidikKode
 import io.github.chandrasyahputra898.dapur.inti.Bahan
 import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.BahanResep
@@ -92,6 +93,9 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
         val info = barisMasakan.associate { MasakanId(it.id) to InfoMasakan(it.waktuMenit, it.pedas) }
         return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto, info, tanggalHarga, resep, satuanDasar)
     }
+
+    /** BY-10: sidik kode aktivasi beserta masa berlakunya, untuk memeriksa kode yang dimasukkan. */
+    suspend fun kodeAktivasi(): List<SidikKode> = TODO()
 
     override fun close() = db.close()
 

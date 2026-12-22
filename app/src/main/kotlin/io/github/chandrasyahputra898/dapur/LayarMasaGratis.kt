@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import io.github.chandrasyahputra898.dapur.inti.HasilKode
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 
@@ -276,3 +278,7 @@ private fun JendelaTanpaBrowser(onTutup: () -> Unit) {
         },
     )
 }
+
+/** PRD 3 dan 11: pesan untuk kode yang tidak diterima; null kalau kode diterima. */
+@StringRes
+internal fun pesanKode(hasil: HasilKode): Int? = TODO()

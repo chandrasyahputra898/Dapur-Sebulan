@@ -1,5 +1,7 @@
 package io.github.chandrasyahputra898.dapur.alatkonten
 
+import io.github.chandrasyahputra898.dapur.inti.SidikKode
+
 import java.time.LocalDate
 
 // Isi tabel konten.db (PRD 7.1), satu kelas untuk satu baris tabel.
@@ -38,6 +40,8 @@ data class IsiKontenDb(
     val bahan: List<BahanDb>,
     val masakanBahan: List<MasakanBahanDb>,
     val hargaAwal: List<HargaAwalDb>,
+    /** Sidik kode aktivasi dan masa berlakunya (BY-10); diisi alat pembuat kode di tugas 93. */
+    val kodeAktivasi: List<SidikKode> = emptyList(),
 )
 
 /** Letak satu baris di lembar kerja, untuk pesan pemeriksaan. */
