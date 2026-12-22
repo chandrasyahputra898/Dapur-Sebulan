@@ -14,8 +14,8 @@ import androidx.compose.ui.test.performClick
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
-import io.github.chandrasyahputra898.dapur.inti.Belanja
 import io.github.chandrasyahputra898.dapur.inti.Biaya
+import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
@@ -56,7 +56,8 @@ class HariIniKeadaanTest {
 
         override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
 
-        override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu) = Belanja(emptyList(), Biaya(0, 0))
+        override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu) =
+            DaftarBelanja(4, emptyList(), emptyList(), emptyList(), emptyList(), Biaya(0, 0))
 
         override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = null
 

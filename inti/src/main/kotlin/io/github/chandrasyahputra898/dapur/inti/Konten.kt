@@ -23,7 +23,12 @@ enum class KelompokBahan {
 
     companion object {
         /** Kolom `kelompok` konten.db, misalnya "Bumbu segar"; yang tidak dikenal menjadi [LAINNYA]. */
-        fun dariTeks(teks: String): KelompokBahan = TODO()
+        fun dariTeks(teks: String): KelompokBahan = when (teks.trim().lowercase()) {
+            "sayur" -> SAYUR
+            "bumbu segar" -> BUMBU_SEGAR
+            "lauk" -> LAUK
+            else -> LAINNYA
+        }
     }
 }
 

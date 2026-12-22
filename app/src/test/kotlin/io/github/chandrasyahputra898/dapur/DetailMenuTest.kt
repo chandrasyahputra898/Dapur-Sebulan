@@ -18,7 +18,7 @@ import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
-import io.github.chandrasyahputra898.dapur.inti.hitungBelanja
+import io.github.chandrasyahputra898.dapur.inti.susunDaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.susunPilihan
 import io.github.chandrasyahputra898.dapur.inti.tampilkanBiaya
 import io.github.chandrasyahputra898.dapur.inti.urutanSeri
@@ -82,10 +82,10 @@ class DetailMenuTest {
         return teks(R.string.info_masakan, menit, konteks.resources.getStringArray(R.array.tingkat_pedas)[info.pedas])
     }
 
-    /** Baris rincian belanja menurut aturan inti: nama bahan lalu biayanya. */
+    /** Baris rincian belanja menurut aturan inti: nama dan takaran (urut DB-1, takaran DB-2), lalu biayanya. */
     private fun rincian(p: Pilihan): List<List<String>> =
-        hitungBelanja(masakan(p), 4, konten.konten, konten.harga, emptySet()).barang.map { b ->
-            listOf(konten.konten.bahan.single { it.id == b.bahan }.nama, tampilkanBiaya(b.biaya))
+        susunDaftarBelanja(masakan(p), 4, konten.konten, konten.harga, emptySet()).barang.map { b ->
+            listOf("${b.nama} ${b.takaran}", tampilkanBiaya(b.biaya))
         }
 
     private fun teksDiTag(tag: String): List<List<String>> =

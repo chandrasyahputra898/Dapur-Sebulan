@@ -50,7 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
-import io.github.chandrasyahputra898.dapur.inti.Belanja
+import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.tampilkanBiaya
@@ -98,7 +98,7 @@ internal fun LayarDetailMenu(
     onKembali: () -> Unit,
     onSudahDimasak: () -> Unit,
 ) {
-    val belanja by produceState<Belanja?>(initialValue = null, detail) {
+    val belanja by produceState<DaftarBelanja?>(initialValue = null, detail) {
         value = withContext(Dispatchers.IO) { gudang.rincianBelanja(detail.tanggal, konten, detail.menu) }
     }
     var sibuk by remember { mutableStateOf(false) }
@@ -137,7 +137,7 @@ internal fun LayarDetailMenu(
         ) {
             FotoBesarMenu(detail.menu, konten)
             DaftarMasakanMenu(detail.menu, konten)
-            belanja?.let { RincianBelanja(it, anggota, konten) }
+            belanja?.let { RincianBelanja(it, anggota) }
         }
         HorizontalDivider(color = WarnaDapur.GarisLembut)
         Button(
@@ -224,9 +224,12 @@ internal fun DaftarMasakanMenu(menu: Menu, konten: KontenBawaan, tambahan: @Comp
     }
 }
 
-/** "Belanja untuk 4 orang": nama bahan dan biayanya, lalu perkiraan total (HI-5, HI-6). */
+/**
+ * "Belanja untuk 4 orang": nama bahan dengan takaran satuan pasar dan biayanya, urut DB-1, lalu
+ * perkiraan total (HI-5, HI-6, DB-2).
+ */
 @Composable
-private fun RincianBelanja(belanja: Belanja, anggota: Int, konten: KontenBawaan) {
+private fun RincianBelanja(belanja: DaftarBelanja, anggota: Int) {
     val baris = HurufDapur.isi.copy(fontSize = 18.sp, lineHeight = 24.sp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -241,7 +244,7 @@ private fun RincianBelanja(belanja: Belanja, anggota: Int, konten: KontenBawaan)
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = konten.konten.bahan.first { it.id == b.bahan }.nama,
+                    text = "${b.nama} ${b.takaran}",
                     style = baris.copy(fontWeight = FontWeight.SemiBold),
                     color = WarnaDapur.ArangLogo,
                     modifier = Modifier.weight(1f),

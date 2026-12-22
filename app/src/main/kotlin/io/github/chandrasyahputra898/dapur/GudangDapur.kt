@@ -10,7 +10,7 @@ import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
-import io.github.chandrasyahputra898.dapur.inti.Belanja
+import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
@@ -22,6 +22,7 @@ import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.denganHargaIbu
 import io.github.chandrasyahputra898.dapur.inti.gantiPilihan as susunGanti
 import io.github.chandrasyahputra898.dapur.inti.hitungBelanja
+import io.github.chandrasyahputra898.dapur.inti.susunDaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.laukDiKartu
 import io.github.chandrasyahputra898.dapur.inti.pilihanDariSimpanan
 import io.github.chandrasyahputra898.dapur.inti.susunPilihan
@@ -57,7 +58,7 @@ interface GudangDapur {
     suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan): HasilGanti
 
     /** Rincian belanja satu menu dengan harga ibu dan bahan di rumah [tanggal] (03-Detail-Menu). */
-    suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): Belanja
+    suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): DaftarBelanja
 
     /** Menu yang sudah dipilih untuk [tanggal] dengan biaya saat ini, atau null (HI-23). */
     suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan?
@@ -142,9 +143,9 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         hasil
     }
 
-    override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): Belanja = pengguna { p ->
+    override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): DaftarBelanja = pengguna { p ->
         val m = p.masukan(tanggal, konten)
-        hitungBelanja(listOfNotNull(menu.lauk, menu.sayur, menu.pelengkap), m.pengaturan.anggota, konten.konten, m.harga, m.tersedia.diRumah)
+        susunDaftarBelanja(listOfNotNull(menu.lauk, menu.sayur, menu.pelengkap), m.pengaturan.anggota, konten.konten, m.harga, m.tersedia.diRumah)
     }
 
     override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = pengguna { p ->
