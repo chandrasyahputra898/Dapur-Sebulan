@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import io.github.chandrasyahputra898.dapur.inti.HasilKode
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.inti.BahanId
@@ -113,5 +114,7 @@ internal class GudangTiruan(
     override suspend fun resepDibuka(konten: KontenBawaan) = emptySet<MasakanId>()
 
     override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = null
+
+    override suspend fun masukkanKode(masukan: String): HasilKode = HasilKode.Salah
 
 }

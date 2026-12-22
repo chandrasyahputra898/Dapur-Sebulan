@@ -1,5 +1,7 @@
 package io.github.chandrasyahputra898.dapur
 
+import io.github.chandrasyahputra898.dapur.inti.SidikKode
+import io.github.chandrasyahputra898.dapur.inti.HasilKode
 import android.content.Context
 import io.github.chandrasyahputra898.dapur.data.HasilSimpan
 import io.github.chandrasyahputra898.dapur.data.JadwalPengingat
@@ -150,13 +152,24 @@ interface GudangDapur {
 
     /** PRD 6.2: menu terakhir yang dipilih untuk dimasak, untuk Daftar belanja terakhir; kosong kalau belum pernah. */
     suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak?
+
+    /**
+     * BY-8 sampai BY-11: memeriksa kode dari ketikan atau pesan yang ditempel dengan tanggal HP apa
+     * adanya. Kode yang diterima disimpan di pengguna.db, dan aplikasi aktif selamanya. Tanpa internet.
+     */
+    suspend fun masukkanKode(masukan: String): HasilKode
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
 private const val PUTARAN_AWAL = 0
 
 /** [GudangDapur] di HP: setiap urusan membuka dan menutup database sendiri. */
-class GudangAndroid(private val context: Context, private val hariIni: () -> LocalDate = JamDapur::hariIni) : GudangDapur {
+class GudangAndroid(
+    private val context: Context,
+    /** Sidik kode aktivasi; bawaannya dibaca dari konten.db (BY-10). */
+    private val daftarKode: (suspend () -> List<SidikKode>)? = null,
+    private val hariIni: () -> LocalDate = JamDapur::hariIni,
+) : GudangDapur {
     override suspend fun muat(): DataAwal {
         val konten = SumberKonten.buka(context).use { it.muat() }
         // T-PG-2: jadwal pengingat yang hilang (misalnya dihapus sistem) dibuat lagi saat aplikasi dibuka.
@@ -414,6 +427,8 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     }
 
     override suspend fun resepDibuka(konten: KontenBawaan): Set<MasakanId> = pengguna { it.resepDibuka(konten.konten) }
+
+    override suspend fun masukkanKode(masukan: String): HasilKode = TODO()
 
     override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = pengguna { p ->
         val hari = hariIni()
