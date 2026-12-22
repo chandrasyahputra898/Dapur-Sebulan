@@ -22,7 +22,11 @@ class LaporTampilPenuhTest {
 
     private fun sudahDilaporkan(layar: androidx.test.core.app.ActivityScenario<MainActivity>): Boolean {
         var lapor = false
-        layar.onActivity { lapor = it.fullyDrawnReporter.isFullyDrawnReported }
+        layar.onActivity {
+            // Laporan dikirim pada gambar berikutnya; Robolectric tidak menggambar sendiri.
+            it.window.decorView.viewTreeObserver.dispatchOnDraw()
+            lapor = it.fullyDrawnReporter.isFullyDrawnReported
+        }
         return lapor
     }
 

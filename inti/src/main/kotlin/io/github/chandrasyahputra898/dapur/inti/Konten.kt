@@ -66,4 +66,23 @@ data class Masakan(
 data class Konten(
     val masakan: List<Masakan>,
     val bahan: List<Bahan>,
-)
+) {
+    // MT-3: hitungBelanja dipanggil untuk setiap pasangan lauk dan sayur, jadi pencarian menurut id
+    // memakai indeks, bukan menyisir daftar. Kalau id ganda, yang pertama dipakai, sama seperti first.
+    private val masakanMenurutId: Map<MasakanId, Masakan> by lazy { masakan.asReversed().associateBy { it.id } }
+    private val bahanMenurutId: Map<BahanId, Bahan> by lazy { bahan.asReversed().associateBy { it.id } }
+
+    /** Id semua bumbu dapur (HI-4, HI-11). */
+    internal val idBumbuDapur: Set<BahanId> by lazy { bahan.filter { it.bumbuDapur }.map { it.id }.toSet() }
+
+    /** Bahan setiap masakan, sudah tanpa ulangan; id masakan yang sama digabung seperti filter. */
+    internal val bahanMasakan: Map<MasakanId, Set<BahanId>> by lazy {
+        masakan.groupBy({ it.id }, { m -> m.bahan.map { it.bahan } }).mapValues { (_, daftar) -> daftar.flatten().toSet() }
+    }
+
+    /** Masakan ber-[id]; NoSuchElementException kalau tidak ada. */
+    fun masakan(id: MasakanId): Masakan = masakanMenurutId[id] ?: throw NoSuchElementException("masakan ${id.nilai} tidak ada")
+
+    /** Bahan ber-[id]; NoSuchElementException kalau tidak ada. */
+    fun bahan(id: BahanId): Bahan = bahanMenurutId[id] ?: throw NoSuchElementException("bahan ${id.nilai} tidak ada")
+}

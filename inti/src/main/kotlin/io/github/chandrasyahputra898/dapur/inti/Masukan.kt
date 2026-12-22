@@ -42,4 +42,9 @@ data class MenuDimasak(
  */
 data class PengurutSeri(
     val urutan: List<MasakanId>,
-)
+) {
+    /** Letak pertama setiap id di [urutan], seperti indexOf (MT-3: dipakai berulang saat membandingkan). */
+    internal val peringkatMenurutId: Map<MasakanId, Int> by lazy {
+        HashMap<MasakanId, Int>().also { peta -> urutan.forEachIndexed { i, id -> peta.putIfAbsent(id, i) } }
+    }
+}

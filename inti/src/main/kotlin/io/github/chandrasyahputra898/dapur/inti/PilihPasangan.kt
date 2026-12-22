@@ -6,11 +6,10 @@ package io.github.chandrasyahputra898.dapur.inti
  * per menu. Bumbu dapur tidak memberi poin.
  */
 internal fun nilaiMenu(masakan: List<MasakanId>, konten: Konten, tersedia: BahanTersedia): Int {
-    val bumbuDapur = konten.bahan.filter { it.bumbuDapur }.map { it.id }.toSet()
-    val bahanTerpakai = konten.masakan
-        .filter { it.id in masakan }
-        .flatMap { m -> m.bahan.map { it.bahan } }
-        .toSet() - bumbuDapur
+    // MT-3: dipanggil untuk setiap pasangan, jadi memakai indeks konten, bukan menyisir semua masakan.
+    val bahanTerpakai = HashSet<BahanId>()
+    masakan.toSet().forEach { id -> konten.bahanMasakan[id]?.let(bahanTerpakai::addAll) }
+    bahanTerpakai.removeAll(konten.idBumbuDapur)
     return bahanTerpakai.sumOf { bahan ->
         when (bahan) {
             in tersedia.diRumah -> AngkaTetap.POIN_DI_RUMAH
@@ -65,7 +64,7 @@ internal fun pilihPasangan(
 }
 
 /** Peringkat pemutus seri: makin kecil makin didahulukan; yang tidak ada di daftar paling akhir. */
-internal fun PengurutSeri.peringkat(id: MasakanId): Int = urutan.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it }
+internal fun PengurutSeri.peringkat(id: MasakanId): Int = peringkatMenurutId[id] ?: Int.MAX_VALUE
 
 /** BA-5: bahan di rumah yang dipakai [masakan], urut lauk lalu sayur lalu pelengkap, tanpa bumbu dapur. */
 fun bahanDiRumahDipakai(masakan: List<MasakanId>, konten: Konten, diRumah: Set<BahanId>): List<Bahan> {

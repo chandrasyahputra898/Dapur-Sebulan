@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import androidx.activity.compose.ReportDrawn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -73,6 +74,8 @@ fun LayarPertanyaanAwal(onSelesai: (uangBelanja: Int, anggota: Int) -> Unit) {
     var terkirim by remember { mutableStateOf(false) }
     val pesanKecil = stringResource(R.string.uang_terlalu_kecil, tulisRupiah(AngkaTetap.UANG_BELANJA_MIN))
     val pesanBesar = stringResource(R.string.uang_terlalu_besar, tulisRupiah(AngkaTetap.UANG_BELANJA_MAKS))
+    // MT-2: pembukaan dingin diukur sampai layar ini tampil.
+    ReportDrawn()
 
     Column(modifier = Modifier.fillMaxSize().background(WarnaDapur.LatarLayar)) {
         Column(

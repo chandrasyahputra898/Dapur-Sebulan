@@ -56,6 +56,13 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // MT-2: sama dengan rilis (diperkecil R8) tetapi ditandatangani kunci debug dan bisa diprofil,
+        // untuk Macrobenchmark di :ukurkinerja. Tidak pernah dibagikan.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     // Peringatan lint jadi galat. Peringatan lama dicatat di lint-baseline.xml; yang baru membuat merah.

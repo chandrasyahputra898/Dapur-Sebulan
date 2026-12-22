@@ -27,3 +27,5 @@ include(":alatkonten")
 // :alatrilis  alat pengembang: memeriksa izin dan pustaka APK rilis (T-AT-1, AT-3, AT-4), tidak masuk APK
 include(":alatrilis")
 include(":alatkode")
+// Macrobenchmark pembukaan dingin (MT-2); dijalankan di HP, tidak ikut check.
+include(":ukurkinerja")

@@ -32,14 +32,14 @@ fun hitungBelanja(
 ): Belanja {
     val totalKebutuhan = LinkedHashMap<BahanId, Int>()
     for (id in masakan) {
-        val resep = konten.masakan.first { it.id == id }
+        val resep = konten.masakan(id)
         for (bahanResep in resep.bahan) {
             totalKebutuhan.merge(bahanResep.bahan, bahanResep.jumlah, Math::addExact)
         }
     }
 
     val barang = totalKebutuhan.mapNotNull { (id, total) ->
-        val bahan = konten.bahan.first { it.id == id }
+        val bahan = konten.bahan(id)
         if (bahan.bumbuDapur || id in diRumah) return@mapNotNull null
         val jumlahBeli = bagiBulatKeAtas(
             Math.multiplyExact(total, anggota),

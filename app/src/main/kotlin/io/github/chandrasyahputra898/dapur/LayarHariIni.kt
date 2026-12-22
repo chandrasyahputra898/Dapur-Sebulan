@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -160,6 +161,8 @@ internal fun IsiHariIni(
     // PS-7: baris harga lama (34-Harga-Lama) kalau data harga berumur lebih dari 90 hari.
     var hargaLama by remember { mutableStateOf(false) }
     val lingkup = rememberCoroutineScope()
+    // MT-2: pembukaan dingin diukur sampai isi Hari Ini (kartu, menu terpilih, atau Gratis Habis) siap.
+    ReportDrawnWhen { hasil != null || dipilih != null || terakhirTerbaca }
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal, hak) {
         if (!hak.bolehPilihMenu) {

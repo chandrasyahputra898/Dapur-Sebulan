@@ -17,7 +17,9 @@ import org.junit.runner.RunWith
 class KecepatanPilihanTest {
     @Test
     fun mt3SusunPilihanDengan90ResepPalingLama500Milidetik() {
+        // Konten dibuat lebih dulu (di aplikasi konten dibaca dari konten.db, bukan bagian dari menyusun).
         // Skenario pertama diukur tanpa pemanasan, seperti saat aplikasi baru dibuka.
+        check(KontenBesar.konten.masakan.size == 90)
         val waktu = (0 until KontenBesar.JUMLAH_SKENARIO).map { i ->
             val mulai = SystemClock.elapsedRealtimeNanos()
             val hasil = KontenBesar.susun(i)
