@@ -248,5 +248,9 @@
     <string name="sebagian_resep_terkunci">Sebagian resep terkunci</string>
     <string name="buka_semua">Buka semua</string>
     <string name="terkunci">Terkunci</string>
+    <string name="tanpa_browser_judul">Halaman beli belum bisa dibuka</string>
+    <string name="tanpa_browser_isi">Tidak ada browser di HP ini. Salin alamat di bawah, lalu buka di browser atau kirim ke HP lain.</string>
+    <string name="salin_alamat">Salin alamat</string>
+    <string name="alamat_disalin">Alamat sudah disalin.</string>
     <string name="beli_dan_aktivasi">Beli dan aktivasi</string>
 </resources>
