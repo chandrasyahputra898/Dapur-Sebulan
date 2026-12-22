@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur.inti
 
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.AYAM
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.BAYAM
+import io.github.chandrasyahputra898.dapur.inti.LampiranUji.CABAI_MERAH
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.KANGKUNG
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.L1
 import io.github.chandrasyahputra898.dapur.inti.LampiranUji.L2
@@ -190,5 +191,79 @@ class SusunPilihanTest {
         val kemarin = MenuDimasak(LocalDate.of(2027, 1, 31), L4, MasakanId("S9"), pelengkap = P1)
 
         assertEquals(hasilTHI1, susun(uangBelanja = 40_000, riwayat = listOf(kemarin)))
+    }
+
+    // PRD 4.5: SEBAGIAN dan KURANG
+
+    @Test
+    fun `T-HI-4 uang 20000 hanya satu pilihan tanpa label`() {
+        assertEquals(
+            HasilPilihan.Sebagian(listOf(Pilihan(L2, S1, pelengkap = null, Biaya(14_000, 18_000), palingHemat = false))),
+            susun(uangBelanja = 20_000),
+        )
+    }
+
+    @Test
+    fun `T-HI-5 uang kurang menampilkan menu termurah dan kekurangannya`() {
+        assertEquals(
+            HasilPilihan.Kurang(
+                Pilihan(L2, S1, pelengkap = null, Biaya(14_000, 18_000), palingHemat = false),
+                kekuranganRupiah = 8_000,
+            ),
+            susun(uangBelanja = 10_000),
+        )
+    }
+
+    @Test
+    fun `T-HI-6 cabai tidak doyan hanya menyisakan ayam kecap dan bening bayam`() {
+        assertEquals(
+            HasilPilihan.Sebagian(listOf(Pilihan(L4, S2, pelengkap = null, Biaya(33_500, 40_000), palingHemat = false))),
+            susun(uangBelanja = 40_000, tidakDoyan = TidakDoyan(bahan = setOf(CABAI_MERAH))),
+        )
+    }
+
+    @Test
+    fun `KURANG mengabaikan masa jeda dan lauk yang sudah tampil`() {
+        val hasil = susun(
+            uangBelanja = 10_000,
+            riwayat = listOf(laukDimasak(L2, LocalDate.of(2027, 1, 31))),
+            laukSudahTampil = setOf(L2),
+        )
+
+        assertEquals(L2 to S1, (hasil as HasilPilihan.Kurang).menu.let { it.lauk to it.sayur })
+    }
+
+    @Test
+    fun `KURANG seri batas atas diputus dengan nilai lebih tinggi`() {
+        // L2+S1 dan L3+S1 sama-sama 12.000; L3+S1 memakai telur dan kangkung di rumah.
+        val hasil = susun(uangBelanja = 10_000, tersedia = BahanTersedia(diRumah = setOf(KANGKUNG, TELUR)))
+
+        assertEquals(
+            HasilPilihan.Kurang(
+                Pilihan(L3, S1, pelengkap = null, Biaya(8_000, 12_000), palingHemat = false),
+                kekuranganRupiah = 2_000,
+            ),
+            hasil,
+        )
+    }
+
+    @Test
+    fun `KURANG kekurangan dihitung dari batas atas yang sudah dibulatkan`() {
+        // Tempe dibetulkan ibu menjadi 6.200: L2+S1 batas atas asli 18.200, tampil 18.500.
+        // Kekurangan = 18.500 - 10.000 = 8.500, bukan 8.200.
+        val hasil = susunPilihan(
+            tanggal = LampiranUji.TANGGAL,
+            uangBelanja = 10_000,
+            anggota = LampiranUji.ANGGOTA,
+            konten = LampiranUji.konten,
+            harga = LampiranUji.harga.denganHargaIbu(mapOf(LampiranUji.TEMPE to 6_200)),
+            tersedia = BahanTersedia(),
+            tidakDoyan = TidakDoyan(),
+            riwayat = emptyList(),
+            laukSudahTampil = emptySet(),
+            urutan = LampiranUji.urutanMenurutKode,
+        )
+
+        assertEquals(8_500, (hasil as HasilPilihan.Kurang).kekuranganRupiah)
     }
 }
