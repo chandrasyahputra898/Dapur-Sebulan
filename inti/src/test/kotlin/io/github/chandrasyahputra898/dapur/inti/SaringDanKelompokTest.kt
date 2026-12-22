@@ -91,7 +91,7 @@ class SaringDanKelompokTest {
             urutan = LampiranUji.urutanMenurutKode,
         )
 
-        assertEquals(HasilPilihan.Habis, hasil)
+        assertEquals(HasilPilihan.Habis(laukHabis = false, sayurHabis = true), hasil)
     }
 
     @Test
@@ -109,7 +109,25 @@ class SaringDanKelompokTest {
             urutan = LampiranUji.urutanMenurutKode,
         )
 
-        assertEquals(HasilPilihan.Habis, hasil)
+        assertEquals(HasilPilihan.Habis(laukHabis = true, sayurHabis = false), hasil)
+    }
+
+    @Test
+    fun `HI-7 semua lauk dan semua sayur tidak doyan, HABIS menyebut keduanya`() {
+        val hasil = susunPilihan(
+            tanggal = TANGGAL,
+            uangBelanja = 40_000,
+            anggota = LampiranUji.ANGGOTA,
+            konten = LampiranUji.konten,
+            harga = LampiranUji.harga,
+            tersedia = BahanTersedia(),
+            tidakDoyan = TidakDoyan(masakan = setOf(L1, L2, L3, L4, S1, S2, S3)),
+            riwayat = emptyList(),
+            laukSudahTampil = emptySet(),
+            urutan = LampiranUji.urutanMenurutKode,
+        )
+
+        assertEquals(HasilPilihan.Habis(laukHabis = true, sayurHabis = true), hasil)
     }
 
     // HI-8

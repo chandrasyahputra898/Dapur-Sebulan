@@ -22,6 +22,15 @@
         <item quantity="other">Uang belanja, %1$d orang</item>
     </plurals>
     <string name="paling_hemat">Paling hemat</string>
+    <!-- 12-Pilihan-Sedikit, 13-Uang-Kurang, 14-Semua-Tidak-Doyan (PRD 4.5) -->
+    <string name="pilihan_sedikit">Baru ini yang cocok dengan uang belanja dan selera keluarga.</string>
+    <string name="uang_kurang_judul">Kurang sekitar %1$s</string>
+    <string name="uang_kurang_isi">Ini menu paling murah. Coba tambah uang belanja, atau centang bahan yang sudah ada di rumah.</string>
+    <string name="habis_sayur">Semua sayurnya ditandai tidak doyan</string>
+    <string name="habis_lauk">Semua lauknya ditandai tidak doyan</string>
+    <string name="habis_lauk_sayur">Semua lauk dan sayurnya ditandai tidak doyan</string>
+    <string name="habis_isi">Buka Selera Keluarga, lalu batalkan satu atau dua tanda supaya menunya muncul lagi.</string>
+    <string name="buka_selera_keluarga">Buka Selera Keluarga</string>
     <!-- Navigasi bawah (PRD 3) -->
     <string name="tab_hari_ini">Hari Ini</string>
     <string name="tab_resep">Resep</string>

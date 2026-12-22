@@ -24,7 +24,7 @@ fun susunPilihan(
 ): HasilPilihan {
     val masakan = saringTidakDoyan(konten, tidakDoyan)
     if (masakan.none { it.jenis == JenisMasakan.LAUK } || masakan.none { it.jenis == JenisMasakan.SAYUR }) {
-        return HasilPilihan.Habis
+        return HasilPilihan.Habis(laukHabis = TODO("tugas 56"), sayurHabis = TODO("tugas 56"))
     }
 
     val pasangan = susunPasangan(

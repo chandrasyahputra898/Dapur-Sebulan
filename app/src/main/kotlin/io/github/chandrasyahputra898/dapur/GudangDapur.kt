@@ -94,7 +94,7 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         val menu = when (hasil) {
             is HasilPilihan.Lengkap -> hasil.pilihan
             is HasilPilihan.Sebagian -> hasil.pilihan
-            is HasilPilihan.Kurang, HasilPilihan.Habis -> emptyList()
+            is HasilPilihan.Kurang, is HasilPilihan.Habis -> emptyList()
         }
         if (menu.isNotEmpty()) {
             p.simpanPilihanHari(

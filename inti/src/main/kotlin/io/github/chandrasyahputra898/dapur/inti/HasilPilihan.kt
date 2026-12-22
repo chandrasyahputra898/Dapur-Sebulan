@@ -26,6 +26,9 @@ sealed interface HasilPilihan {
     /** Tidak ada pasangan yang cukup: menu termurah tanpa pelengkap dan kekurangannya. */
     data class Kurang(val menu: Pilihan, val kekuranganRupiah: Int) : HasilPilihan
 
-    /** Tidak ada lauk atau tidak ada sayur yang tersisa setelah HI-7. */
-    data object Habis : HasilPilihan
+    /**
+     * Tidak ada lauk atau tidak ada sayur yang tersisa setelah HI-7. [laukHabis] dan [sayurHabis]
+     * menunjukkan yang mana, supaya pesannya bisa menyebutnya (14-Semua-Tidak-Doyan).
+     */
+    data class Habis(val laukHabis: Boolean, val sayurHabis: Boolean) : HasilPilihan
 }

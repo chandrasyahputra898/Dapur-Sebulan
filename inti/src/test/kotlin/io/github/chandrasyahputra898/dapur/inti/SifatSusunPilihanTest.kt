@@ -86,7 +86,7 @@ class SifatSusunPilihanTest {
             is HasilPilihan.Lengkap -> pilihan
             is HasilPilihan.Sebagian -> pilihan
             is HasilPilihan.Kurang -> listOf(menu)
-            HasilPilihan.Habis -> emptyList()
+            is HasilPilihan.Habis -> emptyList()
         }
 
     private fun ujiSifat(sifat: (Masukan, HasilPilihan) -> Unit) {

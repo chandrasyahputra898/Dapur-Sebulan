@@ -87,7 +87,7 @@ internal fun IsiHariIni(
             is HasilPilihan.Lengkap -> h.pilihan
             is HasilPilihan.Sebagian -> h.pilihan
             is HasilPilihan.Kurang -> listOf(h.menu)
-            HasilPilihan.Habis, null -> emptyList()
+            is HasilPilihan.Habis, null -> emptyList()
         }
         kartu.forEach { KartuMenu(it, konten) }
     }
