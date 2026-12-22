@@ -30,6 +30,10 @@ object AngkaTetap {
     /** Pilihan cepat uang belanja di Pertanyaan Awal (AW-2). */
     val PILIHAN_CEPAT_UANG: List<Int> = listOf(20_000, 30_000, 40_000, 50_000)
 
+    /** Harga yang dibetulkan ibu per satuan pasar (HG-3). */
+    const val HARGA_IBU_MIN: Int = 100
+    const val HARGA_IBU_MAKS: Int = 1_000_000
+
     /** Anggota keluarga 1 sampai 15, awalnya 4 (AW-3). */
     const val ANGGOTA_MIN: Int = 1
     const val ANGGOTA_MAKS: Int = 15

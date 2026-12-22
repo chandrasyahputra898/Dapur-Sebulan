@@ -8,6 +8,7 @@ import io.github.chandrasyahputra898.dapur.inti.Konten
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
+import io.github.chandrasyahputra898.dapur.inti.hargaIbuSah
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -144,10 +145,13 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     suspend fun ubahDijual(tanggal: LocalDate, bahan: BahanId, dijual: Boolean) = dao.ubahDijual(tanggal, bahan.nilai, dijual)
 
     /** HG-2: satu angka per satuan pasar untuk [bahan], dipakai sebagai harga bawah dan atas. Di luar HG-3 ditolak. */
-    suspend fun simpanHargaIbu(bahan: BahanId, harga: Int, tanggal: LocalDate): Unit = TODO()
+    suspend fun simpanHargaIbu(bahan: BahanId, harga: Int, tanggal: LocalDate) {
+        require(hargaIbuSah(harga)) { "Harga $harga di luar batas HG-3" }
+        dao.simpanHargaIbu(HargaIbuEntitas(bahan.nilai, harga, tanggal))
+    }
 
     /** HG-4: Kembali ke harga awal. */
-    suspend fun hapusHargaIbu(bahan: BahanId): Unit = TODO()
+    suspend fun hapusHargaIbu(bahan: BahanId) = dao.hapusHargaIbu(bahan.nilai)
 
     suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> =
         konten.idBahan().let { ada -> dao.hargaIbu().filter { it.bahanId in ada }.associate { BahanId(it.bahanId) to it.harga } }

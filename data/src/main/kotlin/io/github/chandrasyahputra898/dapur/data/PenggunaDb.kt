@@ -247,6 +247,12 @@ internal abstract class PenggunaDao {
 
     @Query("SELECT * FROM harga_ibu")
     abstract suspend fun hargaIbu(): List<HargaIbuEntitas>
+
+    @Upsert
+    abstract suspend fun simpanHargaIbu(harga: HargaIbuEntitas)
+
+    @Query("DELETE FROM harga_ibu WHERE bahan_id = :bahanId")
+    abstract suspend fun hapusHargaIbu(bahanId: String)
 }
 
 /** Skema diekspor ke data/schemas; setiap perubahan versi wajib punya migrasi dan tesnya (T-DT-1). */
