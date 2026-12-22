@@ -1,8 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,8 +36,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.tulisBulanTahun
 import io.github.chandrasyahputra898.dapur.inti.tulisRupiah
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
@@ -55,7 +53,7 @@ import kotlinx.coroutines.withContext
 /**
  * Isi tab Pengaturan (60-Pengaturan): keluarga dan belanja, pengingat, dan aplikasi. Semua isian bisa
  * diubah kapan saja (AT-1); uang dan anggota langsung menyusun ulang pilihan Hari Ini (HI-19). Beli dan
- * aktivasi menyusul di tahap 4. Hapus semua data saya bertanya dulu (62-Hapus-Data, AT-2).
+ * aktivasi membuka 53-Beli-Aktivasi. Hapus semua data saya bertanya dulu (62-Hapus-Data, AT-2).
  */
 @Composable
 internal fun IsiPengaturan(
@@ -73,6 +71,8 @@ internal fun IsiPengaturan(
     izinDitolak: Boolean,
     ubahIzinDitolak: (Boolean) -> Unit,
     hapusSemuaData: () -> Unit,
+    hak: HakPakai,
+    bukaBeli: () -> Unit,
 ) {
     val konteks = LocalContext.current
     val tanggal = ingatHariIni()
@@ -124,6 +124,18 @@ internal fun IsiPengaturan(
     BagianPengingat(gudang = gudang, izinDitolak = izinDitolak, ubahIzinDitolak = ubahIzinDitolak)
     JudulBagianPengaturan(stringResource(R.string.bagian_aplikasi))
     KartuPengaturan {
+        // 60-Pengaturan: Beli dan aktivasi dengan sisa masa gratis atau keadaan aktivasinya.
+        BarisPengaturan(
+            ikon = R.drawable.ikon_kunci,
+            judul = stringResource(R.string.beli_dan_aktivasi),
+            keterangan = when (hak) {
+                is HakPakai.Gratis -> pluralStringResource(R.plurals.sisa_gratis, hak.sisaHari, hak.sisaHari)
+                HakPakai.Habis -> stringResource(R.string.masa_gratis_selesai)
+                HakPakai.Aktif -> stringResource(R.string.sudah_aktif)
+            },
+            onClick = bukaBeli,
+        )
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
         BarisPengaturan(
             ikon = R.drawable.ikon_versi,
             judul = stringResource(R.string.versi_aplikasi),
@@ -176,11 +188,7 @@ internal fun IsiPengaturan(
 
 /** AT-2: email ke kontak bantuan; tanpa aplikasi email, alamatnya ditampilkan supaya bisa ditulis sendiri. */
 private fun hubungiBantuan(context: Context, beriKabar: (String) -> Unit) {
-    val email = Intent(Intent.ACTION_SENDTO, "mailto:${InfoRilis.KONTAK_BANTUAN}".toUri())
-        .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.subjek_bantuan, BuildConfig.VERSION_NAME))
-    try {
-        context.startActivity(email)
-    } catch (_: ActivityNotFoundException) {
+    if (!kirimEmailBantuan(context, context.getString(R.string.subjek_bantuan, BuildConfig.VERSION_NAME))) {
         beriKabar(context.getString(R.string.tidak_ada_aplikasi_email, InfoRilis.KONTAK_BANTUAN))
     }
 }

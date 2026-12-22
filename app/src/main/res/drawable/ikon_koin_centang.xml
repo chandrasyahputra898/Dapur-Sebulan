@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koin bercentang dari logo, untuk manfaat dan Sudah aktif (Desain/Berkas HTML/53-Beli-Aktivasi, 57-Sudah-Aktif).
+     Warnanya warna logo dan tetap sama di mode gelap. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <path
+        android:pathData="M1.6,15a13.4,13.4 0,1 0,26.8,0a13.4,13.4 0,1 0,-26.8,0"
+        android:fillColor="#FFFCCD5F"
+        android:strokeWidth="2"
+        android:strokeColor="#FF953D1D" />
+    <path
+        android:pathData="M5,15a10,10 0,1 0,20,0a10,10 0,1 0,-20,0"
+        android:fillColor="#FFF5A623"
+        android:strokeWidth="1.2"
+        android:strokeColor="#FFDA7D20" />
+    <path
+        android:pathData="M9.8,15.4l3.7,3.7 6.9,-7.4"
+        android:strokeWidth="5.4"
+        android:strokeColor="#FF953D1D"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.8,15.4l3.7,3.7 6.9,-7.4"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFFF3CF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

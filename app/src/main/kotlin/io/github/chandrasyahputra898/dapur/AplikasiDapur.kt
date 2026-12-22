@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -220,7 +221,9 @@ private fun KerangkaUtama(
     // Tanggal berganti: hak lama tetap dipakai sampai yang baru terbaca.
     val tanggalHak = ingatHariIni()
     var hak by remember { mutableStateOf<HakPakai?>(null) }
-    LaunchedEffect(tanggalHak) { hak = withContext(Dispatchers.IO) { gudang.hakPakai() } }
+    // Dinaikkan setelah kode diterima, supaya hak pakai dibaca ulang dan semua tab langsung terbuka.
+    var bacaUlangHak by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tanggalHak, bacaUlangHak) { hak = withContext(Dispatchers.IO) { gudang.hakPakai() } }
     val hakKini = hak
     if (menghapus || hakKini == null) {
         LayarPembuka()
@@ -241,7 +244,16 @@ private fun KerangkaUtama(
         return
     }
     if (beli) {
-        LayarBeliAktivasi(onKembali = { beli = false })
+        LayarBeliAktivasi(
+            gudang = gudang,
+            sudahAktif = hakKini == HakPakai.Aktif,
+            onKembali = { beli = false },
+            onAktif = { bacaUlangHak++ },
+            onLihatMenu = {
+                beli = false
+                ubahTab(TabUtama.HARI_INI)
+            },
+        )
         return
     }
     resepTerbuka?.let { id ->
@@ -353,6 +365,8 @@ private fun KerangkaUtama(
                     izinDitolak = izinDitolak,
                     ubahIzinDitolak = { izinDitolak = it },
                     hapusSemuaData = hapusSemuaData,
+                    hak = hakKini,
+                    bukaBeli = { beli = true },
                 )
                 TabUtama.SIMPANAN -> IsiSimpanan(gudang = gudang, beriKabar = beriKabar, beriKabarBatal = beriKabarBatal)
             }
