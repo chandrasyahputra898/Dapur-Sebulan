@@ -198,7 +198,6 @@ internal fun IsiHariIni(
     if (!hak.bolehPilihMenu) {
         if (!terakhirTerbaca) return
         IsiGratisHabis(
-            onBeli = bukaBeli,
             onPunyaKode = bukaBeli,
             onBelanjaTerakhir = terakhir?.let { m -> { bukaBelanja(DetailTerbuka(Menu(m.lauk, m.sayur, m.pelengkap), m.tanggal)) } },
             onResepDibuka = { bukaTab(TabUtama.RESEP) },

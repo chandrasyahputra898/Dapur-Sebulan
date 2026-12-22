@@ -1,5 +1,10 @@
 package io.github.chandrasyahputra898.dapur
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,15 +23,22 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 
@@ -81,9 +94,15 @@ internal fun BarisSisaGratis(sisaHari: Int, onLihat: () -> Unit) {
 /**
  * Harga, tombol Beli, dan keterangan harga (51-Gratis-Habis, 53-Beli-Aktivasi). Tulisan harga diambil
  * dari [InfoRilis] (BY-6). [onPunyaKode] kosong kalau kolom kode sudah ada di layar yang sama.
+ * Beli membuka halaman lynk.id di browser tanpa pustaka pembayaran (BY-5); tanpa browser, alamatnya
+ * ditampilkan dan bisa disalin (T-BY-10).
  */
 @Composable
-internal fun KartuBeli(onBeli: () -> Unit, onPunyaKode: (() -> Unit)?) {
+internal fun KartuBeli(onPunyaKode: (() -> Unit)?) {
+    val konteks = LocalContext.current
+    var tanpaBrowser by rememberSaveable { mutableStateOf(false) }
+    if (tanpaBrowser) JendelaTanpaBrowser(onTutup = { tanpaBrowser = false })
+    val onBeli = { if (!bukaHalamanBeli(konteks)) tanpaBrowser = true }
     val bentuk = RoundedCornerShape(18.dp)
     Column(
         modifier = Modifier
@@ -113,7 +132,6 @@ internal fun KartuBeli(onBeli: () -> Unit, onPunyaKode: (() -> Unit)?) {
  */
 @Composable
 internal fun IsiGratisHabis(
-    onBeli: () -> Unit,
     onPunyaKode: () -> Unit,
     onBelanjaTerakhir: (() -> Unit)?,
     onResepDibuka: () -> Unit,
@@ -121,7 +139,7 @@ internal fun IsiGratisHabis(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         KepalaTab(judul = stringResource(R.string.gratis_habis_judul))
-        KartuBeli(onBeli = onBeli, onPunyaKode = onPunyaKode)
+        KartuBeli(onPunyaKode = onPunyaKode)
         Text(
             text = stringResource(R.string.tetap_bisa_dibuka),
             style = HurufDapur.namaMasakan,
@@ -176,7 +194,7 @@ private fun BarisTetapBisa(ikon: Int, teks: String, onKlik: () -> Unit) {
  * kolom kode, dan semua keadaannya dibuat di tugas 91.
  */
 @Composable
-internal fun LayarBeliAktivasi(onKembali: () -> Unit, onBeli: () -> Unit) {
+internal fun LayarBeliAktivasi(onKembali: () -> Unit) {
     BackHandler(onBack = onKembali)
     Column(
         modifier = Modifier
@@ -192,7 +210,69 @@ internal fun LayarBeliAktivasi(onKembali: () -> Unit, onBeli: () -> Unit) {
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            KartuBeli(onBeli = onBeli, onPunyaKode = null)
+            KartuBeli(onPunyaKode = null)
         }
     }
+}
+
+/** BY-5: membuka [InfoRilis.TAUTAN_BELI] di browser; false kalau tidak ada yang bisa membukanya. */
+private fun bukaHalamanBeli(konteks: Context): Boolean {
+    val buka = Intent(Intent.ACTION_VIEW, InfoRilis.TAUTAN_BELI.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+    return try {
+        konteks.startActivity(buka)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+}
+
+/** T-BY-10: tanpa browser, alamat halaman beli ditampilkan dan bisa disalin. */
+@Composable
+private fun JendelaTanpaBrowser(onTutup: () -> Unit) {
+    val konteks = LocalContext.current
+    var disalin by rememberSaveable { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onTutup,
+        containerColor = WarnaDapur.Putih,
+        title = {
+            Text(text = stringResource(R.string.tanpa_browser_judul), style = HurufDapur.namaMasakan, color = WarnaDapur.ArangLogo)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(text = stringResource(R.string.tanpa_browser_isi), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
+                SelectionContainer {
+                    Text(
+                        text = InfoRilis.TAUTAN_BELI,
+                        style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold),
+                        color = WarnaDapur.ArangLogo,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(WarnaDapur.KremLogo)
+                            .padding(12.dp),
+                    )
+                }
+                if (disalin) {
+                    Text(text = stringResource(R.string.alamat_disalin), style = HurufDapur.isi, color = WarnaDapur.HijauSebulan)
+                }
+            }
+        },
+        confirmButton = {
+            TombolGaris(
+                teks = stringResource(R.string.salin_alamat),
+                onClick = {
+                    val papan = konteks.getSystemService(ClipboardManager::class.java)
+                    papan?.setPrimaryClip(ClipData.newPlainText(InfoRilis.TAUTAN_BELI, InfoRilis.TAUTAN_BELI))
+                    disalin = true
+                },
+            )
+        },
+        dismissButton = {
+            TextButton(onClick = onTutup, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(text = stringResource(R.string.tutup), style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = WarnaDapur.CokelatTepiPanci)
+            }
+        },
+    )
 }

@@ -241,8 +241,7 @@ private fun KerangkaUtama(
         return
     }
     if (beli) {
-        // Tombol Beli membuka lynk.id di tugas 87; sampai saat itu tetap di layar ini.
-        LayarBeliAktivasi(onKembali = { beli = false }, onBeli = {})
+        LayarBeliAktivasi(onKembali = { beli = false })
         return
     }
     resepTerbuka?.let { id ->
