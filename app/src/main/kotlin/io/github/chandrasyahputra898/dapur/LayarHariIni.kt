@@ -94,8 +94,8 @@ internal const val TAG_KARTU_MENU = "kartu_menu"
 /**
  * Isi tab Hari Ini di bawah judulnya (02-Hari-Ini): uang belanja dengan tombol Ubah (11-Ubah-Uang),
  * kartu menu untuk tanggal hari ini, dan tombol Ganti pilihan (15-Ganti-Pilihan). Keadaan SEBAGIAN,
- * KURANG, dan HABIS mengikuti PRD 4.5 dan layar 12, 13, dan 14. Tombol Ada bahan apa, Pilih menu
- * ini, dan Tidak doyan menyusul di tugas 58, 65, dan 67.
+ * KURANG, dan HABIS mengikuti PRD 4.5 dan layar 12, 13, dan 14. Tombol Ada bahan apa membuka
+ * layar 20-Bahan-Kosong; Tidak doyan menyusul di tugas 67.
  */
 @Composable
 internal fun IsiHariIni(
@@ -108,6 +108,7 @@ internal fun IsiHariIni(
     bukaSeleraKeluarga: () -> Unit,
     bukaDetail: (DetailTerbuka) -> Unit,
     bukaBelanja: (DetailTerbuka) -> Unit,
+    bukaAdaBahan: () -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
@@ -186,20 +187,33 @@ internal fun IsiHariIni(
             is HasilPilihan.Habis -> SemuaTidakDoyan(h, bukaSeleraKeluarga)
             null -> Unit
         }
-        // HABIS tidak diberi Ganti: menyusun ulang tetap memberi HABIS (14-Semua-Tidak-Doyan).
-        if (hasil != null && hasil !is HasilPilihan.Habis) {
-            TombolGaris(
-                teks = stringResource(R.string.ganti_pilihan),
-                ikon = R.drawable.ikon_ganti,
-                onClick = {
-                    kerjakan { untuk ->
-                        val g = withContext(Dispatchers.IO) { gudang.gantiPilihan(untuk, konten) }
-                        if (g.diulang) beriKabar(kabarUlang)
-                        g.hasil
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            )
+        // Ganti pilihan dan Ada bahan apa berdampingan (02-Hari-Ini). HABIS tidak diberi Ganti:
+        // menyusun ulang tetap memberi HABIS (14-Semua-Tidak-Doyan).
+        if (hasil != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                if (hasil !is HasilPilihan.Habis) {
+                    TombolGaris(
+                        teks = stringResource(R.string.ganti_pilihan),
+                        ikon = R.drawable.ikon_ganti,
+                        onClick = {
+                            kerjakan { untuk ->
+                                val g = withContext(Dispatchers.IO) { gudang.gantiPilihan(untuk, konten) }
+                                if (g.diulang) beriKabar(kabarUlang)
+                                g.hasil
+                            }
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                        rapat = true,
+                    )
+                }
+                TombolGaris(
+                    teks = stringResource(R.string.ada_bahan_apa),
+                    ikon = R.drawable.ikon_bahan,
+                    onClick = bukaAdaBahan,
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                    rapat = true,
+                )
+            }
         }
     }
     if (ubahUang) {
@@ -285,13 +299,21 @@ private fun LembarUbahUang(uangSekarang: Int, onTutup: () -> Unit, onSimpan: (In
 
 /** Tombol putih bergaris tegas (Ubah, Ganti pilihan) sesuai Panduan Gaya. */
 @Composable
-internal fun TombolGaris(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, ikon: Int? = null, keterangan: String? = null) {
+internal fun TombolGaris(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    ikon: Int? = null,
+    keterangan: String? = null,
+    rapat: Boolean = false,
+) {
     OutlinedButton(
         onClick = onClick,
         shape = SUDUT,
         border = BorderStroke(2.dp, WarnaDapur.GarisTegas),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = WarnaDapur.Putih, contentColor = WarnaDapur.ArangLogo),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 4.dp),
+        // Dua tombol berdampingan memakai jarak dalam yang lebih rapat supaya tulisannya muat.
+        contentPadding = PaddingValues(horizontal = if (rapat) 6.dp else 18.dp, vertical = 4.dp),
         modifier = modifier
             .heightIn(min = 48.dp)
             .then(if (keterangan != null) Modifier.semantics { contentDescription = keterangan } else Modifier),
@@ -422,7 +444,7 @@ private fun SemuaTidakDoyan(habis: HasilPilihan.Habis, bukaSeleraKeluarga: () ->
  * berganti sendiri pukul 00.00 selama layar terbuka.
  */
 @Composable
-private fun ingatHariIni(): LocalDate {
+internal fun ingatHariIni(): LocalDate {
     var tanggal by remember { mutableStateOf(JamDapur.hariIni()) }
     LifecycleResumeEffect(Unit) {
         tanggal = JamDapur.hariIni()

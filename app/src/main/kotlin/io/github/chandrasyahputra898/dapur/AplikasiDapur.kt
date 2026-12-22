@@ -95,8 +95,15 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     val lingkup = rememberCoroutineScope()
     var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var belanja by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
+    var adaBahan by rememberSaveable { mutableStateOf(false) }
 
-    // Daftar Belanja dan Detail Menu menutupi layar utama; tombol kembali Android kembali ke Hari Ini.
+    // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
+    // kembali ke Hari Ini.
+    if (adaBahan) {
+        BackHandler { adaBahan = false }
+        LayarAdaBahan(konten = utama.konten, gudang = gudang, onKembali = { adaBahan = false })
+        return
+    }
     belanja?.let { b ->
         BackHandler { belanja = null }
         LayarDaftarBelanja(detail = b, konten = utama.konten, gudang = gudang, onKembali = { belanja = null })
@@ -170,6 +177,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
                     bukaDetail = { detail = it },
                     bukaBelanja = { belanja = it },
+                    bukaAdaBahan = { adaBahan = true },
                 )
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }

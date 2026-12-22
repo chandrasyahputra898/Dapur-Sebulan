@@ -164,15 +164,17 @@ internal fun KepalaKembali(judul: String, onKembali: () -> Unit) {
 
 /** Tombol merah utama selebar layar, 56dp, dengan ikon di kiri teksnya. */
 @Composable
-internal fun TombolUtama(teks: String, ikon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TombolUtama(teks: String, ikon: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
         onClick = onClick,
         shape = SUDUT,
         colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
-        Icon(painter = painterResource(ikon), contentDescription = null)
-        Spacer(modifier = Modifier.width(10.dp))
+        if (ikon != null) {
+            Icon(painter = painterResource(ikon), contentDescription = null)
+            Spacer(modifier = Modifier.width(10.dp))
+        }
         Text(text = teks, style = HurufDapur.tombol)
     }
 }
