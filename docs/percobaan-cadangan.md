@@ -42,6 +42,18 @@ Percobaan ini untuk tugas 82. Tujuannya memastikan Auto Backup membawa `pengguna
 - Setelah dipasang ulang, `pengguna.db` sudah kembali saat pemasangan, sebelum `bmgr restore` dijalankan. Isinya sama persis dengan data uji: pengaturan, masa gratis (tanggal mulai 2026-12-14), tidak doyan, harga ibu, simpanan, aktivasi, dan resep yang pernah dibuka.
 - Aplikasi langsung membuka Hari Ini dengan Rp35.000 untuk 5 orang, tanpa Pertanyaan Awal. Konten disalin ulang dari APK, dan jadwal pengingat dibuat lagi.
 
+## Diulang dengan build seperti rilis (tugas 109, 23 Desember 2026)
+
+- APK varian `benchmark` (diperkecil R8 seperti rilis, ditandatangani kunci debug), emulator yang sama,
+  dengan Pertanyaan Awal sudah dijawab.
+- `bmgr backupnow` saat aplikasi dihentikan paksa: "Backup is not allowed". Sesudah aplikasi dibuka lalu
+  ditinggal ke layar utama HP: berhasil, sekitar 103 KB (hanya `pengguna.db`).
+- Hapus aplikasi lalu pasang lagi: log menulis "Sig + version match; taking data" saat pemasangan, dan
+  aplikasi langsung membuka Hari Ini tanpa Pertanyaan Awal.
+- Pembanding: `pm clear` (data dihapus tanpa pemulihan) membuka Pertanyaan Awal.
+- Catatan: `bmgr wipe` pada transport lokal tidak menghapus set pemulihan yang dipakai saat pemasangan,
+  jadi tidak bisa dipakai sebagai pembanding.
+
 ## Yang belum dicoba
 
 - Pindah langsung antar-HP (`device-transfer`).
