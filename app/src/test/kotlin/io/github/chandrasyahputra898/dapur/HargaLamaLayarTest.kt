@@ -42,7 +42,11 @@ class HargaLamaLayarTest {
     private val teksHargaLama get() = konteks.getString(R.string.harga_terakhir_diperbarui, tulisBulanTahun(tanggalHarga))
 
     @Before
-    fun siapkan() = sudahDijawab()
+    fun siapkan() {
+        sudahDijawab()
+        // Sudah aktif, supaya menu tetap tampil walaupun tanggal uji melewati masa gratis.
+        pakaiPengguna { it.aktifkan("a".repeat(64), tanggalHarga) }
+    }
 
     @After
     fun pulihkan() = jamAsli()

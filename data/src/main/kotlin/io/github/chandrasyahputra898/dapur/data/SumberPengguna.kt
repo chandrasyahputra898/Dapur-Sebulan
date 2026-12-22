@@ -50,7 +50,7 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     private val dao = db.dao()
 
     suspend fun pengaturan(): Pengaturan? =
-        dao.pengaturan()?.let { Pengaturan(it.uangBelanja, it.anggota, it.pengingatAktif, it.jamPengingat, it.tawaranPengingatSelesai) }
+        dao.pengaturan()?.let { Pengaturan(it.uangBelanja, it.anggota, it.pengingatAktif, it.jamPengingat, it.tawaranPengingatSelesai, it.hargaLamaDitutup) }
 
     suspend fun simpanPengaturan(pengaturan: Pengaturan) = with(pengaturan) {
         dao.simpan(
@@ -60,6 +60,7 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
                 pengingatAktif = pengingatAktif,
                 jamPengingat = jamPengingat,
                 tawaranPengingatSelesai = tawaranPengingatSelesai,
+                hargaLamaDitutup = hargaLamaDitutup,
             ),
         )
     }
@@ -75,7 +76,7 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     suspend fun tutupTawaranPengingat() = dao.tutupTawaranPengingat()
 
     /** PS-7: baris harga lama ditutup pada [tanggal]. */
-    suspend fun tutupHargaLama(tanggal: LocalDate): Unit = TODO()
+    suspend fun tutupHargaLama(tanggal: LocalDate) = dao.tutupHargaLama(tanggal)
 
     suspend fun ubahJamPengingat(jam: LocalTime) = dao.ubahJamPengingat(jam)
 

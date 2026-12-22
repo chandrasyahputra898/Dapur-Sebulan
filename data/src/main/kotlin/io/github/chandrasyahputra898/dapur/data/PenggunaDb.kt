@@ -21,7 +21,8 @@ import java.time.format.DateTimeFormatter
 
 // Tabel pengguna.db (PRD 7.2). Kolom mengikuti urutan di PRD. Skema 1 dipakai APK uji tahap 2;
 // skema 2 menambah aktivasi, resep_dibuka, dan simpanan untuk tahap 3 (migrasi otomatis 1 ke 2);
-// skema 3 menambah pengaturan.tawaran_pengingat_selesai (migrasi otomatis 2 ke 3).
+// skema 3 menambah pengaturan.tawaran_pengingat_selesai (migrasi otomatis 2 ke 3); skema 4 menambah
+// pengaturan.harga_lama_ditutup (migrasi otomatis 3 ke 4).
 
 /** Tabel pengaturan dan masa_gratis hanya punya satu baris. */
 internal const val BARIS_TUNGGAL = 1
@@ -35,6 +36,8 @@ internal data class PengaturanEntitas(
     @ColumnInfo(name = "jam_pengingat") val jamPengingat: LocalTime,
     // Skema 3: PG-1, tawaran pengingat di Hari Ini sudah dijawab atau ditutup.
     @ColumnInfo(name = "tawaran_pengingat_selesai", defaultValue = "0") val tawaranPengingatSelesai: Boolean = false,
+    // Skema 4: PS-7, tanggal baris harga lama di Hari Ini terakhir ditutup.
+    @ColumnInfo(name = "harga_lama_ditutup") val hargaLamaDitutup: LocalDate? = null,
 )
 
 @Entity(tableName = "masa_gratis")
@@ -166,6 +169,9 @@ internal abstract class PenggunaDao {
 
     @Query("UPDATE pengaturan SET tawaran_pengingat_selesai = 1")
     abstract suspend fun tutupTawaranPengingat()
+
+    @Query("UPDATE pengaturan SET harga_lama_ditutup = :tanggal")
+    abstract suspend fun tutupHargaLama(tanggal: LocalDate)
 
     @Query("UPDATE pengaturan SET jam_pengingat = :jam")
     abstract suspend fun ubahJamPengingat(jam: LocalTime)
@@ -352,11 +358,11 @@ internal abstract class PenggunaDao {
         BelanjaCentangEntitas::class, TidakDoyanEntitas::class, BahanTersediaEntitas::class, HargaIbuEntitas::class,
         AktivasiEntitas::class, ResepDibukaEntitas::class, SimpananEntitas::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     // 1 ke 2 hanya menambah tabel, 2 ke 3 hanya menambah kolom dengan nilai awal, jadi cukup migrasi
     // otomatis Room; isi lama tidak disentuh (T-DT-1).
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 @TypeConverters(PengubahWaktu::class)
 internal abstract class PenggunaDb : RoomDatabase() {

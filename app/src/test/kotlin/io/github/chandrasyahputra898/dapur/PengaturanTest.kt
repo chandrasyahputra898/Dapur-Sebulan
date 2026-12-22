@@ -100,7 +100,7 @@ class PengaturanTest {
             aturan.onNode(hasContentDescription(konteks.resources.getQuantityString(R.plurals.jumlah_orang, 4, 4))).assertExists()
             aturan.onNode(barisJudul(R.string.selera_keluarga)).assertExists()
             aturan.onNode(barisJudul(R.string.harga_bahan)).assertExists()
-            aturan.onNode(hasText(teks(R.string.versi_aplikasi), substring = true)).performScrollTo()
+            aturan.onNode(hasText(teks(R.string.cek_versi_baru), substring = true)).performScrollTo()
             aturan.onNode(hasText(BuildConfig.VERSION_NAME, substring = true)).assertExists()
             aturan.onNode(barisJudul(R.string.hubungi_bantuan)).performScrollTo()
             aturan.onNode(barisJudul(R.string.kebijakan_privasi)).performScrollTo()

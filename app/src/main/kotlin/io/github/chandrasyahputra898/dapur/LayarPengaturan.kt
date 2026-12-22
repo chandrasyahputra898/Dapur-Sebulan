@@ -136,12 +136,14 @@ internal fun IsiPengaturan(
             onClick = bukaBeli,
         )
         HorizontalDivider(color = WarnaDapur.GarisLembut)
+        // PS-6 (60-Pengaturan): versi, tanggal data harga, dan Cek versi baru yang membuka lynk.id.
+        val cekVersiBaru = ingatBukaHalamanBeli()
         BarisPengaturan(
             ikon = R.drawable.ikon_versi,
-            judul = stringResource(R.string.versi_aplikasi),
+            judul = stringResource(R.string.cek_versi_baru),
             keterangan = konten.tanggalHarga?.let { stringResource(R.string.versi_dan_harga, BuildConfig.VERSION_NAME, tulisBulanTahun(it)) }
                 ?: stringResource(R.string.versi_saja, BuildConfig.VERSION_NAME),
-            onClick = null,
+            onClick = cekVersiBaru,
         )
         HorizontalDivider(color = WarnaDapur.GarisLembut)
         BarisPengaturan(

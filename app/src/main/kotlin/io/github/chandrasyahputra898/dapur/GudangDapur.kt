@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import io.github.chandrasyahputra898.dapur.inti.tampilHargaLama
 import io.github.chandrasyahputra898.dapur.inti.periksaKode
 import io.github.chandrasyahputra898.dapur.inti.SidikKode
 import io.github.chandrasyahputra898.dapur.inti.HasilKode
@@ -127,6 +128,12 @@ interface GudangDapur {
     /** PG-1: tawaran ditutup atau izinnya ditolak; tawaran tidak muncul lagi. */
     suspend fun tutupTawaranPengingat()
 
+    /** PS-7: baris harga lama tampil di Hari Ini pada [tanggal] untuk data harga bertanggal [tanggalHarga]. */
+    suspend fun tampilkanHargaLama(tanggal: LocalDate, tanggalHarga: LocalDate?): Boolean
+
+    /** PS-7: baris harga lama ditutup pada [tanggal]; muncul lagi setelah 30 hari. */
+    suspend fun tutupHargaLama(tanggal: LocalDate)
+
     /** PG-1 dan PG-3: menyalakan atau mematikan pengingat sore beserta jadwalnya; tawaran ikut selesai. */
     suspend fun aturPengingat(aktif: Boolean)
 
@@ -205,6 +212,12 @@ class GudangAndroid(
     }
 
     override suspend fun tutupTawaranPengingat() = pengguna { it.tutupTawaranPengingat() }
+
+    override suspend fun tampilkanHargaLama(tanggal: LocalDate, tanggalHarga: LocalDate?): Boolean = pengguna {
+        tampilHargaLama(tanggalHarga, tanggal, it.pengaturan()?.hargaLamaDitutup)
+    }
+
+    override suspend fun tutupHargaLama(tanggal: LocalDate) = pengguna { it.tutupHargaLama(tanggal) }
 
     override suspend fun aturPengingat(aktif: Boolean) = pengguna {
         it.aturPengingat(aktif)

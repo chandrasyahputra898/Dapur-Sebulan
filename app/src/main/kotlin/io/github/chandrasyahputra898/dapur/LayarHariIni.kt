@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,24 +71,27 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.chandrasyahputra898.dapur.data.FOLDER_FOTO
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
-import io.github.chandrasyahputra898.dapur.inti.tampilSisaGratis
-import io.github.chandrasyahputra898.dapur.inti.bolehPilihMenu
-import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
-import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanId
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
+import io.github.chandrasyahputra898.dapur.inti.HakPakai
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.IsianUang
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.Menu
+import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import io.github.chandrasyahputra898.dapur.inti.bahanDiRumahDipakai
+import io.github.chandrasyahputra898.dapur.inti.bolehPilihMenu
 import io.github.chandrasyahputra898.dapur.inti.periksaUangBelanja
+import io.github.chandrasyahputra898.dapur.inti.tampilSisaGratis
 import io.github.chandrasyahputra898.dapur.inti.tampilkanBiaya
+import io.github.chandrasyahputra898.dapur.inti.tulisBulanTahun
 import io.github.chandrasyahputra898.dapur.inti.tulisRupiah
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
+import java.time.Duration
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -95,8 +100,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.time.Duration
-import java.time.LocalDate
 
 /** Tanda setiap kartu menu di layar Hari Ini, untuk tes. */
 internal const val TAG_KARTU_MENU = "kartu_menu"
@@ -153,6 +156,8 @@ internal fun IsiHariIni(
     var lembarTidakDoyan by rememberSaveable { mutableStateOf<List<String>?>(null) }
     // PG-1: tawaran pengingat (16-Tawaran-Pengingat), hanya pada hari kedua.
     var tawaran by remember { mutableStateOf(false) }
+    // PS-7: baris harga lama (34-Harga-Lama) kalau data harga berumur lebih dari 90 hari.
+    var hargaLama by remember { mutableStateOf(false) }
     val lingkup = rememberCoroutineScope()
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal, hak) {
@@ -173,9 +178,11 @@ internal fun IsiHariIni(
         dipilih = menu
         if (menu == null) {
             // Tawaran pengingat diputuskan bersama pilihan, supaya tidak muncul belakangan dan menggeser kartu.
+            // Baris harga lama juga, supaya tidak muncul belakangan.
             val (h, rumah, tawarkan) = withContext(Dispatchers.IO) {
                 Triple(gudang.pilihanHariIni(tanggal, konten), gudang.bahanTersedia(tanggal, konten).diRumah, gudang.tawarkanPengingat(tanggal))
             }
+            hargaLama = withContext(Dispatchers.IO) { gudang.tampilkanHargaLama(tanggal, konten.tanggalHarga) }
             diRumah = rumah
             tawaran = tawarkan
             hasil = h
@@ -230,11 +237,15 @@ internal fun IsiHariIni(
     }
     val kabarMenyala = stringResource(R.string.pengingat_menyala)
     val kabarDitolak = stringResource(R.string.izin_ditolak_kabar)
-    // Jawaban tawaran tetap tersimpan walaupun ibu langsung pindah tab.
-    fun simpanTawaran(blok: suspend () -> Unit) {
-        tawaran = false
+    // Jawaban tetap tersimpan walaupun ibu langsung pindah tab.
+    fun simpanTetap(blok: suspend () -> Unit) {
         lingkup.launch(start = CoroutineStart.UNDISPATCHED) { withContext(NonCancellable + Dispatchers.IO) { blok() } }
     }
+    fun simpanTawaran(blok: suspend () -> Unit) {
+        tawaran = false
+        simpanTetap(blok)
+    }
+    val cekVersiBaru = ingatBukaHalamanBeli()
     val nyalakanPengingat = ingatMintaIzinNotifikasi { boleh ->
         if (boleh) {
             simpanTawaran { gudang.aturPengingat(true) }
@@ -253,6 +264,16 @@ internal fun IsiHariIni(
         KepalaTab(judul = stringResource(R.string.judul_hari_ini))
         BarisUangBelanja(uangBelanja, anggota, onUbah = { ubahUang = true })
         sisaGratis?.let { BarisSisaGratis(it, onLihat = bukaBeli) }
+        konten.tanggalHarga?.takeIf { hargaLama && hasil != null }?.let { harga ->
+            BarisHargaLama(
+                tanggalHarga = harga,
+                onCek = cekVersiBaru,
+                onTutup = {
+                    hargaLama = false
+                    simpanTetap { gudang.tutupHargaLama(tanggal) }
+                },
+            )
+        }
         if (tawaran && hasil != null) {
             BarisTawaranPengingat(onMau = nyalakanPengingat, onTutup = { simpanTawaran { gudang.tutupTawaranPengingat() } })
         }
@@ -818,3 +839,40 @@ internal fun KontenBawaan.nama(id: MasakanId): String = konten.masakan.first { i
 
 /** Tanda setiap masakan di lembar Mana yang tidak doyan, untuk tes. */
 internal const val TAG_PILIH_TIDAK_DOYAN = "pilih_tidak_doyan"
+
+/** PS-7 (34-Harga-Lama): data harga sudah lama; Cek versi baru membuka lynk.id, Tutup menyembunyikan 30 hari. */
+@Composable
+private fun BarisHargaLama(tanggalHarga: LocalDate, onCek: () -> Unit, onTutup: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(WarnaDapur.KuningLembut)
+            .padding(start = 14.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ikon_label_harga),
+            contentDescription = null,
+            tint = WarnaDapur.ArangLogo,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Column(modifier = Modifier.weight(1f).padding(top = 10.dp)) {
+            Text(
+                text = stringResource(R.string.harga_terakhir_diperbarui, tulisBulanTahun(tanggalHarga)),
+                style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold),
+                color = WarnaDapur.ArangLogo,
+            )
+            TextButton(
+                onClick = onCek,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.heightIn(min = 48.dp).offset(x = (-8).dp),
+            ) {
+                Text(text = stringResource(R.string.cek_versi_baru), style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = WarnaDapur.CokelatTepiPanci)
+            }
+        }
+        IconButton(onClick = onTutup, modifier = Modifier.size(48.dp).testTag(TAG_HARGA_LAMA_TUTUP)) {
+            Icon(painter = painterResource(R.drawable.ikon_tutup), contentDescription = stringResource(R.string.tutup), tint = WarnaDapur.ArangLogo)
+        }
+    }
+}

@@ -117,10 +117,7 @@ internal fun BarisSisaGratis(sisaHari: Int, onLihat: () -> Unit) {
  */
 @Composable
 internal fun KartuBeli(onPunyaKode: (() -> Unit)?, lengkap: Boolean = false) {
-    val konteks = LocalContext.current
-    var tanpaBrowser by rememberSaveable { mutableStateOf(false) }
-    if (tanpaBrowser) JendelaTanpaBrowser(onTutup = { tanpaBrowser = false })
-    val onBeli = { if (!bukaHalamanBeli(konteks)) tanpaBrowser = true }
+    val onBeli = ingatBukaHalamanBeli()
     val bentuk = RoundedCornerShape(if (lengkap) 20.dp else 18.dp)
     Column(
         modifier = Modifier
@@ -402,6 +399,18 @@ internal fun kirimEmailBantuan(konteks: Context, subjek: String): Boolean {
     } catch (_: ActivityNotFoundException) {
         false
     }
+}
+
+/**
+ * Aksi yang membuka [InfoRilis.TAUTAN_BELI] di browser (BY-5, PS-6); tanpa browser, alamatnya
+ * ditampilkan dan bisa disalin (T-BY-10).
+ */
+@Composable
+internal fun ingatBukaHalamanBeli(): () -> Unit {
+    val konteks = LocalContext.current
+    var tanpaBrowser by rememberSaveable { mutableStateOf(false) }
+    if (tanpaBrowser) JendelaTanpaBrowser(onTutup = { tanpaBrowser = false })
+    return { if (!bukaHalamanBeli(konteks)) tanpaBrowser = true }
 }
 
 /** BY-5: membuka [InfoRilis.TAUTAN_BELI] di browser; false kalau tidak ada yang bisa membukanya. */

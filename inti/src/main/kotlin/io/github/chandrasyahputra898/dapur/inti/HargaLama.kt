@@ -12,4 +12,7 @@ const val JEDA_HARGA_LAMA_HARI = 30L
  * PS-7 dan T-PS-4: baris "Harga terakhir diperbarui" tampil di Hari Ini kalau data harga berumur lebih
  * dari 90 hari pada [hariIni], dan belum ditutup dalam 30 hari terakhir.
  */
-fun tampilHargaLama(tanggalHarga: LocalDate?, hariIni: LocalDate, ditutupPada: LocalDate?): Boolean = TODO()
+fun tampilHargaLama(tanggalHarga: LocalDate?, hariIni: LocalDate, ditutupPada: LocalDate?): Boolean {
+    if (tanggalHarga == null || !hariIni.isAfter(tanggalHarga.plusDays(UMUR_HARGA_LAMA_HARI))) return false
+    return ditutupPada == null || !hariIni.isBefore(ditutupPada.plusDays(JEDA_HARGA_LAMA_HARI))
+}

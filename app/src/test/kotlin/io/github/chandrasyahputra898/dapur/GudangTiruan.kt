@@ -45,6 +45,10 @@ internal class GudangTiruan(
 
     override suspend fun tutupTawaranPengingat() = Unit
 
+    override suspend fun tampilkanHargaLama(tanggal: LocalDate, tanggalHarga: LocalDate?) = false
+
+    override suspend fun tutupHargaLama(tanggal: LocalDate) = Unit
+
     override suspend fun aturPengingat(aktif: Boolean) = Unit
 
     override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = Unit
