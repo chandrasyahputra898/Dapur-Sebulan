@@ -48,10 +48,18 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     private val dao = db.dao()
 
     suspend fun pengaturan(): Pengaturan? =
-        dao.pengaturan()?.let { Pengaturan(it.uangBelanja, it.anggota, it.pengingatAktif, it.jamPengingat) }
+        dao.pengaturan()?.let { Pengaturan(it.uangBelanja, it.anggota, it.pengingatAktif, it.jamPengingat, it.tawaranPengingatSelesai) }
 
     suspend fun simpanPengaturan(pengaturan: Pengaturan) = with(pengaturan) {
-        dao.simpan(PengaturanEntitas(uangBelanja = uangBelanja, anggota = anggota, pengingatAktif = pengingatAktif, jamPengingat = jamPengingat))
+        dao.simpan(
+            PengaturanEntitas(
+                uangBelanja = uangBelanja,
+                anggota = anggota,
+                pengingatAktif = pengingatAktif,
+                jamPengingat = jamPengingat,
+                tawaranPengingatSelesai = tawaranPengingatSelesai,
+            ),
+        )
     }
 
     suspend fun masaGratis(): MasaGratis? = dao.masaGratis()?.let { MasaGratis(it.tanggalMulai, it.tanggalTerakhirDibuka) }

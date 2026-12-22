@@ -37,10 +37,17 @@ import kotlinx.coroutines.withContext
 
 /**
  * Isi tab Pengaturan sementara (60-Pengaturan): baris Selera keluarga dengan jumlah tanda dan baris
- * Harga bahan dengan tanggal datanya. Isian lainnya menyusul di tugas 78.
+ * Harga bahan dengan tanggal datanya, lalu bagian Pengingat (tugas 77). Isian lainnya menyusul di tugas 78.
  */
 @Composable
-internal fun IsiPengaturan(konten: KontenBawaan, gudang: GudangDapur, bukaSeleraKeluarga: () -> Unit, bukaHargaBahan: () -> Unit) {
+internal fun IsiPengaturan(
+    konten: KontenBawaan,
+    gudang: GudangDapur,
+    bukaSeleraKeluarga: () -> Unit,
+    bukaHargaBahan: () -> Unit,
+    izinDitolak: Boolean,
+    ubahIzinDitolak: (Boolean) -> Unit,
+) {
     var jumlah by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) {
         jumlah = withContext(Dispatchers.IO) { gudang.tidakDoyan(konten) }.let { it.masakan.size + it.bahan.size }
@@ -69,6 +76,7 @@ internal fun IsiPengaturan(konten: KontenBawaan, gudang: GudangDapur, bukaSelera
             onClick = bukaHargaBahan,
         )
     }
+    BagianPengingat(gudang = gudang, izinDitolak = izinDitolak, ubahIzinDitolak = ubahIzinDitolak)
     Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
 }
 

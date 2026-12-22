@@ -182,6 +182,8 @@ private fun KerangkaUtama(
     var selera by rememberSaveable { mutableStateOf(false) }
     var hargaBahan by rememberSaveable { mutableStateOf(false) }
     var resepTerbuka by rememberSaveable { mutableStateOf<String?>(null) }
+    // PG-2: izin notifikasi ditolak saat menyalakan pengingat; petunjuknya tampil di Pengaturan.
+    var izinDitolak by rememberSaveable { mutableStateOf(false) }
 
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
@@ -280,6 +282,7 @@ private fun KerangkaUtama(
                     bukaBelanja = { belanja = it },
                     bukaAdaBahan = { adaBahan = true },
                     bukaResep = { resepTerbuka = it.nilai },
+                    onIzinDitolak = { izinDitolak = true },
                 )
                 TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, bukaResep = { resepTerbuka = it.nilai })
                 TabUtama.PENGATURAN -> IsiPengaturan(
@@ -287,6 +290,8 @@ private fun KerangkaUtama(
                     gudang = gudang,
                     bukaSeleraKeluarga = { selera = true },
                     bukaHargaBahan = { hargaBahan = true },
+                    izinDitolak = izinDitolak,
+                    ubahIzinDitolak = { izinDitolak = it },
                 )
                 TabUtama.SIMPANAN -> IsiSimpanan(gudang = gudang, beriKabar = beriKabar, beriKabarBatal = beriKabarBatal)
             }

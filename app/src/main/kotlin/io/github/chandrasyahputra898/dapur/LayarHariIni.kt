@@ -1,57 +1,47 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
-import io.github.chandrasyahputra898.dapur.inti.BahanId
-import io.github.chandrasyahputra898.dapur.inti.bahanDiRumahDipakai
-import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
-import io.github.chandrasyahputra898.dapur.inti.Menu
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.semantics.contentDescription
-import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
-import io.github.chandrasyahputra898.dapur.inti.IsianUang
-import io.github.chandrasyahputra898.dapur.inti.periksaUangBelanja
-import kotlinx.coroutines.launch
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,25 +57,37 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.chandrasyahputra898.dapur.data.FOLDER_FOTO
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
+import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
+import io.github.chandrasyahputra898.dapur.inti.IsianUang
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
+import io.github.chandrasyahputra898.dapur.inti.bahanDiRumahDipakai
+import io.github.chandrasyahputra898.dapur.inti.periksaUangBelanja
 import io.github.chandrasyahputra898.dapur.inti.tampilkanBiaya
 import io.github.chandrasyahputra898.dapur.inti.tulisRupiah
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.LocalDate
@@ -116,6 +118,7 @@ internal fun IsiHariIni(
     bukaBelanja: (DetailTerbuka) -> Unit,
     bukaAdaBahan: () -> Unit,
     bukaResep: (MasakanId) -> Unit,
+    onIzinDitolak: () -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
@@ -130,6 +133,8 @@ internal fun IsiHariIni(
     var ubahUang by rememberSaveable { mutableStateOf(false) }
     // Isi kartu yang lembar Mana yang tidak doyan-nya terbuka (24-Pilih-Tidak-Doyan).
     var lembarTidakDoyan by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    // PG-1: tawaran pengingat (16-Tawaran-Pengingat), hanya pada hari kedua.
+    var tawaran by remember { mutableStateOf(false) }
     val lingkup = rememberCoroutineScope()
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal) {
@@ -143,6 +148,8 @@ internal fun IsiHariIni(
         if (menu == null) {
             val (h, rumah) = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) to gudang.bahanTersedia(tanggal, konten).diRumah }
             diRumah = rumah
+            // Diputuskan sebelum kartu tampil, supaya tawaran tidak muncul belakangan dan menggeser kartu.
+            tawaran = withContext(Dispatchers.IO) { gudang.tawarkanPengingat(tanggal) }
             hasil = h
         }
         // AW-5: masa gratis dimulai saat Hari Ini pertama kali menampilkan hasil, apa pun statusnya.
@@ -180,12 +187,33 @@ internal fun IsiHariIni(
         )
         return
     }
+    val kabarMenyala = stringResource(R.string.pengingat_menyala)
+    val kabarDitolak = stringResource(R.string.izin_ditolak_kabar)
+    // Jawaban tawaran tetap tersimpan walaupun ibu langsung pindah tab.
+    fun simpanTawaran(blok: suspend () -> Unit) {
+        tawaran = false
+        lingkup.launch(start = CoroutineStart.UNDISPATCHED) { withContext(NonCancellable + Dispatchers.IO) { blok() } }
+    }
+    val nyalakanPengingat = ingatMintaIzinNotifikasi { boleh ->
+        if (boleh) {
+            simpanTawaran { gudang.aturPengingat(true) }
+            beriKabar(kabarMenyala)
+        } else {
+            // PG-2: izin ditolak, pengingat tetap mati; petunjuknya ada di Pengaturan.
+            simpanTawaran { gudang.tutupTawaranPengingat() }
+            onIzinDitolak()
+            beriKabar(kabarDitolak)
+        }
+    }
     val kartu: @Composable (Pilihan) -> Unit = { p ->
         KartuMenu(p, konten, diRumah, onTidakDoyan = { lembarTidakDoyan = listOfNotNull(p.lauk, p.sayur, p.pelengkap).map { it.nilai } }, onPilih = { bukaDetail(DetailTerbuka(Menu(p.lauk, p.sayur, p.pelengkap), tanggal)) })
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         KepalaTab(judul = stringResource(R.string.judul_hari_ini))
         BarisUangBelanja(uangBelanja, anggota, onUbah = { ubahUang = true })
+        if (tawaran && hasil != null) {
+            BarisTawaranPengingat(onMau = nyalakanPengingat, onTutup = { simpanTawaran { gudang.tutupTawaranPengingat() } })
+        }
         when (val h = hasil) {
             is HasilPilihan.Lengkap -> h.pilihan.forEach { kartu(it) }
             is HasilPilihan.Sebagian -> {

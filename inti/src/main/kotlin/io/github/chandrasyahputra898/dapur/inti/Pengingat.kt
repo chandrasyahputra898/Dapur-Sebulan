@@ -38,4 +38,5 @@ fun bolehKirimPengingat(
  * PG-1: tawaran pengingat di Hari Ini muncul hanya pada hari kedua sejak [tanggalMulai] (hari Hari Ini
  * pertama tampil), selama pengingat belum aktif dan tawarannya belum dijawab atau ditutup.
  */
-fun tawarkanPengingat(tanggalMulai: LocalDate?, hariIni: LocalDate, pengingatAktif: Boolean, tawaranSelesai: Boolean): Boolean = TODO()
+fun tawarkanPengingat(tanggalMulai: LocalDate?, hariIni: LocalDate, pengingatAktif: Boolean, tawaranSelesai: Boolean): Boolean =
+    tanggalMulai != null && hariIni == tanggalMulai.plusDays(1) && !pengingatAktif && !tawaranSelesai

@@ -30,6 +30,7 @@ import io.github.chandrasyahputra898.dapur.inti.laukDiKartu
 import io.github.chandrasyahputra898.dapur.inti.pilihanDariSimpanan
 import io.github.chandrasyahputra898.dapur.inti.susunDaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.susunPilihan
+import io.github.chandrasyahputra898.dapur.inti.tawarkanPengingat
 import io.github.chandrasyahputra898.dapur.inti.urutanSeri
 import java.time.LocalDate
 
@@ -102,6 +103,18 @@ interface GudangDapur {
     /** SM-5: Batalkan hapus; simpanan kembali di tempatnya. */
     suspend fun pulihkanSimpanan(simpanan: Simpanan)
 
+    /** Pengaturan tersimpan, atau null sebelum Pertanyaan Awal dijawab. */
+    suspend fun pengaturan(): Pengaturan?
+
+    /** PG-1: tawaran pengingat ditampilkan di Hari Ini pada [tanggal]. */
+    suspend fun tawarkanPengingat(tanggal: LocalDate): Boolean
+
+    /** PG-1: tawaran ditutup atau izinnya ditolak; tawaran tidak muncul lagi. */
+    suspend fun tutupTawaranPengingat()
+
+    /** PG-1 dan PG-3: menyalakan atau mematikan pengingat sore beserta jadwalnya; tawaran ikut selesai. */
+    suspend fun aturPengingat(aktif: Boolean)
+
     /** Harga yang dibetulkan ibu per bahan (HG-2). */
     suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int>
 
@@ -133,13 +146,31 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
     override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = pengguna {
         val lama = it.pengaturan()
         it.simpanPengaturan(
-            Pengaturan(
+            lama?.copy(uangBelanja = uangBelanja, anggota = anggota) ?: Pengaturan(
                 uangBelanja = uangBelanja,
                 anggota = anggota,
-                pengingatAktif = lama?.pengingatAktif ?: AngkaTetap.PENGINGAT_AKTIF_AWAL,
-                jamPengingat = lama?.jamPengingat ?: AngkaTetap.JAM_PENGINGAT_AWAL,
+                pengingatAktif = AngkaTetap.PENGINGAT_AKTIF_AWAL,
+                jamPengingat = AngkaTetap.JAM_PENGINGAT_AWAL,
             ),
         )
+    }
+
+    override suspend fun pengaturan(): Pengaturan? = pengguna { it.pengaturan() }
+
+    override suspend fun tawarkanPengingat(tanggal: LocalDate): Boolean = pengguna {
+        val atur = it.pengaturan() ?: return@pengguna false
+        tawarkanPengingat(it.masaGratis()?.tanggalMulai, tanggal, atur.pengingatAktif, atur.tawaranPengingatSelesai)
+    }
+
+    override suspend fun tutupTawaranPengingat() = pengguna {
+        it.pengaturan()?.let { lama -> it.simpanPengaturan(lama.copy(tawaranPengingatSelesai = true)) }
+        Unit
+    }
+
+    override suspend fun aturPengingat(aktif: Boolean) = pengguna {
+        val lama = it.pengaturan() ?: return@pengguna
+        it.simpanPengaturan(lama.copy(pengingatAktif = aktif, tawaranPengingatSelesai = true))
+        JadwalPengingat.atur(context, aktif, lama.jamPengingat)
     }
 
     override suspend fun catatHariIniTampil() = pengguna {

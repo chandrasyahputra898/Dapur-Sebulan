@@ -28,7 +28,17 @@ internal class GudangTiruan(
 ) : GudangDapur {
     private val centang = mutableSetOf<BahanId>()
 
-    override suspend fun muat() = DataAwal(konten, Pengaturan(uangBelanja, 4, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0)))
+    private val atur = Pengaturan(uangBelanja, 4, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0))
+
+    override suspend fun muat() = DataAwal(konten, atur)
+
+    override suspend fun pengaturan() = atur
+
+    override suspend fun tawarkanPengingat(tanggal: LocalDate) = false
+
+    override suspend fun tutupTawaranPengingat() = Unit
+
+    override suspend fun aturPengingat(aktif: Boolean) = Unit
 
     override suspend fun simpanJawaban(uangBelanja: Int, anggota: Int) = Unit
 

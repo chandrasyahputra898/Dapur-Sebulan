@@ -20,7 +20,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 // Tabel pengguna.db (PRD 7.2). Kolom mengikuti urutan di PRD. Skema 1 dipakai APK uji tahap 2;
-// skema 2 menambah aktivasi, resep_dibuka, dan simpanan untuk tahap 3 (migrasi otomatis 1 ke 2).
+// skema 2 menambah aktivasi, resep_dibuka, dan simpanan untuk tahap 3 (migrasi otomatis 1 ke 2);
+// skema 3 menambah pengaturan.tawaran_pengingat_selesai (migrasi otomatis 2 ke 3).
 
 /** Tabel pengaturan dan masa_gratis hanya punya satu baris. */
 internal const val BARIS_TUNGGAL = 1
@@ -32,6 +33,8 @@ internal data class PengaturanEntitas(
     val anggota: Int,
     @ColumnInfo(name = "pengingat_aktif") val pengingatAktif: Boolean,
     @ColumnInfo(name = "jam_pengingat") val jamPengingat: LocalTime,
+    // Skema 3: PG-1, tawaran pengingat di Hari Ini sudah dijawab atau ditutup.
+    @ColumnInfo(name = "tawaran_pengingat_selesai", defaultValue = "0") val tawaranPengingatSelesai: Boolean = false,
 )
 
 @Entity(tableName = "masa_gratis")
@@ -287,10 +290,11 @@ internal abstract class PenggunaDao {
         BelanjaCentangEntitas::class, TidakDoyanEntitas::class, BahanTersediaEntitas::class, HargaIbuEntitas::class,
         AktivasiEntitas::class, ResepDibukaEntitas::class, SimpananEntitas::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    // 1 ke 2 hanya menambah tabel, jadi cukup migrasi otomatis Room; isi lama tidak disentuh (T-DT-1).
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // 1 ke 2 hanya menambah tabel, 2 ke 3 hanya menambah kolom dengan nilai awal, jadi cukup migrasi
+    // otomatis Room; isi lama tidak disentuh (T-DT-1).
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(PengubahWaktu::class)
 internal abstract class PenggunaDb : RoomDatabase() {
