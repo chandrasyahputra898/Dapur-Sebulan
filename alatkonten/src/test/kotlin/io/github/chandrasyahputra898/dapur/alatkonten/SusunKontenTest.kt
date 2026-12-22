@@ -116,6 +116,21 @@ class SusunKontenTest {
     }
 
     @Test
+    fun `nama masakan atau bahan yang sama ditolak supaya ibu bisa membedakannya`() {
+        // Huruf besar kecil dan spasi di ujung tidak membuat nama berbeda.
+        val lembar = lembarSah()
+            .ganti("masakan", tab(JUDUL_MASAKAN, *BARIS_MASAKAN, "L9| tongkol Balado |lauk|30|2|Jawa Barat|L9.webp|"))
+            .ganti("bahan", tab(JUDUL_BAHAN, *BARIS_BAHAN, "garam_halus|GARAM|Bumbu dapur|gram|bungkus|250|TRUE|"))
+        assertEquals(
+            listOf(
+                "masakan baris 5: nama \"tongkol Balado\" sudah dipakai di baris 2",
+                "bahan baris 6: nama \"GARAM\" sudah dipakai di baris 5",
+            ),
+            kesalahan(lembar),
+        )
+    }
+
+    @Test
     fun `DT-1 id ganda dan rujukan yang tidak ada ditolak`() {
         val lembar = lembarSah()
             .ganti("masakan", tab(JUDUL_MASAKAN, *BARIS_MASAKAN, "L1|Tongkol lagi|lauk|30|2|Jawa Barat|L1b.webp|"))
