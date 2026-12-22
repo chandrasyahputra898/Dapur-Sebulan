@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -95,7 +97,7 @@ internal fun ComposeTestRule.periksaMt7(tempat: String) {
         // jadi ukuran aslinya (tanpa potongan) juga diterima.
         val b = node.touchBoundsInRoot
         val cukup = (b.width >= minimal && b.height >= minimal) || (node.size.width >= minimal && node.size.height >= minimal)
-        assertTrue("area sentuh ${node.size.width}x${node.size.height}px di $tempat", cukup)
+        assertTrue("area sentuh ${node.size.width}x${node.size.height}px \"${namaNode(node)}\" di $tempat", cukup)
     }
 }
 
@@ -124,6 +126,16 @@ internal fun ComposeTestRule.periksaTidakTerpotong(tempat: String) {
         }
     assertTrue("di $tempat: ${temuan.joinToString("; ")}", temuan.isEmpty())
 }
+
+/** MT-8: setiap yang bisa diketuk, dicentang, atau diisi punya nama yang dibacakan TalkBack. */
+internal fun ComposeTestRule.periksaLabelTalkBack(tempat: String): Unit = TODO()
+
+/** Teks atau keterangan gambar sebuah node, untuk pesan gagal dan pemeriksaan TalkBack. */
+private fun namaNode(node: SemanticsNode): String =
+    (node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
+        node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+        listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText)?.text))
+        .filter { it.isNotBlank() }.joinToString(" ")
 
 private fun ukuranTeks(node: SemanticsNode): Pair<String, Float> {
     val hasil = mutableListOf<TextLayoutResult>()
