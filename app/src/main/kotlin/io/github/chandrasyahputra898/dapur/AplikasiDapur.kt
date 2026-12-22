@@ -5,12 +5,16 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -20,15 +24,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
-import kotlinx.coroutines.delay
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,20 +44,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.chandrasyahputra898.dapur.data.KontenBawaan
-import io.github.chandrasyahputra898.dapur.inti.ambilTautan
+import androidx.compose.ui.unit.sp
 import io.github.chandrasyahputra898.dapur.data.HasilSimpan
-import kotlinx.coroutines.NonCancellable
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.Box
+import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.ambilTautan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Empat tab utama di navigasi bawah (PRD 3). */
@@ -113,6 +115,7 @@ fun AplikasiDapur(gudang: GudangDapur, dibagikan: TautanDibagikan? = null, onDib
             tab = tab,
             ubahTab = { tab = it },
             onUangBerubah = { tahap = t.copy(uangBelanja = it) },
+            onAnggotaBerubah = { tahap = t.copy(anggota = it) },
         )
     }
     val d = lembar
@@ -156,6 +159,7 @@ private fun KerangkaUtama(
     tab: TabUtama,
     ubahTab: (TabUtama) -> Unit,
     onUangBerubah: (Int) -> Unit,
+    onAnggotaBerubah: (Int) -> Unit,
 ) {
     // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
     // dari Hari Ini, aplikasi ditutup seperti biasa.
@@ -184,6 +188,9 @@ private fun KerangkaUtama(
     var resepTerbuka by rememberSaveable { mutableStateOf<String?>(null) }
     // PG-2: izin notifikasi ditolak saat menyalakan pengingat; petunjuknya tampil di Pengaturan.
     var izinDitolak by rememberSaveable { mutableStateOf(false) }
+    var privasi by rememberSaveable { mutableStateOf(false) }
+    // Perubahan Pengaturan yang menyusun ulang pilihan; Hari Ini menunggunya sebelum membaca pilihan.
+    val simpananPengaturan = remember { Mutex() }
 
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
@@ -201,6 +208,10 @@ private fun KerangkaUtama(
     }
     resepTerbuka?.let { id ->
         LayarDetailResep(konten = utama.konten, gudang = gudang, masakan = MasakanId(id), anggota = utama.anggota, onKembali = { resepTerbuka = null })
+        return
+    }
+    if (privasi) {
+        LayarKebijakanPrivasi(onKembali = { privasi = false })
         return
     }
     if (hargaBahan) {
@@ -283,13 +294,21 @@ private fun KerangkaUtama(
                     bukaAdaBahan = { adaBahan = true },
                     bukaResep = { resepTerbuka = it.nilai },
                     onIzinDitolak = { izinDitolak = true },
+                    simpananPengaturan = simpananPengaturan,
                 )
                 TabUtama.RESEP -> IsiResep(konten = utama.konten, gudang = gudang, bukaResep = { resepTerbuka = it.nilai })
                 TabUtama.PENGATURAN -> IsiPengaturan(
                     konten = utama.konten,
                     gudang = gudang,
+                    uangBelanja = utama.uangBelanja,
+                    anggota = utama.anggota,
+                    onUangBerubah = onUangBerubah,
+                    onAnggotaBerubah = onAnggotaBerubah,
+                    simpananPengaturan = simpananPengaturan,
+                    beriKabar = beriKabar,
                     bukaSeleraKeluarga = { selera = true },
                     bukaHargaBahan = { hargaBahan = true },
+                    bukaKebijakanPrivasi = { privasi = true },
                     izinDitolak = izinDitolak,
                     ubahIzinDitolak = { izinDitolak = it },
                 )

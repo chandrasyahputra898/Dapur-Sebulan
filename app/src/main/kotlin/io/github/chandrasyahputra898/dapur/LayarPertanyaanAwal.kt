@@ -146,7 +146,7 @@ private fun JudulPertanyaan(teks: String, modifier: Modifier = Modifier) {
 
 /** Kurang dan tambah orang, 1 sampai 15 (AW-3). */
 @Composable
-private fun PenghitungOrang(anggota: Int, onUbah: (Int) -> Unit) {
+internal fun PenghitungOrang(anggota: Int, onUbah: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .border(BorderStroke(2.dp, WarnaDapur.GarisTegas), SUDUT)

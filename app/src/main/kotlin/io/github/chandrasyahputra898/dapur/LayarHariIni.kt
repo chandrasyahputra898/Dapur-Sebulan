@@ -88,6 +88,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.LocalDate
@@ -119,6 +121,7 @@ internal fun IsiHariIni(
     bukaAdaBahan: () -> Unit,
     bukaResep: (MasakanId) -> Unit,
     onIzinDitolak: () -> Unit,
+    simpananPengaturan: Mutex,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
@@ -138,6 +141,8 @@ internal fun IsiHariIni(
     val lingkup = rememberCoroutineScope()
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal) {
+        // Uang atau anggota yang baru diubah di Pengaturan disimpan dulu, baru pilihannya dibaca.
+        simpananPengaturan.withLock { }
         val menu = withContext(Dispatchers.IO) { gudang.menuDipilih(tanggal, konten) }
         belanja = menu?.let { p ->
             withContext(Dispatchers.IO) {
@@ -302,7 +307,7 @@ internal fun IsiHariIni(
 /** 11-Ubah-Uang: lembar dari bawah untuk mengganti uang belanja sehari (HI-21). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LembarUbahUang(uangSekarang: Int, onTutup: () -> Unit, onSimpan: (Int) -> Unit) {
+internal fun LembarUbahUang(uangSekarang: Int, onTutup: () -> Unit, onSimpan: (Int) -> Unit) {
     var ketikan by rememberSaveable { mutableStateOf(uangSekarang.toString()) }
     var salah by rememberSaveable { mutableStateOf<String?>(null) }
     val pesanKecil = stringResource(R.string.uang_terlalu_kecil, tulisRupiah(AngkaTetap.UANG_BELANJA_MIN))

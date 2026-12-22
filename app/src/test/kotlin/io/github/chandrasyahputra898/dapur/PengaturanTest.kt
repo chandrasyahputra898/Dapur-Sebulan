@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.content.Intent
 import android.util.Log
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
@@ -80,10 +81,10 @@ class PengaturanTest {
 
     /** Tulisan pada kartu menu Hari Ini, untuk melihat pilihan disusun ulang. */
     private fun isiKartu(): List<String> =
-        aturan.onAllNodes(hasTestTag(TAG_KARTU_MENU), useUnmergedTree = true).fetchSemanticsNodes().map { n ->
-            n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString() +
-                n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
-        }
+        aturan.onAllNodes(hasTestTag(TAG_KARTU_MENU), useUnmergedTree = true).fetchSemanticsNodes().map { tulisanDi(it).joinToString(" ") }
+
+    private fun tulisanDi(n: SemanticsNode): List<String> =
+        n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.children.flatMap(::tulisanDi)
 
     private fun barisJudul(id: Int) = hasText(teks(id)) and hasClickAction()
 
@@ -134,6 +135,7 @@ class PengaturanTest {
             bukaTab(R.string.tab_hari_ini)
             aturan.tungguTampil(hasText(konteks.resources.getQuantityString(R.plurals.uang_belanja_orang, 5, 5)))
             aturan.tungguTampil(hasTestTag(TAG_KARTU_MENU))
+            assertTrue("kartu Hari Ini terbaca", sebelum.all { it.contains("Rp") })
             assertNotEquals("kisaran biaya dihitung ulang untuk 5 orang", sebelum, isiKartu())
         }
     }

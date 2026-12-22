@@ -103,7 +103,6 @@
     <string name="judul_simpanan">Simpanan resep</string>
     <string name="judul_pengaturan">Pengaturan</string>
     <!-- Isi sementara sampai layarnya dibangun -->
-    <string name="isi_tab_menyusul">Bagian ini sedang disiapkan.</string>
     <!-- 20-Bahan-Kosong, 21-Bahan-Di-Rumah, 22-Bahan-Dijual -->
     <string name="ada_bahan_apa">Ada bahan apa?</string>
     <string name="bagian_di_rumah">Ada di rumah</string>

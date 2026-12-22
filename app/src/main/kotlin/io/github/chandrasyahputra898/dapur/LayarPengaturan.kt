@@ -1,10 +1,14 @@
 package io.github.chandrasyahputra898.dapur
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,48 +22,86 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.inti.tulisBulanTahun
+import io.github.chandrasyahputra898.dapur.inti.tulisRupiah
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Isi tab Pengaturan sementara (60-Pengaturan): baris Selera keluarga dengan jumlah tanda dan baris
- * Harga bahan dengan tanggal datanya, lalu bagian Pengingat (tugas 77). Isian lainnya menyusul di tugas 78.
+ * Isi tab Pengaturan (60-Pengaturan): keluarga dan belanja, pengingat, dan aplikasi. Semua isian bisa
+ * diubah kapan saja (AT-1); uang dan anggota langsung menyusun ulang pilihan Hari Ini (HI-19). Beli dan
+ * aktivasi menyusul di tahap 4, Hapus semua data saya di tugas 79.
  */
 @Composable
 internal fun IsiPengaturan(
     konten: KontenBawaan,
     gudang: GudangDapur,
+    uangBelanja: Int,
+    anggota: Int,
+    onUangBerubah: (Int) -> Unit,
+    onAnggotaBerubah: (Int) -> Unit,
+    simpananPengaturan: Mutex,
+    beriKabar: (String) -> Unit,
     bukaSeleraKeluarga: () -> Unit,
     bukaHargaBahan: () -> Unit,
+    bukaKebijakanPrivasi: () -> Unit,
     izinDitolak: Boolean,
     ubahIzinDitolak: (Boolean) -> Unit,
 ) {
+    val konteks = LocalContext.current
+    val tanggal = ingatHariIni()
     var jumlah by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) {
         jumlah = withContext(Dispatchers.IO) { gudang.tidakDoyan(konten) }.let { it.masakan.size + it.bahan.size }
     }
-    val bentuk = RoundedCornerShape(18.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(bentuk)
-            .background(WarnaDapur.Putih)
-            .border(1.dp, WarnaDapur.GarisLembut, bentuk),
-    ) {
+    var ubahUang by rememberSaveable { mutableStateOf(false) }
+    val lingkup = rememberCoroutineScope()
+    // Perubahan disimpan berurutan dan tetap selesai walaupun ibu langsung pindah tab; Hari Ini menunggu
+    // kunci yang sama sebelum membaca pilihan, jadi selalu melihat pilihan yang sudah disusun ulang.
+    fun simpan(blok: suspend () -> Unit) {
+        lingkup.launch(start = CoroutineStart.UNDISPATCHED) {
+            withContext(NonCancellable) { simpananPengaturan.withLock { withContext(Dispatchers.IO) { blok() } } }
+        }
+    }
+
+    JudulBagianPengaturan(stringResource(R.string.keluarga_dan_belanja))
+    KartuPengaturan {
+        BarisPengaturan(
+            ikon = R.drawable.ikon_label_harga,
+            judul = stringResource(R.string.uang_belanja_sehari),
+            keterangan = tulisRupiah(uangBelanja),
+            onClick = { ubahUang = true },
+        )
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
+        BarisAnggota(anggota) { baru ->
+            onAnggotaBerubah(baru)
+            simpan { gudang.ubahAnggota(baru, tanggal, konten) }
+        }
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
         BarisPengaturan(
             ikon = R.drawable.ikon_tidak_doyan,
             judul = stringResource(R.string.selera_keluarga),
@@ -77,17 +119,106 @@ internal fun IsiPengaturan(
         )
     }
     BagianPengingat(gudang = gudang, izinDitolak = izinDitolak, ubahIzinDitolak = ubahIzinDitolak)
-    Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
+    JudulBagianPengaturan(stringResource(R.string.bagian_aplikasi))
+    KartuPengaturan {
+        BarisPengaturan(
+            ikon = R.drawable.ikon_versi,
+            judul = stringResource(R.string.versi_aplikasi),
+            keterangan = konten.tanggalHarga?.let { stringResource(R.string.versi_dan_harga, BuildConfig.VERSION_NAME, tulisBulanTahun(it)) }
+                ?: stringResource(R.string.versi_saja, BuildConfig.VERSION_NAME),
+            onClick = null,
+        )
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
+        BarisPengaturan(
+            ikon = R.drawable.ikon_info,
+            judul = stringResource(R.string.hubungi_bantuan),
+            keterangan = InfoRilis.KONTAK_BANTUAN,
+            onClick = { hubungiBantuan(konteks, beriKabar) },
+        )
+        HorizontalDivider(color = WarnaDapur.GarisLembut)
+        BarisPengaturan(ikon = R.drawable.ikon_resep, judul = stringResource(R.string.kebijakan_privasi), keterangan = null, onClick = bukaKebijakanPrivasi)
+    }
+    if (ubahUang) {
+        LembarUbahUang(
+            uangSekarang = uangBelanja,
+            onTutup = { ubahUang = false },
+            onSimpan = { baru ->
+                ubahUang = false
+                if (baru != uangBelanja) {
+                    onUangBerubah(baru)
+                    simpan { gudang.ubahUangBelanja(baru, tanggal, konten) }
+                }
+            },
+        )
+    }
 }
 
-/** Satu baris Pengaturan: ikon, judul, keterangan kecil, dan panah. */
+/** AT-2: email ke kontak bantuan; tanpa aplikasi email, alamatnya ditampilkan supaya bisa ditulis sendiri. */
+private fun hubungiBantuan(context: Context, beriKabar: (String) -> Unit) {
+    val email = Intent(Intent.ACTION_SENDTO, "mailto:${InfoRilis.KONTAK_BANTUAN}".toUri())
+        .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.subjek_bantuan, BuildConfig.VERSION_NAME))
+    try {
+        context.startActivity(email)
+    } catch (_: ActivityNotFoundException) {
+        beriKabar(context.getString(R.string.tidak_ada_aplikasi_email, InfoRilis.KONTAK_BANTUAN))
+    }
+}
+
+/** Judul bagian Pengaturan, seperti "Keluarga dan belanja". */
 @Composable
-private fun BarisPengaturan(ikon: Int, judul: String, keterangan: String?, onClick: () -> Unit) {
+internal fun JudulBagianPengaturan(teks: String) {
+    Text(
+        text = teks,
+        style = HurufDapur.namaMasakan,
+        color = WarnaDapur.ArangLogo,
+        modifier = Modifier.padding(top = 6.dp).semantics { heading() },
+    )
+}
+
+/** Kartu putih bergaris tipis yang membungkus baris-baris satu bagian. */
+@Composable
+internal fun KartuPengaturan(isi: @Composable ColumnScope.() -> Unit) {
+    val bentuk = RoundedCornerShape(18.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(bentuk)
+            .background(WarnaDapur.Putih)
+            .border(1.dp, WarnaDapur.GarisLembut, bentuk),
+        content = isi,
+    )
+}
+
+/** Masak untuk: kurang dan tambah orang langsung di barisnya (60-Pengaturan). */
+@Composable
+private fun BarisAnggota(anggota: Int, onUbah: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 66.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(painter = painterResource(R.drawable.ikon_orang), contentDescription = null, tint = WarnaDapur.CokelatTepiPanci)
+        Text(
+            text = stringResource(R.string.masak_untuk),
+            style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold),
+            color = WarnaDapur.ArangLogo,
+            modifier = Modifier.weight(1f),
+        )
+        PenghitungOrang(anggota = anggota, onUbah = onUbah)
+    }
+}
+
+/** Satu baris Pengaturan: ikon, judul, keterangan kecil, dan panah kalau bisa diketuk. */
+@Composable
+private fun BarisPengaturan(ikon: Int, judul: String, keterangan: String?, onClick: (() -> Unit)?) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 66.dp)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.semantics(mergeDescendants = true) { })
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -97,6 +228,6 @@ private fun BarisPengaturan(ikon: Int, judul: String, keterangan: String?, onCli
             Text(text = judul, style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = WarnaDapur.ArangLogo)
             keterangan?.let { Text(text = it, style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup) }
         }
-        Icon(painter = painterResource(R.drawable.ikon_lanjut), contentDescription = null, tint = WarnaDapur.TeksRedup)
+        if (onClick != null) Icon(painter = painterResource(R.drawable.ikon_lanjut), contentDescription = null, tint = WarnaDapur.TeksRedup)
     }
 }
