@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
+import io.github.chandrasyahputra898.dapur.inti.periksaKode
 import io.github.chandrasyahputra898.dapur.inti.SidikKode
 import io.github.chandrasyahputra898.dapur.inti.HasilKode
 import android.content.Context
@@ -428,7 +429,14 @@ class GudangAndroid(
 
     override suspend fun resepDibuka(konten: KontenBawaan): Set<MasakanId> = pengguna { it.resepDibuka(konten.konten) }
 
-    override suspend fun masukkanKode(masukan: String): HasilKode = TODO()
+    override suspend fun masukkanKode(masukan: String): HasilKode {
+        val daftar = daftarKode?.invoke() ?: SumberKonten.buka(context).use { it.kodeAktivasi() }
+        // BY-11: tanggal HP apa adanya, bukan tanggal terakhir dibuka (BY-2).
+        val hari = hariIni()
+        val hasil = periksaKode(masukan, daftar, hari)
+        if (hasil is HasilKode.Diterima) pengguna { it.aktifkan(hasil.sidik, hari) }
+        return hasil
+    }
 
     override suspend fun menuTerakhir(konten: KontenBawaan): MenuDimasak? = pengguna { p ->
         val hari = hariIni()

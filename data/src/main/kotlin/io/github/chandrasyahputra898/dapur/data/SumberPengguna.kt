@@ -131,6 +131,11 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     /** Kode aktivasi sudah pernah diterima (PRD 6). */
     suspend fun sudahAktif(): Boolean = dao.adaAktivasi()
 
+    /** BY-8: menyimpan sidik kode yang diterima; aktivasi pertama yang dipertahankan. */
+    suspend fun aktifkan(sidik: String, tanggal: LocalDate) {
+        if (!dao.adaAktivasi()) dao.simpanAktivasi(AktivasiEntitas(sidik = sidik, tanggalAktif = tanggal))
+    }
+
     /** Satu menu per tanggal: mencatat lagi di tanggal yang sama menggantinya (HI-22). */
     suspend fun catatMasak(menu: MenuDimasak) =
         dao.catat(RiwayatMasakEntitas(menu.tanggal, menu.lauk.nilai, menu.sayur.nilai, menu.pelengkap?.nilai))
