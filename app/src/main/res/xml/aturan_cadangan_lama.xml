@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<full-backup-content />
+<!-- DT-4 dan DT-5, Android 11 ke bawah: sama dengan aturan_cadangan.xml, hanya pengguna.db. -->
+<full-backup-content>
+    <include domain="database" path="pengguna.db" />
+    <include domain="database" path="pengguna.db-wal" />
+</full-backup-content>

@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    DT-4 dan DT-5, Android 12 ke atas: Auto Backup ke akun Google ibu dan pindah HP hanya membawa
+    pengguna.db (pengaturan, selera, harga dari ibu, simpanan, aktivasi, dan masa gratis). konten.db,
+    jadwal WorkManager, dan berkas lain tidak ikut, karena konten dipasang ulang dari aplikasi dan
+    jadwal pengingat dibuat lagi saat aplikasi dibuka. Berkas -wal ikut supaya tulisan terakhir yang
+    belum dipindah ke berkas utama tidak hilang.
+-->
 <data-extraction-rules>
-    <cloud-backup />
-    <device-transfer />
+    <cloud-backup>
+        <include domain="database" path="pengguna.db" />
+        <include domain="database" path="pengguna.db-wal" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="pengguna.db" />
+        <include domain="database" path="pengguna.db-wal" />
+    </device-transfer>
 </data-extraction-rules>

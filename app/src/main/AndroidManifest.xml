@@ -3,9 +3,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- enableOnBackInvokedCallback: gerakan kembali cara baru (Android 13 ke atas). -->
+    <!-- enableOnBackInvokedCallback: gerakan kembali cara baru (Android 13 ke atas).
+         Auto Backup hanya membawa pengguna.db (DT-4, DT-5): dataExtractionRules untuk Android 12 ke atas,
+         fullBackupContent untuk versi di bawahnya. -->
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/aturan_cadangan"
+        android:fullBackupContent="@xml/aturan_cadangan_lama"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/nama_aplikasi"
