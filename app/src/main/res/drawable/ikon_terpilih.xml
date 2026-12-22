@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koin bercentang untuk pilihan terpilih, dari Desain/Berkas HTML/01-Pertanyaan-Awal. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <path
+        android:fillColor="#FFFCCD5F"
+        android:pathData="M1.6,15a13.4,13.4 0,1 0,26.8 0a13.4,13.4 0,1 0,-26.8 0"
+        android:strokeWidth="2"
+        android:strokeColor="#FF953D1D" />
+    <path
+        android:fillColor="#FFF5A623"
+        android:pathData="M5,15a10,10 0,1 0,20 0a10,10 0,1 0,-20 0"
+        android:strokeWidth="1.2"
+        android:strokeColor="#FFDA7D20" />
+    <path
+        android:pathData="M9.8,15.4l3.7,3.7 6.9,-7.4"
+        android:strokeWidth="5.4"
+        android:strokeColor="#FF953D1D"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.8,15.4l3.7,3.7 6.9,-7.4"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFFF3CF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -45,15 +45,9 @@ enum class TabUtama(@param:StringRes val label: Int, @param:StringRes val judul:
     PENGATURAN(R.string.tab_pengaturan, R.string.judul_pengaturan, R.drawable.ikon_pengaturan),
 }
 
-/** Layar Pembuka selama konten dimuat, lalu empat tab utama. */
+/** Layar Pembuka selama data dimuat, lalu Pertanyaan Awal (sekali saja) atau empat tab utama. */
 @Composable
-fun AplikasiDapur(muatKonten: suspend () -> KontenBawaan) {
-    val konten by produceState<KontenBawaan?>(initialValue = null) { value = withContext(Dispatchers.IO) { muatKonten() } }
-    when (val isi = konten) {
-        null -> LayarPembuka()
-        else -> KerangkaUtama(isi)
-    }
-}
+fun AplikasiDapur(gudang: GudangDapur): Unit = TODO("Pertanyaan Awal belum dibuat (tugas 54)")
 
 @Composable
 private fun KerangkaUtama(konten: KontenBawaan) {

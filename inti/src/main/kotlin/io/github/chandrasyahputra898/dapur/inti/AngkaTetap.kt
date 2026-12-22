@@ -18,6 +18,21 @@ object AngkaTetap {
     /** Biaya dibulatkan ke kelipatan ini hanya saat tampil (HI-6). */
     const val PEMBULATAN_TAMPIL_RUPIAH: Int = 500
 
+    /** Batas uang belanja sehari di Pertanyaan Awal (AW-2). */
+    const val UANG_BELANJA_MIN: Int = 5_000
+    const val UANG_BELANJA_MAKS: Int = 1_000_000
+
+    /** Uang belanja yang diketik dibulatkan turun ke kelipatan ini (AW-2). */
+    const val KELIPATAN_UANG_BELANJA: Int = 500
+
+    /** Pilihan cepat uang belanja di Pertanyaan Awal (AW-2). */
+    val PILIHAN_CEPAT_UANG: List<Int> = listOf(20_000, 30_000, 40_000, 50_000)
+
+    /** Anggota keluarga 1 sampai 15, awalnya 4 (AW-3). */
+    const val ANGGOTA_MIN: Int = 1
+    const val ANGGOTA_MAKS: Int = 15
+    const val ANGGOTA_AWAL: Int = 4
+
     /** Jumlah pilihan yang disusun untuk satu hari. */
     const val JUMLAH_PILIHAN: Int = 3
 

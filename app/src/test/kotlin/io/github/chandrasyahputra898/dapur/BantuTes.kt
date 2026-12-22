@@ -1,0 +1,60 @@
+package io.github.chandrasyahputra898.dapur
+
+import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import io.github.chandrasyahputra898.dapur.data.Pengaturan
+import io.github.chandrasyahputra898.dapur.data.SumberPengguna
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import java.time.LocalTime
+
+internal val konteks: Context get() = ApplicationProvider.getApplicationContext()
+
+internal fun teks(id: Int, vararg isian: Any): String = konteks.getString(id, *isian)
+
+/** pengguna.db sungguhan milik aplikasi yang sedang diuji. */
+internal fun <T> pakaiPengguna(blok: suspend (SumberPengguna) -> T): T =
+    runBlocking { SumberPengguna.buka(konteks).use { blok(it) } }
+
+/** Pertanyaan Awal sudah dijawab, seperti pada pembukaan kedua dan seterusnya. */
+internal fun sudahDijawab() =
+    pakaiPengguna { it.simpanPengaturan(Pengaturan(40_000, 4, pengingatAktif = false, jamPengingat = LocalTime.of(15, 0))) }
+
+internal fun bukaAplikasi(): ActivityScenario<MainActivity> = ActivityScenario.launch(MainActivity::class.java)
+
+internal fun judul(id: Int): SemanticsMatcher = hasText(teks(id)) and isHeading()
+
+internal fun tombol(teksTombol: String): SemanticsMatcher = hasText(teksTombol) and hasClickAction()
+
+/** Data dimuat di luar utas utama, jadi tes menunggu tampilannya muncul. */
+internal fun ComposeTestRule.tungguTampil(matcher: SemanticsMatcher) =
+    waitUntil(10_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+
+/** MT-7: setiap teks yang tampil minimal 16sp dan setiap area sentuh minimal 48dp. */
+internal fun ComposeTestRule.periksaMt7(tempat: String) {
+    waitForIdle()
+    onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+        .fetchSemanticsNodes().map(::ukuranTeks)
+        .forEach { (isi, ukuran) -> assertTrue("\"$isi\" ${ukuran}sp di $tempat", ukuran >= 16f) }
+    val minimal = with(density) { 48f * density } - 0.5f
+    onAllNodes(hasClickAction()).fetchSemanticsNodes().forEach { node ->
+        val b = node.touchBoundsInRoot
+        assertTrue("area sentuh ${b.width}x${b.height}px di $tempat", b.width >= minimal && b.height >= minimal)
+    }
+}
+
+private fun ukuranTeks(node: SemanticsNode): Pair<String, Float> {
+    val hasil = mutableListOf<TextLayoutResult>()
+    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(hasil)
+    val tata = hasil.single()
+    return tata.layoutInput.text.text to tata.layoutInput.style.fontSize.value
+}

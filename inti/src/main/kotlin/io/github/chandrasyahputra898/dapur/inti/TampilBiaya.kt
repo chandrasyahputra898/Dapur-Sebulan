@@ -8,7 +8,7 @@ package io.github.chandrasyahputra898.dapur.inti
 fun tampilkanBiaya(biaya: Biaya): String {
     val bawah = bulatkanBawahTampil(biaya.bawah)
     val atas = bulatkanAtasTampil(biaya.atas)
-    return if (bawah == atas) rupiah(bawah) else "${rupiah(bawah)} - ${rupiah(atas)}"
+    return if (bawah == atas) tulisRupiah(bawah) else "${tulisRupiah(bawah)} - ${tulisRupiah(atas)}"
 }
 
 /** Biaya bawah untuk tampil: dibulatkan turun ke kelipatan [AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH]. */
@@ -21,7 +21,7 @@ internal fun bulatkanAtasTampil(rupiah: Int): Int =
         AngkaTetap.PEMBULATAN_TAMPIL_RUPIAH
 
 /** "Rp15.000": titik sebagai pemisah ribuan, tanpa bergantung pada locale ponsel. */
-private fun rupiah(nilai: Int): String = "Rp" + nilai.toString().reversed().chunked(3).joinToString(".").reversed()
+fun tulisRupiah(nilai: Int): String = "Rp" + nilai.toString().reversed().chunked(3).joinToString(".").reversed()
 
 /**
  * Harga yang dibetulkan ibu menjadi harga bawah dan atas sekaligus (HG-2) dan selalu menang

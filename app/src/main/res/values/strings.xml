@@ -3,6 +3,20 @@
     <string name="nama_aplikasi">Dapur Sebulan</string>
     <!-- 00-Pembuka -->
     <string name="kalimat_pembuka">Hari Ini Masak Apa, Pas di Kantong!</string>
+    <!-- 01-Pertanyaan-Awal dan 10-Uang-Salah (AW) -->
+    <string name="judul_pertanyaan_awal">Dua pertanyaan saja, lalu menunya langsung muncul</string>
+    <string name="tanya_uang_belanja">Uang belanja sehari berapa, Bu?</string>
+    <string name="ketik_uang_sendiri">Atau ketik sendiri</string>
+    <string name="acuan_harga">Harga bahan memakai acuan Jabodetabek dan bisa Ibu betulkan.</string>
+    <string name="uang_terlalu_kecil">Isi minimal %1$s, ya Bu.</string>
+    <string name="uang_terlalu_besar">Isi paling banyak %1$s, ya Bu.</string>
+    <string name="tanya_anggota">Masak untuk berapa orang?</string>
+    <string name="kurangi_orang">Kurangi orang</string>
+    <string name="tambah_orang">Tambah orang</string>
+    <plurals name="jumlah_orang">
+        <item quantity="other">%1$d orang</item>
+    </plurals>
+    <string name="lihat_menu_hari_ini">Lihat menu hari ini</string>
     <!-- Navigasi bawah (PRD 3) -->
     <string name="tab_hari_ini">Hari Ini</string>
     <string name="tab_resep">Resep</string>
