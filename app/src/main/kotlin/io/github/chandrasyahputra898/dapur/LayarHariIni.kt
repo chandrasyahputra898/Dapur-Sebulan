@@ -739,6 +739,3 @@ internal fun KontenBawaan.nama(id: MasakanId): String = konten.masakan.first { i
 
 /** Tanda setiap masakan di lembar Mana yang tidak doyan, untuk tes. */
 internal const val TAG_PILIH_TIDAK_DOYAN = "pilih_tidak_doyan"
-
-/** Tanda setiap tombol pilihan bahan di Selera Keluarga, untuk tes. */
-internal const val TAG_BAHAN_TIDAK_DOYAN = "bahan_tidak_doyan"

@@ -106,9 +106,22 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var belanja by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var adaBahan by rememberSaveable { mutableStateOf(false) }
+    var selera by rememberSaveable { mutableStateOf(false) }
 
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
+    if (selera) {
+        LayarSeleraKeluarga(
+            konten = utama.konten,
+            gudang = gudang,
+            onKembali = { selera = false },
+            onLihatMenu = {
+                selera = false
+                tab = TabUtama.HARI_INI
+            },
+        )
+        return
+    }
     if (adaBahan) {
         // Tombol kembali Android ditangani layarnya sendiri: menunggu centang tersimpan dulu.
         LayarAdaBahan(konten = utama.konten, gudang = gudang, onKembali = { adaBahan = false })
@@ -207,12 +220,12 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                             if (hasil == SnackbarResult.ActionPerformed) onBatal()
                         }
                     },
-                    // Selera Keluarga dibangun di tahap 3 sebagai bagian Pengaturan (tugas 68).
-                    bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
+                    bukaSeleraKeluarga = { selera = true },
                     bukaDetail = { detail = it },
                     bukaBelanja = { belanja = it },
                     bukaAdaBahan = { adaBahan = true },
                 )
+                TabUtama.PENGATURAN -> IsiPengaturan(konten = utama.konten, gudang = gudang, bukaSeleraKeluarga = { selera = true })
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }
         }

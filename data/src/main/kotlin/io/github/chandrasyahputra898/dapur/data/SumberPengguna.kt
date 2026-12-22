@@ -109,7 +109,8 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
     }
 
     /** SK-2: menandai atau membatalkan tanda tidak doyan pada satu bahan. */
-    suspend fun ubahTidakDoyanBahan(bahan: BahanId, tandai: Boolean): Unit = TODO()
+    suspend fun ubahTidakDoyanBahan(bahan: BahanId, tandai: Boolean) =
+        if (tandai) dao.simpanTidakDoyan(TidakDoyanEntitas(JENIS_BAHAN, bahan.nilai)) else dao.hapusTidakDoyan(JENIS_BAHAN, bahan.nilai)
 
     /** SK-1: menandai atau membatalkan tanda tidak doyan pada satu masakan. */
     suspend fun ubahTidakDoyan(masakan: MasakanId, tandai: Boolean) =

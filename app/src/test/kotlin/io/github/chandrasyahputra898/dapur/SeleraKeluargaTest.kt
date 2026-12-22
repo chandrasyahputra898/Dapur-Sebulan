@@ -114,7 +114,8 @@ class SeleraKeluargaTest {
         bukaAplikasi().use {
             bukaSelera(jumlahDitandai = 1)
             aturan.onNodeWithText(teks(R.string.selera_keterangan)).assertIsDisplayed()
-            aturan.onNode(hasText(nama(masakanDitandai)) and hasText(teks(R.string.batalkan))).assertIsDisplayed()
+            aturan.onNodeWithText(nama(masakanDitandai)).assertIsDisplayed()
+            aturan.onNode(tombol(teks(R.string.batalkan))).assertIsDisplayed()
             // SK-2: semua bahan bisa ditandai, termasuk bumbu dapur (HI-7).
             assertEquals(konten.konten.bahan.size, aturan.onAllNodesWithTag(TAG_BAHAN_TIDAK_DOYAN).fetchSemanticsNodes().size)
             aturan.onNodeWithText(teks(R.string.bahan_tidak_doyan_keterangan)).performScrollTo().assertIsDisplayed()
@@ -130,7 +131,7 @@ class SeleraKeluargaTest {
             aturan.waitUntil(5_000) { keadaan(tempe) == ToggleableState.On }
             aturan.waitUntil(5_000) { tersimpan() == TidakDoyan(bahan = setOf(tempe.id)) }
 
-            aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performScrollTo().performClick()
+            aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performClick()
             val sesudah = harapan(TidakDoyan(bahan = setOf(tempe.id))).semua()
             aturan.waitUntil(10_000) { kartuTampil() == sesudah.map { p -> p.isiMenu().map(::nama) } }
             assertTrue(sesudah.none { memakai(it.isiMenu(), tempe.id) })
@@ -145,7 +146,7 @@ class SeleraKeluargaTest {
             bukaSelera(jumlahDitandai = 0)
             aturan.onNode(chip(kecap)).performScrollTo().performClick()
             aturan.waitUntil(5_000) { tersimpan() == TidakDoyan(bahan = setOf(kecap.id)) }
-            aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performScrollTo().performClick()
+            aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performClick()
             aturan.waitUntil(10_000) { kartuTampil().isNotEmpty() }
             val semuaNama = konten.konten.masakan.filter { m -> m.bahan.any { it.bahan == kecap.id } }.map { it.nama }.toSet()
             assertTrue(kartuTampil().flatten().none { it in semuaNama })
@@ -166,7 +167,7 @@ class SeleraKeluargaTest {
             aturan.waitUntil(5_000) { keadaan(tempe) == ToggleableState.On }
             aturan.onNode(chip(tempe)).performScrollTo().performClick()
             aturan.waitUntil(5_000) { tersimpan() == TidakDoyan() }
-            aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performScrollTo().performClick()
+            aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performClick()
             val awal = harapan(TidakDoyan()).semua()
             aturan.waitUntil(10_000) { kartuTampil() == awal.map { p -> p.isiMenu().map(::nama) } }
         }
