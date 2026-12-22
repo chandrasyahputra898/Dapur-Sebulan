@@ -141,4 +141,24 @@ class SumberPenggunaTest {
             assertEquals(mapOf(BahanId("tempe") to 5_500), hargaIbu(konten))
         }
     }
+
+    @Test
+    fun `HI-20 lauk yang sudah tampil diingat per tanggal dan tanggal lain dibuang`() {
+        val kemarin = hari.minusDays(1)
+        pakai { simpanLaukTampil(kemarin, setOf(MasakanId("L1"))) }
+        pakai { simpanLaukTampil(hari, setOf(MasakanId("L1"), MasakanId("L2"))) }
+
+        assertEquals(setOf(MasakanId("L1"), MasakanId("L2")), pakai { laukTampil(hari, konten) })
+        assertEquals(emptySet<MasakanId>(), pakai { laukTampil(kemarin, konten) })
+
+        pakai { simpanLaukTampil(hari, emptySet()) }
+        assertEquals(emptySet<MasakanId>(), pakai { laukTampil(hari, konten) })
+    }
+
+    @Test
+    fun `DT-2 lauk tampil yang sudah terhapus dari konten diabaikan`() {
+        pakai { simpanLaukTampil(hari, setOf(MasakanId("L1"), MasakanId("L9"))) }
+
+        assertEquals(setOf(MasakanId("L1")), pakai { laukTampil(hari, konten) })
+    }
 }

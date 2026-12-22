@@ -9,6 +9,7 @@ import io.github.chandrasyahputra898.dapur.data.PilihanTersimpan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
+import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.denganHargaIbu
@@ -35,6 +36,15 @@ interface GudangDapur {
      * urutan seri tanggal itu lalu disimpan, supaya sama sepanjang hari (HI-16, HI-19).
      */
     suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan): HasilPilihan
+
+    /**
+     * Uang belanja diubah dari Hari Ini: langsung disimpan sebagai angka tetap (HI-21), lalu pilihan
+     * [tanggal] disusun ulang dengan catatan tampil dikosongkan (HI-19, HI-20).
+     */
+    suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan): HasilPilihan
+
+    /** Tombol Ganti Pilihan (HI-20): lauk di kartu dicatat sudah tampil, lalu pilihan disusun lagi. */
+    suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan): HasilGanti
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -103,6 +113,10 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         }
         hasil
     }
+
+    override suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan): HasilPilihan = TODO("tugas 57")
+
+    override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan): HasilGanti = TODO("tugas 57")
 
     private suspend fun <T> pengguna(blok: suspend (SumberPengguna) -> T): T = SumberPengguna.buka(context).use { blok(it) }
 }

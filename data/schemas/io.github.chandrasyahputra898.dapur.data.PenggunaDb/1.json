@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "dedece788c6439d834862fd90ab57f7d",
+    "identityHash": "4c72f2973b435e18e4d823c4a0809def",
     "entities": [
       {
         "tableName": "pengaturan",
@@ -121,6 +121,31 @@
           "columnNames": [
             "tanggal",
             "urutan"
+          ]
+        }
+      },
+      {
+        "tableName": "lauk_tampil",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tanggal` TEXT NOT NULL, `lauk_id` TEXT NOT NULL, PRIMARY KEY(`tanggal`, `lauk_id`))",
+        "fields": [
+          {
+            "fieldPath": "tanggal",
+            "columnName": "tanggal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "laukId",
+            "columnName": "lauk_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tanggal",
+            "lauk_id"
           ]
         }
       },
@@ -274,7 +299,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dedece788c6439d834862fd90ab57f7d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c72f2973b435e18e4d823c4a0809def')"
     ]
   }
 }

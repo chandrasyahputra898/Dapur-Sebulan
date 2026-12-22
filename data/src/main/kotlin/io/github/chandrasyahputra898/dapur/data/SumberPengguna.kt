@@ -71,6 +71,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         pilihan.pilihan.map { PilihanHariEntitas(pilihan.tanggal, pilihan.putaran, it.urutan, it.lauk.nilai, it.sayur.nilai, it.pelengkap?.nilai) },
     )
 
+    /** Lauk yang sudah tampil sebelum Ganti ditekan pada [tanggal] (HI-20). Lauk yang terhapus diabaikan (DT-2). */
+    suspend fun laukTampil(tanggal: LocalDate, konten: Konten): Set<MasakanId> = TODO("tugas 57")
+
+    /** Mengganti catatan lauk yang sudah tampil; catatan tanggal lain ikut dibuang (HI-20). */
+    suspend fun simpanLaukTampil(tanggal: LocalDate, lauk: Set<MasakanId>): Unit = TODO("tugas 57")
+
     /** Riwayat masak untuk masa jeda (HI-10). Baris yang lauk atau sayurnya terhapus diabaikan (DT-2). */
     suspend fun riwayat(konten: Konten): List<MenuDimasak> {
         val ada = konten.idMasakan()

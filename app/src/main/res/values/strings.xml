@@ -31,6 +31,15 @@
     <string name="habis_lauk_sayur">Semua lauk dan sayurnya ditandai tidak doyan</string>
     <string name="habis_isi">Buka Selera Keluarga, lalu batalkan satu atau dua tanda supaya menunya muncul lagi.</string>
     <string name="buka_selera_keluarga">Buka Selera Keluarga</string>
+    <!-- 11-Ubah-Uang dan 15-Ganti-Pilihan (HI-20, HI-21) -->
+    <string name="ubah">Ubah</string>
+    <string name="ubah_uang_belanja">Ubah uang belanja</string>
+    <string name="uang_belanja_sehari">Uang belanja sehari</string>
+    <string name="tutup">Tutup</string>
+    <string name="uang_diingat">Angka ini diingat, jadi besok tidak perlu diketik lagi.</string>
+    <string name="simpan">Simpan</string>
+    <string name="ganti_pilihan">Ganti pilihan</string>
+    <string name="kabar_ulang_dari_awal">Semua menu yang cukup sudah tampil. Kami ulang dari awal, ya.</string>
     <!-- Navigasi bawah (PRD 3) -->
     <string name="tab_hari_ini">Hari Ini</string>
     <string name="tab_resep">Resep</string>

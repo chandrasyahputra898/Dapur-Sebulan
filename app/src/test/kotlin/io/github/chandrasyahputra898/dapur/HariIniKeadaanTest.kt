@@ -15,6 +15,7 @@ import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.inti.Biaya
+import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
@@ -48,6 +49,10 @@ class HariIniKeadaanTest {
         override suspend fun catatHariIniTampil() = Unit
 
         override suspend fun pilihanHariIni(tanggal: LocalDate, konten: KontenBawaan) = hasil
+
+        override suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan) = hasil
+
+        override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
     }
 
     private fun tampilkan(uangBelanja: Int, hasil: HasilPilihan) {
@@ -77,6 +82,7 @@ class HariIniKeadaanTest {
         jumlahKartu(1)
         aturan.onNodeWithText("Tempe orek", substring = true).assertIsDisplayed()
         aturan.onAllNodesWithText(teks(R.string.paling_hemat)).assertCountEquals(0)
+        aturan.onNode(tombol(teks(R.string.ganti_pilihan))).assertIsDisplayed()
         aturan.periksaMt7("Hari Ini SEBAGIAN")
     }
 
@@ -87,6 +93,7 @@ class HariIniKeadaanTest {
         aturan.onNodeWithText(teks(R.string.uang_kurang_isi)).assertIsDisplayed()
         jumlahKartu(1)
         aturan.onAllNodesWithText(teks(R.string.pilihan_sedikit)).assertCountEquals(0)
+        aturan.onNode(tombol(teks(R.string.ganti_pilihan))).assertIsDisplayed()
         aturan.periksaMt7("Hari Ini KURANG")
     }
 
@@ -96,6 +103,8 @@ class HariIniKeadaanTest {
         aturan.onNode(judul(R.string.habis_sayur)).assertIsDisplayed()
         aturan.onNodeWithText(teks(R.string.habis_isi)).assertIsDisplayed()
         jumlahKartu(0)
+        // 14-Semua-Tidak-Doyan tidak punya tombol Ganti: menyusun ulang tetap memberi HABIS.
+        aturan.onAllNodes(tombol(teks(R.string.ganti_pilihan))).assertCountEquals(0)
         aturan.periksaMt7("Hari Ini HABIS")
         // Layar Selera Keluarga dibangun di tahap 3 dan dibuka dari Pengaturan.
         aturan.onNode(tombol(teks(R.string.buka_selera_keluarga))).performClick()

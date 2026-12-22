@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
@@ -45,6 +47,13 @@ internal data class PilihanHariEntitas(
     @ColumnInfo(name = "lauk_id") val laukId: String,
     @ColumnInfo(name = "sayur_id") val sayurId: String,
     @ColumnInfo(name = "pelengkap_id") val pelengkapId: String?,
+)
+
+/** Lauk yang sudah tampil sebelum tombol Ganti ditekan, hanya untuk satu tanggal (HI-20). */
+@Entity(tableName = "lauk_tampil", primaryKeys = ["tanggal", "lauk_id"])
+internal data class LaukTampilEntitas(
+    val tanggal: LocalDate,
+    @ColumnInfo(name = "lauk_id") val laukId: String,
 )
 
 /** Satu menu yang dimasak per tanggal (HI-22). */
@@ -138,6 +147,22 @@ internal abstract class PenggunaDao {
         simpanPilihan(pilihan)
     }
 
+    @Query("SELECT lauk_id FROM lauk_tampil WHERE tanggal = :tanggal")
+    abstract suspend fun laukTampil(tanggal: LocalDate): List<String>
+
+    @Query("DELETE FROM lauk_tampil")
+    protected abstract suspend fun hapusLaukTampil()
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    protected abstract suspend fun simpanLaukTampil(lauk: List<LaukTampilEntitas>)
+
+    /** HI-20: catatan diganti utuh, dan catatan tanggal lain ikut dibuang karena tidak dipakai lagi. */
+    @Transaction
+    open suspend fun gantiLaukTampil(tanggal: LocalDate, lauk: Set<String>) {
+        hapusLaukTampil()
+        simpanLaukTampil(lauk.map { LaukTampilEntitas(tanggal, it) })
+    }
+
     @Query("SELECT * FROM riwayat_masak ORDER BY tanggal")
     abstract suspend fun riwayat(): List<RiwayatMasakEntitas>
 
@@ -169,7 +194,7 @@ internal abstract class PenggunaDao {
 /** Skema diekspor ke data/schemas; setiap perubahan versi wajib punya migrasi dan tesnya (T-DT-1). */
 @Database(
     entities = [
-        PengaturanEntitas::class, MasaGratisEntitas::class, PilihanHariEntitas::class, RiwayatMasakEntitas::class,
+        PengaturanEntitas::class, MasaGratisEntitas::class, PilihanHariEntitas::class, LaukTampilEntitas::class, RiwayatMasakEntitas::class,
         BelanjaCentangEntitas::class, TidakDoyanEntitas::class, BahanTersediaEntitas::class, HargaIbuEntitas::class,
     ],
     version = 1,
