@@ -11,7 +11,27 @@ const val PANJANG_KODE = 12
  * mungkin lebih dulu. Huruf kecil, spasi, dan tanda hubung tidak berpengaruh; dari pesan utuh diambil
  * bagian berpola kode menurut batas kata. Kosong kalau tidak ada.
  */
-fun calonKode(masukan: String): List<String> = TODO()
+fun calonKode(masukan: String): List<String> {
+    // Seluruh ketikan tanpa spasi dan tanda hubung, seperti "kp rt-7mxq 4wne".
+    val utuh = masukan.filterNot { it.isWhitespace() || it == '-' }.uppercase()
+    val dariPesan = mutableListOf<MatchResult>()
+    // Dicoba dari setiap awal kata, supaya kata biasa yang mirip kode tidak menelan kode sebenarnya.
+    masukan.indices.filter { i -> masukan[i].isLetterOrDigit() && (i == 0 || !masukan[i - 1].isLetterOrDigit()) }
+        .forEach { i -> POLA_KODE.matchAt(masukan, i)?.let(dariPesan::add) }
+    // Kode dikirim dengan huruf besar, jadi yang ditulis huruf besar didahulukan.
+    val berurut = dariPesan.sortedBy { m -> if (m.value == m.value.uppercase()) 0 else 1 }
+    return (listOf(utuh).filter(::bentukKode) + berurut.map { it.groupValues.drop(1).joinToString("").uppercase() })
+        .distinct()
+        .map { it.chunked(PANJANG_KODE / 3).joinToString("-") }
+}
+
+private fun bentukKode(teks: String) = teks.length == PANJANG_KODE && teks.all { it in HURUF_KODE }
+
+/** Tiga kelompok empat karakter kode, dipisah paling banyak satu spasi atau tanda hubung, utuh satu kata. */
+private val POLA_KODE = run {
+    val k = "[${HURUF_KODE}${HURUF_KODE.lowercase().filter { it.isLetter() }}]{4}"
+    Regex("($k)[\\s-]?($k)[\\s-]?($k)(?![\\p{L}\\p{N}])")
+}
 
 /** BY-9: kode yang paling mungkin dimaksud dari [masukan], atau null. */
 fun ambilKode(masukan: String): String? = calonKode(masukan).firstOrNull()
