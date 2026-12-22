@@ -94,7 +94,14 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     val kabar = remember { SnackbarHostState() }
     val lingkup = rememberCoroutineScope()
     var detail by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
+    var belanja by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
 
+    // Daftar Belanja dan Detail Menu menutupi layar utama; tombol kembali Android kembali ke Hari Ini.
+    belanja?.let { b ->
+        BackHandler { belanja = null }
+        LayarDaftarBelanja(detail = b, konten = utama.konten, gudang = gudang, onKembali = { belanja = null })
+        return
+    }
     detail?.let { d ->
         BackHandler { detail = null }
         LayarDetailMenu(
@@ -103,8 +110,11 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
             anggota = utama.anggota,
             gudang = gudang,
             onKembali = { detail = null },
-            // HI-22: Daftar Belanja menyusul (tugas 60); sementara kembali ke Hari Ini yang kini menampilkan menunya.
-            onSudahDimasak = { detail = null },
+            // HI-22: setelah dicatat, langsung ke Daftar Belanja menu itu.
+            onSudahDimasak = {
+                belanja = d
+                detail = null
+            },
         )
         return
     }
@@ -159,6 +169,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     // Selera Keluarga dibangun di tahap 3 sebagai bagian Pengaturan (tugas 68).
                     bukaSeleraKeluarga = { tab = TabUtama.PENGATURAN },
                     bukaDetail = { detail = it },
+                    bukaBelanja = { belanja = it },
                 )
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }

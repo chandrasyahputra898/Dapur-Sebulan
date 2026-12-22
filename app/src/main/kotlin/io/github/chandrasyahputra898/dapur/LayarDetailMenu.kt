@@ -109,25 +109,7 @@ internal fun LayarDetailMenu(
             .background(WarnaDapur.LatarLayar)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Row(
-            modifier = Modifier.padding(start = 6.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            IconButton(onClick = onKembali, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    painter = painterResource(R.drawable.ikon_kembali),
-                    contentDescription = stringResource(R.string.kembali),
-                    tint = WarnaDapur.ArangLogo,
-                )
-            }
-            Text(
-                text = stringResource(R.string.menu_pilihan_ibu),
-                style = HurufDapur.judulLayar,
-                color = WarnaDapur.ArangLogo,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        KepalaKembali(judul = stringResource(R.string.menu_pilihan_ibu), onKembali = onKembali)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -140,7 +122,9 @@ internal fun LayarDetailMenu(
             belanja?.let { RincianBelanja(it, anggota) }
         }
         HorizontalDivider(color = WarnaDapur.GarisLembut)
-        Button(
+        TombolUtama(
+            teks = stringResource(R.string.masak_ini),
+            ikon = R.drawable.ikon_masak,
             onClick = {
                 if (!sibuk) {
                     sibuk = true
@@ -154,17 +138,42 @@ internal fun LayarDetailMenu(
                     }
                 }
             },
-            shape = SUDUT,
-            colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
-                .fillMaxWidth()
-                .heightIn(min = 56.dp),
-        ) {
-            Icon(painter = painterResource(R.drawable.ikon_masak), contentDescription = null)
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(text = stringResource(R.string.masak_ini), style = HurufDapur.tombol)
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp),
+        )
+    }
+}
+
+/** Kepala layar lanjutan: tombol Kembali 48dp dan judul layar. */
+@Composable
+internal fun KepalaKembali(judul: String, onKembali: () -> Unit) {
+    Row(
+        modifier = Modifier.padding(start = 6.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        IconButton(onClick = onKembali, modifier = Modifier.size(48.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ikon_kembali),
+                contentDescription = stringResource(R.string.kembali),
+                tint = WarnaDapur.ArangLogo,
+            )
         }
+        Text(text = judul, style = HurufDapur.judulLayar, color = WarnaDapur.ArangLogo, modifier = Modifier.semantics { heading() })
+    }
+}
+
+/** Tombol merah utama selebar layar, 56dp, dengan ikon di kiri teksnya. */
+@Composable
+internal fun TombolUtama(teks: String, ikon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        shape = SUDUT,
+        colors = ButtonDefaults.buttonColors(containerColor = WarnaDapur.MerahLogo, contentColor = WarnaDapur.Putih),
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Icon(painter = painterResource(ikon), contentDescription = null)
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(text = teks, style = HurufDapur.tombol)
     }
 }
 

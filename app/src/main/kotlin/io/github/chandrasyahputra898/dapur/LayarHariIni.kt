@@ -1,6 +1,8 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
+import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.HorizontalDivider
@@ -105,11 +107,14 @@ internal fun IsiHariIni(
     beriKabar: (String) -> Unit,
     bukaSeleraKeluarga: () -> Unit,
     bukaDetail: (DetailTerbuka) -> Unit,
+    bukaBelanja: (DetailTerbuka) -> Unit,
 ) {
     val tanggal = ingatHariIni()
     var hasil by remember { mutableStateOf<HasilPilihan?>(null) }
     // HI-23: menu yang sudah dipilih hari ini; selama ada, pilihan tidak ditampilkan atau dihitung ulang.
     var dipilih by remember { mutableStateOf<Pilihan?>(null) }
+    // Kemajuan belanja menu yang dipilih: isi daftar dan centang hari itu.
+    var belanja by remember { mutableStateOf<Pair<DaftarBelanja, Set<BahanId>>?>(null) }
     // Mencegah Ganti atau Simpan diproses dua kali karena ditekan beruntun.
     var sibuk by remember { mutableStateOf(false) }
     var ubahUang by rememberSaveable { mutableStateOf(false) }
@@ -117,6 +122,11 @@ internal fun IsiHariIni(
     val kabarUlang = stringResource(R.string.kabar_ulang_dari_awal)
     LaunchedEffect(tanggal) {
         val menu = withContext(Dispatchers.IO) { gudang.menuDipilih(tanggal, konten) }
+        belanja = menu?.let { p ->
+            withContext(Dispatchers.IO) {
+                gudang.rincianBelanja(tanggal, konten, Menu(p.lauk, p.sayur, p.pelengkap)) to gudang.centangBelanja(tanggal, konten)
+            }
+        }
         dipilih = menu
         if (menu == null) hasil = withContext(Dispatchers.IO) { gudang.pilihanHariIni(tanggal, konten) }
         // AW-5: masa gratis dimulai saat Hari Ini pertama kali menampilkan hasil, apa pun statusnya.
@@ -141,6 +151,8 @@ internal fun IsiHariIni(
         MenuSudahDipilih(
             pilihan = menu,
             konten = konten,
+            belanja = belanja,
+            onBukaBelanja = { bukaBelanja(DetailTerbuka(Menu(menu.lauk, menu.sayur, menu.pelengkap), tanggal)) },
             onGantiMenu = {
                 kerjakan { untuk ->
                     withContext(Dispatchers.IO) { gudang.gantiMenu(untuk) }
@@ -294,7 +306,13 @@ internal fun TombolGaris(teks: String, onClick: () -> Unit, modifier: Modifier =
 
 /** 05-Menu-Sudah-Dipilih: menu hari ini, perkiraan belanjanya, dan tombol Ganti menu (HI-23). */
 @Composable
-private fun MenuSudahDipilih(pilihan: Pilihan, konten: KontenBawaan, onGantiMenu: () -> Unit) {
+private fun MenuSudahDipilih(
+    pilihan: Pilihan,
+    konten: KontenBawaan,
+    belanja: Pair<DaftarBelanja, Set<BahanId>>?,
+    onBukaBelanja: () -> Unit,
+    onGantiMenu: () -> Unit,
+) {
     val menu = Menu(pilihan.lauk, pilihan.sayur, pilihan.pelengkap)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         KepalaTab(judul = stringResource(R.string.judul_menu_siap))
@@ -309,8 +327,22 @@ private fun MenuSudahDipilih(pilihan: Pilihan, konten: KontenBawaan, onGantiMenu
                 Text(text = stringResource(R.string.perkiraan_belanja), style = gaya, color = WarnaDapur.TeksRedup, modifier = Modifier.weight(1f))
                 Text(text = tampilkanBiaya(pilihan.biaya), style = gaya, color = WarnaDapur.ArangLogo)
             }
+            belanja?.let { (daftar, centang) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(painter = painterResource(R.drawable.ikon_terpilih), contentDescription = null, tint = Color.Unspecified)
+                    Text(
+                        text = teksMaju(daftar, centang),
+                        style = HurufDapur.isi.copy(fontWeight = FontWeight.SemiBold),
+                        color = WarnaDapur.ArangLogo,
+                    )
+                }
+            }
         }
-        // Tombol "Buka daftar belanja" menyusul bersama layar Daftar Belanja (tugas 60).
+        TombolUtama(teks = stringResource(R.string.buka_daftar_belanja), ikon = R.drawable.ikon_belanja, onClick = onBukaBelanja)
         TombolGaris(
             teks = stringResource(R.string.ganti_menu),
             ikon = R.drawable.ikon_ganti,

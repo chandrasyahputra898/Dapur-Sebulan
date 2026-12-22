@@ -107,6 +107,7 @@ fun pasanganKontras(): List<PasanganKontras> = with(WarnaDapur) {
         PasanganKontras("teks redup di latar layar", TeksRedup, LatarLayar, teksBesar = false),
         PasanganKontras("teks redup di kartu", TeksRedup, Putih, teksBesar = false),
         PasanganKontras("teks redup di latar krem", TeksRedup, KremLogo, teksBesar = false),
+        PasanganKontras("Sudah ada di latar krem", HijauSebulan, KremLogo, teksBesar = false),
         PasanganKontras("tab terpilih", CokelatTepiPanci, LatarTerpilih, teksBesar = false),
         PasanganKontras("tab biasa", TeksRedup, Putih, teksBesar = false),
         PasanganKontras("tautan", CokelatTepiPanci, Putih, teksBesar = false),

@@ -135,8 +135,9 @@ class DaftarBelanjaLayarTest {
             aturan.waitUntil(5_000) { centangDiTag().firstOrNull() == ToggleableState.On }
             assertEquals(listOf(ToggleableState.On) + List(total - 1) { ToggleableState.Off }, centangDiTag())
             aturan.onNodeWithText(barisMaju(1, total)).assertIsDisplayed()
+            // Disimpan di luar utas utama: tunggu sampai tercatat di pengguna.db.
+            aturan.waitUntil(5_000) { pakaiPengguna { it.centangBelanja(hari, konten.konten) } == setOf(d.barang[0].bahan) }
         }
-        assertEquals(setOf(d.barang[0].bahan), pakaiPengguna { it.centangBelanja(hari, konten.konten) })
         bukaAplikasi().use {
             aturan.tungguTampil(judul(R.string.judul_menu_siap))
             aturan.onNodeWithText(maju(1, total)).performScrollTo().assertIsDisplayed()

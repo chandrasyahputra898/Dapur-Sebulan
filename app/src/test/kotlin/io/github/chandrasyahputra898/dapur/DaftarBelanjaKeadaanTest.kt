@@ -3,6 +3,7 @@ package io.github.chandrasyahputra898.dapur
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -50,6 +51,10 @@ class DaftarBelanjaKeadaanTest {
         aturan.tungguTampil(tombol(teks(R.string.buka_daftar_belanja)))
         aturan.onNode(tombol(teks(R.string.buka_daftar_belanja))).performScrollTo().performClick()
         aturan.tungguTampil(judul(R.string.daftar_belanja))
+        // Isi daftar dimuat di luar utas utama, sesudah judulnya.
+        val maju = if (d.semuaSudahAda) teks(R.string.semua_bahan_sudah_ada)
+        else konteks.resources.getQuantityString(R.plurals.bahan_perlu_dibeli, d.barang.size, d.barang.size)
+        aturan.tungguTampil(hasText(konteks.resources.getQuantityString(R.plurals.untuk_orang_maju, 4, 4, maju)))
         aturan.waitForIdle()
     }
 
