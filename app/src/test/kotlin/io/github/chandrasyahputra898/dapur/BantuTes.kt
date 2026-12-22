@@ -49,6 +49,16 @@ private val aplikasiTerbuka = mutableListOf<ActivityScenario<MainActivity>>()
 internal fun bukaAplikasi(): ActivityScenario<MainActivity> =
     ActivityScenario.launch(MainActivity::class.java).also { aplikasiTerbuka += it }
 
+/** Aplikasi dibuka dari menu bagikan Android dengan [teks] (SM-1). */
+internal fun bukaDariBagikan(teks: String, judulPengirim: String? = null): ActivityScenario<MainActivity> {
+    val niat = android.content.Intent(konteks, MainActivity::class.java)
+        .setAction(android.content.Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_TEXT, teks)
+    judulPengirim?.let { niat.putExtra(android.content.Intent.EXTRA_SUBJECT, it) }
+    return ActivityScenario.launch<MainActivity>(niat).also { aplikasiTerbuka += it }
+}
+
 /**
  * Menutup setiap aplikasi yang masih terbuka setelah tes, termasuk pewaktu tengah malam dan kerja
  * latar belakangnya, supaya tidak berjalan terus ke tes lain di JVM yang sama.

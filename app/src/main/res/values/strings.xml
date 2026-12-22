@@ -152,6 +152,14 @@
     <string name="batalkan_tanda">Batalkan tanda</string>
     <string name="tombol_resep">Resep</string>
     <string name="buka_resep">Buka resep %1$s</string>
+
+    <!-- 45-Simpan-Tautan dan 47-Simpanan-Ganda (SM-1 sampai SM-3) -->
+    <string name="simpan_resep_ini">Simpan resep ini?</string>
+    <string name="beri_judul">Beri judul, boleh dikosongkan</string>
+    <string name="hanya_tautan">Yang disimpan hanya tautannya, jadi tidak memenuhi memori HP.</string>
+    <string name="tidak_ada_tautan">Tidak ada tautan yang bisa disimpan.</string>
+    <string name="tersimpan_di_simpanan">Tersimpan di Simpanan.</string>
+    <string name="sudah_ada_di_simpanan">Sudah ada di Simpanan.</string>
     <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
     <string name="harga_bahan">Harga bahan</string>
     <string name="harga_wilayah">Jabodetabek, %1$s</string>
