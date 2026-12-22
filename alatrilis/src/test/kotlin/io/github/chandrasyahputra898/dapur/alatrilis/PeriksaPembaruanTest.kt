@@ -90,9 +90,35 @@ class PeriksaPembaruanTest {
         assertTrue(temuan[1], temuan[1].startsWith("[T-PS-3]") && temuan[1].contains("10"))
     }
 
-    private fun rilis(apk: File, versiKode: Int, versi: String, sebelumnya: File, keluar: File) = jalankanRilisBaru(
-        listOf("--apk", apk.path, "--versi-kode", "$versiKode", "--versi", versi, "--sebelumnya", sebelumnya.path, "--keluar", keluar.path),
+    private fun infoRilis(kontak: String, tautan: String): File = File(folder.root, "InfoRilis-${System.nanoTime()}.kt").apply {
+        writeText("internal object InfoRilis {\n    const val KONTAK_BANTUAN = \"$kontak\"\n    const val TAUTAN_BELI = \"$tautan\"\n}\n")
+    }
+
+    private fun rilis(
+        apk: File,
+        versiKode: Int,
+        versi: String,
+        sebelumnya: File,
+        keluar: File,
+        info: File = infoRilis("halo@dapursebulan.id", "https://lynk.id/dapursebulan/abc123"),
+    ) = jalankanRilisBaru(
+        listOf(
+            "--apk", apk.path, "--versi-kode", "$versiKode", "--versi", versi, "--sebelumnya", sebelumnya.path,
+            "--keluar", keluar.path, "--info-rilis", info.path,
+        ),
     )
+
+    @Test
+    fun `BY-6 APK rilis tidak disusun selama kontak bantuan atau tautan beli masih contoh`() {
+        val keluar = File(folder.root, "rilis-contoh")
+        val hasil = rilis(
+            apkBertanda(kunciUji("Pemilik Uji")), 1, "1.0", File(folder.root, "tidak-ada.properties"), keluar,
+            info = infoRilis("bantuan@dapursebulan.example", "https://lynk.id/"),
+        )
+        assertEquals(hasil.temuan.toString(), 2, hasil.temuan.size)
+        assertTrue(hasil.temuan.all { it.startsWith("[BY-6]") })
+        assertTrue(!File(keluar, "dapur-sebulan-1.0.apk").exists())
+    }
 
     @Test
     fun `T-PS-3 berjalan otomatis saat APK rilis disusun dan namanya memuat versi`() {
