@@ -100,7 +100,7 @@
     <!-- Judul layar -->
     <string name="judul_hari_ini">Hari ini masak apa, Bu?</string>
     <string name="judul_resep">Resep</string>
-    <string name="judul_simpanan">Simpanan</string>
+    <string name="judul_simpanan">Simpanan resep</string>
     <string name="judul_pengaturan">Pengaturan</string>
     <!-- Isi sementara sampai layarnya dibangun -->
     <string name="isi_tab_menyusul">Bagian ini sedang disiapkan.</string>
@@ -160,6 +160,18 @@
     <string name="tidak_ada_tautan">Tidak ada tautan yang bisa disimpan.</string>
     <string name="tersimpan_di_simpanan">Tersimpan di Simpanan.</string>
     <string name="sudah_ada_di_simpanan">Sudah ada di Simpanan.</string>
+
+    <!-- 44-Simpanan dan 46-Simpanan-Kosong (SM-4, SM-5) -->
+    <string name="simpanan_kosong">Belum ada yang disimpan</string>
+    <string name="simpanan_kosong_keterangan">Video masak dari YouTube atau TikTok bisa dikumpulkan di sini, supaya tidak tercecer.</string>
+    <string name="cara_simpan_1">Buka videonya di YouTube atau TikTok.</string>
+    <string name="cara_simpan_2">Tekan tombol <b>Bagikan</b>.</string>
+    <string name="cara_simpan_3">Pilih <b>Dapur Sebulan</b>.</string>
+    <string name="cara_menambah_simpanan">Cara menambah simpanan</string>
+    <string name="mengerti">Mengerti</string>
+    <string name="hapus_simpanan">Hapus %1$s</string>
+    <string name="simpanan_dihapus">Simpanan dihapus.</string>
+    <string name="tautan_tidak_bisa_dibuka">Tidak ada aplikasi yang bisa membuka tautan ini.</string>
     <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
     <string name="harga_bahan">Harga bahan</string>
     <string name="harga_wilayah">Jabodetabek, %1$s</string>

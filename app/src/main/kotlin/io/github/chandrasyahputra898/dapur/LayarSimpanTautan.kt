@@ -42,6 +42,9 @@ import io.github.chandrasyahputra898.dapur.inti.judulSimpanan
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
 import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
 
+/** Tanda setiap baris di tab Simpanan, untuk tes. */
+internal const val TAG_BARIS_SIMPANAN = "baris_simpanan"
+
 /** Teks yang dibagikan aplikasi lain ke Dapur Sebulan dan judul dari aplikasi pengirimnya (SM-1). */
 data class TautanDibagikan(val teks: String, val judulPengirim: String?)
 
