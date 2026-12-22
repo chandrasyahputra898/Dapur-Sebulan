@@ -2,17 +2,18 @@ package io.github.chandrasyahputra898.dapur
 
 import android.content.Context
 import io.github.chandrasyahputra898.dapur.data.HasilSimpan
+import io.github.chandrasyahputra898.dapur.data.JadwalPengingat
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
-import io.github.chandrasyahputra898.dapur.data.Simpanan
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.PilihanHari
 import io.github.chandrasyahputra898.dapur.data.PilihanTersimpan
+import io.github.chandrasyahputra898.dapur.data.Simpanan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
-import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.BahanId
+import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
 import io.github.chandrasyahputra898.dapur.inti.DaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
@@ -25,9 +26,9 @@ import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.denganHargaIbu
 import io.github.chandrasyahputra898.dapur.inti.gantiPilihan as susunGanti
 import io.github.chandrasyahputra898.dapur.inti.hitungBelanja
-import io.github.chandrasyahputra898.dapur.inti.susunDaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.laukDiKartu
 import io.github.chandrasyahputra898.dapur.inti.pilihanDariSimpanan
+import io.github.chandrasyahputra898.dapur.inti.susunDaftarBelanja
 import io.github.chandrasyahputra898.dapur.inti.susunPilihan
 import io.github.chandrasyahputra898.dapur.inti.urutanSeri
 import java.time.LocalDate
@@ -124,6 +125,8 @@ private const val PUTARAN_AWAL = 0
 class GudangAndroid(private val context: Context, private val hariIni: () -> LocalDate = JamDapur::hariIni) : GudangDapur {
     override suspend fun muat(): DataAwal {
         val konten = SumberKonten.buka(context).use { it.muat() }
+        // T-PG-2: jadwal pengingat yang hilang (misalnya dihapus sistem) dibuat lagi saat aplikasi dibuka.
+        JadwalPengingat.pastikan(context)
         return DataAwal(konten, pengguna { it.pengaturan() })
     }
 

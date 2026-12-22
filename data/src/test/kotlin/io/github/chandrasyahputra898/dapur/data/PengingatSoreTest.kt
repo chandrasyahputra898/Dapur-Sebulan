@@ -85,6 +85,16 @@ class PengingatSoreTest {
 
     private fun menunggu(): List<WorkInfo> = kerja().filter { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
 
+    /** CoroutineWorker berjalan di utasnya sendiri, jadi tes menunggu kerjanya selesai. */
+    private fun tungguSelesai(kerja: WorkInfo) {
+        val batas = System.currentTimeMillis() + 10_000
+        while (!WorkManager.getInstance(konteks).getWorkInfoById(kerja.id).get()!!.state.isFinished) {
+            check(System.currentTimeMillis() < batas) { "kerja pengingat tidak selesai" }
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+    }
+
     @Test
     fun `PG-3 pengingat dikirim sekali dengan isi yang ditentukan`() {
         pengaturan(aktif = true)
@@ -151,6 +161,7 @@ class PengingatSoreTest {
         // WorkManager menjalankannya pukul 15.
         aturJam(hari.atTime(15, 2))
         WorkManagerTestInitHelper.getTestDriver(konteks)!!.setInitialDelayMet(pertama.id)
+        tungguSelesai(pertama)
         assertEquals(1, notifikasi().size)
         val besok = menunggu().single()
         assertTrue(besok.id != pertama.id)
