@@ -94,6 +94,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         }
     }
 
+    /** HI-23 dan PG-4: menu [tanggal] sudah dipilih untuk dimasak. */
+    suspend fun menuSudahDipilih(tanggal: LocalDate): Boolean = dao.adaRiwayat(tanggal)
+
+    /** Kode aktivasi sudah pernah diterima (PRD 6). */
+    suspend fun sudahAktif(): Boolean = dao.adaAktivasi()
+
     /** Satu menu per tanggal: mencatat lagi di tanggal yang sama menggantinya (HI-22). */
     suspend fun catatMasak(menu: MenuDimasak) =
         dao.catat(RiwayatMasakEntitas(menu.tanggal, menu.lauk.nilai, menu.sayur.nilai, menu.pelengkap?.nilai))

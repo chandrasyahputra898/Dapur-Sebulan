@@ -191,6 +191,15 @@ internal abstract class PenggunaDao {
     @Query("SELECT * FROM riwayat_masak ORDER BY tanggal")
     abstract suspend fun riwayat(): List<RiwayatMasakEntitas>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM riwayat_masak WHERE tanggal = :tanggal)")
+    abstract suspend fun adaRiwayat(tanggal: LocalDate): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM aktivasi)")
+    abstract suspend fun adaAktivasi(): Boolean
+
+    @Upsert
+    abstract suspend fun simpanAktivasi(aktivasi: AktivasiEntitas)
+
     @Upsert
     abstract suspend fun catat(riwayat: RiwayatMasakEntitas)
 

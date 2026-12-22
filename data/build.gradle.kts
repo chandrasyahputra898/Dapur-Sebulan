@@ -54,10 +54,14 @@ dependencies {
     // Room (PRD 9): konten.db bawaan dan pengguna.db. Memakai SQLite bawaan Android, tanpa kode native.
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
+    // Pengingat sore (PG-3 sampai PG-5): WorkManager, tanpa izin alarm tepat waktu.
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.core.ktx)
     testImplementation(libs.junit)
     // Room sungguhan di JVM (PRD 11): Robolectric menjalankan SQLite Android tanpa emulator.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.core)
 }
 

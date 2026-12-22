@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PG-3: isi pengingat sore. -->
+    <string name="pengingat_isi">Hari ini masak apa, Bu? Tiga pilihan sudah siap.</string>
+    <!-- Nama saluran notifikasi di pengaturan Android. -->
+    <string name="pengingat_saluran">Pengingat sore</string>
+</resources>
