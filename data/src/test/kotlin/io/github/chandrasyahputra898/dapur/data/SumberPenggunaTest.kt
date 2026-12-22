@@ -199,4 +199,30 @@ class SumberPenggunaTest {
         }
         assertEquals(setOf(MasakanId("L1"), MasakanId("S1")), pakai { resepDibuka(konten) })
     }
+
+    @Test
+    fun `SM-2 tautan disimpan dengan judul dan tanggalnya, yang terbaru di atas`() {
+        assertEquals(emptyList<Simpanan>(), pakai { simpanan() })
+        val hasil = pakai {
+            listOf(
+                simpanTautan("https://contoh.id/abc", "Sayur asem", LocalDate.of(2027, 2, 1)),
+                simpanTautan("https://youtu.be/xyz", "youtu.be", LocalDate.of(2027, 2, 2)),
+            )
+        }
+        assertEquals(listOf(HasilSimpan.TERSIMPAN, HasilSimpan.TERSIMPAN), hasil)
+        assertEquals(
+            listOf(
+                Triple("https://youtu.be/xyz", "youtu.be", LocalDate.of(2027, 2, 2)),
+                Triple("https://contoh.id/abc", "Sayur asem", LocalDate.of(2027, 2, 1)),
+            ),
+            pakai { simpanan() }.map { Triple(it.tautan, it.judul, it.dibuatPada) },
+        )
+    }
+
+    @Test
+    fun `T-SM-3 tautan yang sama disimpan sekali, judul pertama tetap`() {
+        pakai { simpanTautan("https://contoh.id/abc", "Sayur asem", LocalDate.of(2027, 2, 1)) }
+        assertEquals(HasilSimpan.SUDAH_ADA, pakai { simpanTautan("https://contoh.id/abc", "Judul lain", LocalDate.of(2027, 2, 3)) })
+        assertEquals(listOf("https://contoh.id/abc" to "Sayur asem"), pakai { simpanan() }.map { it.tautan to it.judul })
+    }
 }

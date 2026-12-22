@@ -26,6 +26,12 @@ data class MasaGratis(val tanggalMulai: LocalDate, val tanggalTerakhirDibuka: Lo
 /** Satu kartu yang tersimpan di pilihan_hari; [urutan] mulai dari 1. */
 data class PilihanTersimpan(val urutan: Int, val lauk: MasakanId, val sayur: MasakanId, val pelengkap: MasakanId?)
 
+/** Satu tautan resep yang disimpan ibu (SM-2). */
+data class Simpanan(val id: Long, val tautan: String, val judul: String, val dibuatPada: LocalDate)
+
+/** Hasil menyimpan tautan: baru tersimpan, atau tautan yang sama sudah ada (T-SM-3). */
+enum class HasilSimpan { TERSIMPAN, SUDAH_ADA }
+
 /** Pilihan satu tanggal (HI-19). [putaran] bertambah setiap kali Ganti ditekan. */
 data class PilihanHari(val tanggal: LocalDate, val putaran: Int, val pilihan: List<PilihanTersimpan>)
 
@@ -152,6 +158,12 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
 
     /** HG-4: Kembali ke harga awal. */
     suspend fun hapusHargaIbu(bahan: BahanId) = dao.hapusHargaIbu(bahan.nilai)
+
+    /** SM-2: simpan [tautan] saja dengan [judul]; tautan yang sudah ada tidak diubah (T-SM-3). */
+    suspend fun simpanTautan(tautan: String, judul: String, tanggal: LocalDate): HasilSimpan = TODO()
+
+    /** Semua simpanan, yang terbaru di atas. */
+    suspend fun simpanan(): List<Simpanan> = TODO()
 
     /** RS-4: resep [masakan] pernah dibuka. */
     suspend fun catatResepDibuka(masakan: MasakanId) = dao.catatResepDibuka(ResepDibukaEntitas(masakan.nilai))
