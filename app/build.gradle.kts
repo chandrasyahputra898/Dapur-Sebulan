@@ -121,6 +121,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.intents)
+    // Konten 90 resep untuk KecepatanPilihanTest (MT-3).
+    androidTestImplementation(testFixtures(project(":inti")))
 }
 
 // PRD 8: konten diperiksa di setiap build aplikasi, sebelum apa pun dikompilasi. T-KN-10 ada di

@@ -4,6 +4,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // jadi impor android.* tidak bisa dikompilasi di sini (PRD 9, AT-3).
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    // Konten 90 resep untuk uji kecepatan MT-3, dipakai tes :inti dan tes instrumentasi :app.
+    `java-test-fixtures`
 }
 
 java {
