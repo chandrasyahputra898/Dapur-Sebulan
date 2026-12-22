@@ -1,0 +1,28 @@
+package io.github.chandrasyahputra898.dapur.inti
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+/**
+ * BY-1 dan BY-2: masa gratis aktif selama [AngkaTetap.HARI_GRATIS] hari kalender termasuk hari
+ * pertama. Kalau tanggal HP dimundurkan sebelum [terakhirDibuka], yang dipakai tanggal terakhir itu.
+ */
+fun masaGratisAktif(mulai: LocalDate, terakhirDibuka: LocalDate, hariIni: LocalDate): Boolean = TODO()
+
+/** PG-3: pengingat berikutnya pada [jam], hari ini kalau belum lewat, kalau sudah besok. */
+fun waktuPengingatBerikut(sekarang: LocalDateTime, jam: LocalTime): LocalDateTime = TODO()
+
+/**
+ * PG-3 dan PG-4: pengingat untuk [tanggalTujuan] dikirim kalau pengingat [aktif], hari ini masih
+ * [tanggalTujuan] (yang terlambat sampai besok dilewati, jadi paling banyak satu sehari), menu hari
+ * ini belum dipilih, dan masa gratis masih aktif atau ibu sudah membeli.
+ */
+fun bolehKirimPengingat(
+    aktif: Boolean,
+    tanggalTujuan: LocalDate,
+    hariIni: LocalDate,
+    menuSudahDipilih: Boolean,
+    gratisAktif: Boolean,
+    sudahBeli: Boolean,
+): Boolean = TODO()
