@@ -31,3 +31,34 @@ jobs:
       # dan periksaUkuranApk. --warning-mode=fail: peringatan Gradle juga membuat merah.
       - name: Jalankan pemeriksaan
         run: ./gradlew --stacktrace --warning-mode=fail check
+
+  alur:
+    name: Alur penuh di emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Emulator butuh KVM di runner Linux.
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # PRD 11: tes instrumentasi dari Pertanyaan Awal sampai kirim daftar belanja, termasuk layar diputar (MT-10).
+      - name: Jalankan tes instrumentasi
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew --stacktrace --warning-mode=fail :app:connectedDebugAndroidTest
