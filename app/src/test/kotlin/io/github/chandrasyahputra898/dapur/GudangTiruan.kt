@@ -12,6 +12,7 @@ import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
+import kotlinx.coroutines.CompletableDeferred
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -25,6 +26,8 @@ internal class GudangTiruan(
     private val hasil: HasilPilihan,
     private val dipilih: Pilihan? = null,
     private val daftar: DaftarBelanja = DaftarBelanja(4, emptyList(), emptyList(), emptyList(), emptyList(), Biaya(0, 0)),
+    /** Kalau diisi, penghapusan data baru selesai setelah tes menyelesaikannya. */
+    private val hapus: CompletableDeferred<Unit>? = null,
 ) : GudangDapur {
     private val centang = mutableSetOf<BahanId>()
 
@@ -52,7 +55,9 @@ internal class GudangTiruan(
 
     override suspend fun ubahJamPengingat(jam: LocalTime) = Unit
 
-    override suspend fun hapusSemuaData() = Unit
+    override suspend fun hapusSemuaData() {
+        hapus?.await()
+    }
 
     override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
 
