@@ -55,4 +55,4 @@ internal fun pilihPasangan(
 }
 
 /** Peringkat pemutus seri: makin kecil makin didahulukan; yang tidak ada di daftar paling akhir. */
-private fun PengurutSeri.peringkat(id: MasakanId): Int = urutan.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it }
+internal fun PengurutSeri.peringkat(id: MasakanId): Int = urutan.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it }

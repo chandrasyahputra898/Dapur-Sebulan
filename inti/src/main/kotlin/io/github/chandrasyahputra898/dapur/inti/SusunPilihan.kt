@@ -7,9 +7,9 @@ import java.time.LocalDate
  * Tanggal dan urutan pemutus seri masuk lewat parameter, tidak pernah diambil sendiri,
  * supaya masukan yang sama selalu memberi hasil yang sama (T-HI-P4).
  *
- * Aturannya diisi bertahap lewat tes: tugas 40 sampai 45.
+ * Urutan kerjanya: saring tidak doyan (HI-7), susun pasangan dan kelompok (HI-8 sampai HI-10),
+ * pilih pasangan (HI-11 sampai HI-16), tambahkan pelengkap (HI-17), lalu beri label (HI-18).
  */
-@Suppress("UNUSED_PARAMETER")
 fun susunPilihan(
     tanggal: LocalDate,
     uangBelanja: Int,
@@ -26,5 +26,24 @@ fun susunPilihan(
     if (masakan.none { it.jenis == JenisMasakan.LAUK } || masakan.none { it.jenis == JenisMasakan.SAYUR }) {
         return HasilPilihan.Habis
     }
-    TODO("Pemilihan pasangan belum ada (tugas 43-45)")
+
+    val pasangan = susunPasangan(
+        masakan, tanggal, uangBelanja, anggota, konten, harga, tersedia.diRumah, riwayat, laukSudahTampil,
+    )
+    val terpilih = pilihPasangan(pasangan, konten, tersedia, urutan)
+    if (terpilih.size < AngkaTetap.JUMLAH_PILIHAN) {
+        TODO("Status SEBAGIAN dan KURANG belum ada (tugas 46)")
+    }
+
+    val pilihan = tambahPelengkap(
+        pasangan = terpilih,
+        pelengkap = masakan.filter { it.jenis == JenisMasakan.PELENGKAP },
+        uangBelanja = uangBelanja,
+        anggota = anggota,
+        konten = konten,
+        harga = harga,
+        tersedia = tersedia,
+        urutan = urutan,
+    )
+    return HasilPilihan.Lengkap(beriLabelPalingHemat(pilihan))
 }
