@@ -128,6 +128,16 @@
     <string name="tidak_jadi">Tidak jadi</string>
     <string name="tidak_muncul_lagi">%s tidak akan muncul lagi.</string>
     <string name="batalkan">Batalkan</string>
+    <!-- 40-Resep, 41-Cari-Resep, 42-Resep-Tidak-Ada (RS-1) -->
+    <string-array name="jenis_masakan">
+        <item>Lauk</item>
+        <item>Sayur</item>
+        <item>Pelengkap</item>
+    </string-array>
+    <string name="cari_nama_masakan">Cari nama masakan</string>
+    <string name="resep_belum_ada">Resep itu belum ada, Bu</string>
+    <string name="coba_nama_pendek">Coba ketik nama yang lebih pendek, misalnya “tempe”.</string>
+    <string name="lihat_semua_resep">Lihat semua resep</string>
     <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
     <string name="harga_bahan">Harga bahan</string>
     <string name="harga_wilayah">Jabodetabek, %1$s</string>
