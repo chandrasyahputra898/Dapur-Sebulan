@@ -209,8 +209,35 @@ internal abstract class PenggunaDao {
     @Query("SELECT * FROM tidak_doyan")
     abstract suspend fun tidakDoyan(): List<TidakDoyanEntitas>
 
-    @Query("SELECT * FROM bahan_tersedia WHERE tanggal = :tanggal")
+    /** Centang dijual tanggal itu saja (BA-3) dan centang di rumah sejak tanggal mana pun sampai tanggal itu (BA-4). */
+    @Query(
+        "SELECT * FROM bahan_tersedia WHERE (jenis = '$TERSEDIA_DIJUAL' AND tanggal = :tanggal) " +
+            "OR (jenis = '$TERSEDIA_RUMAH' AND tanggal <= :tanggal)",
+    )
     abstract suspend fun bahanTersedia(tanggal: LocalDate): List<BahanTersediaEntitas>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    protected abstract suspend fun simpanTersedia(baris: BahanTersediaEntitas)
+
+    @Query("DELETE FROM bahan_tersedia WHERE jenis = '$TERSEDIA_RUMAH' AND bahan_id = :bahanId")
+    protected abstract suspend fun hapusDiRumah(bahanId: String)
+
+    @Query("DELETE FROM bahan_tersedia WHERE jenis = '$TERSEDIA_DIJUAL' AND (tanggal < :tanggal OR (tanggal = :tanggal AND bahan_id = :bahanId))")
+    protected abstract suspend fun hapusDijual(tanggal: LocalDate, bahanId: String)
+
+    /** Satu baris di rumah per bahan, bertanggal hari dicentang; centang lama bahan itu diganti. */
+    @Transaction
+    open suspend fun ubahDiRumah(tanggal: LocalDate, bahanId: String, ada: Boolean) {
+        hapusDiRumah(bahanId)
+        if (ada) simpanTersedia(BahanTersediaEntitas(bahanId, TERSEDIA_RUMAH, tanggal))
+    }
+
+    /** Centang dijual tanggal sebelumnya sudah tidak berlaku (BA-3), jadi ikut dibersihkan. */
+    @Transaction
+    open suspend fun ubahDijual(tanggal: LocalDate, bahanId: String, dijual: Boolean) {
+        hapusDijual(tanggal, bahanId)
+        if (dijual) simpanTersedia(BahanTersediaEntitas(bahanId, TERSEDIA_DIJUAL, tanggal))
+    }
 
     @Query("SELECT * FROM harga_ibu")
     abstract suspend fun hargaIbu(): List<HargaIbuEntitas>

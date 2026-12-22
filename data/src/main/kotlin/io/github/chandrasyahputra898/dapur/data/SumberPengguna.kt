@@ -108,18 +108,32 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         return TidakDoyan(masakan.map { MasakanId(it.refId) }.toSet(), bahan.map { BahanId(it.refId) }.toSet())
     }
 
+    /**
+     * Centang Ada Bahan Apa untuk [tanggal]. Dijual hanya berlaku di tanggalnya (BA-3). Di rumah
+     * berlaku sejak dicentang, kecuali bahannya dipakai menu yang dimasak dari hari dicentang sampai
+     * kemarin (BA-4): pergantian tanggal tidak perlu kerja tengah malam, cukup dihitung saat dibaca.
+     */
     suspend fun bahanTersedia(tanggal: LocalDate, konten: Konten): BahanTersedia {
         val ada = konten.idBahan()
         val baris = dao.bahanTersedia(tanggal).filter { it.bahanId in ada }
-        fun jenis(nama: String) = baris.filter { it.jenis == nama }.map { BahanId(it.bahanId) }.toSet()
-        return BahanTersedia(diRumah = jenis(TERSEDIA_RUMAH), dijual = jenis(TERSEDIA_DIJUAL))
+        val dimasak = riwayat(konten).filter { it.tanggal < tanggal }
+        val bahanMasakan = konten.masakan.associate { m -> m.id to m.bahan.map { it.bahan }.toSet() }
+        fun terpakaiSejak(bahan: BahanId, sejak: LocalDate) = dimasak.any { menu ->
+            menu.tanggal >= sejak && listOfNotNull(menu.lauk, menu.sayur, menu.pelengkap).any { bahan in bahanMasakan[it].orEmpty() }
+        }
+        val diRumah = baris.filter { it.jenis == TERSEDIA_RUMAH }
+            .map { BahanId(it.bahanId) to it.tanggal }
+            .filterNot { (bahan, sejak) -> terpakaiSejak(bahan, sejak) }
+            .map { it.first }.toSet()
+        val dijual = baris.filter { it.jenis == TERSEDIA_DIJUAL }.map { BahanId(it.bahanId) }.toSet()
+        return BahanTersedia(diRumah = diRumah, dijual = dijual)
     }
 
     /** BA-4: centang "Sudah ada di rumah", berlaku sejak [tanggal] sampai bahannya dimasak. */
-    suspend fun ubahDiRumah(tanggal: LocalDate, bahan: BahanId, ada: Boolean): Unit = TODO()
+    suspend fun ubahDiRumah(tanggal: LocalDate, bahan: BahanId, ada: Boolean) = dao.ubahDiRumah(tanggal, bahan.nilai, ada)
 
     /** BA-3: centang "Dijual hari ini", hanya untuk [tanggal]. */
-    suspend fun ubahDijual(tanggal: LocalDate, bahan: BahanId, dijual: Boolean): Unit = TODO()
+    suspend fun ubahDijual(tanggal: LocalDate, bahan: BahanId, dijual: Boolean) = dao.ubahDijual(tanggal, bahan.nilai, dijual)
 
     suspend fun hargaIbu(konten: Konten): Map<BahanId, Int> =
         konten.idBahan().let { ada -> dao.hargaIbu().filter { it.bahanId in ada }.associate { BahanId(it.bahanId) to it.harga } }
