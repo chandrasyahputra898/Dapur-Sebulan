@@ -108,6 +108,9 @@ class SumberPengguna private constructor(private val db: PenggunaDb) : AutoClose
         return TidakDoyan(masakan.map { MasakanId(it.refId) }.toSet(), bahan.map { BahanId(it.refId) }.toSet())
     }
 
+    /** SK-2: menandai atau membatalkan tanda tidak doyan pada satu bahan. */
+    suspend fun ubahTidakDoyanBahan(bahan: BahanId, tandai: Boolean): Unit = TODO()
+
     /** SK-1: menandai atau membatalkan tanda tidak doyan pada satu masakan. */
     suspend fun ubahTidakDoyan(masakan: MasakanId, tandai: Boolean) =
         if (tandai) dao.simpanTidakDoyan(TidakDoyanEntitas(JENIS_MASAKAN, masakan.nilai)) else dao.hapusTidakDoyan(JENIS_MASAKAN, masakan.nilai)

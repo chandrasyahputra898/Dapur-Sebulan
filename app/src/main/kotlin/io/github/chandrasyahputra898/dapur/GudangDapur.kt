@@ -83,6 +83,12 @@ interface GudangDapur {
 
     /** SK-1 dan SK-3: menandai atau membatalkan tidak doyan pada [masakan], lalu pilihan [tanggal] disusun ulang. */
     suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan
+
+    /** Tanda tidak doyan yang tersimpan (Selera Keluarga). */
+    suspend fun tidakDoyan(konten: KontenBawaan): TidakDoyan
+
+    /** SK-2: menandai atau membatalkan tidak doyan pada [bahan], lalu pilihan [tanggal] disusun ulang. */
+    suspend fun tandaiBahanTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, tandai: Boolean)
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -184,6 +190,10 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         pengguna { it.ubahCentang(tanggal, bahan, dicentang) }
 
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
+
+    override suspend fun tidakDoyan(konten: KontenBawaan): TidakDoyan = TODO()
+
+    override suspend fun tandaiBahanTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, tandai: Boolean): Unit = TODO()
 
     override suspend fun tandaiTidakDoyan(tanggal: LocalDate, konten: KontenBawaan, masakan: MasakanId, tandai: Boolean): HasilPilihan =
         pengguna { p ->

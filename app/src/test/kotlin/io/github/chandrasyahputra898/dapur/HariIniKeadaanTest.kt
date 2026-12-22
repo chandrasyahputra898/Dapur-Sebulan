@@ -3,7 +3,6 @@ package io.github.chandrasyahputra898.dapur
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -90,10 +89,11 @@ class HariIniKeadaanTest {
         // 14-Semua-Tidak-Doyan tidak punya tombol Ganti: menyusun ulang tetap memberi HABIS.
         aturan.onAllNodes(tombol(teks(R.string.ganti_pilihan))).assertCountEquals(0)
         aturan.periksaMt7("Hari Ini HABIS")
-        // Layar Selera Keluarga dibangun di tahap 3 dan dibuka dari Pengaturan.
+        // 26-Selera-Keluarga langsung terbuka; kembali ke Hari Ini.
         aturan.onNode(tombol(teks(R.string.buka_selera_keluarga))).performClick()
-        aturan.onNode(judul(R.string.judul_pengaturan)).assertIsDisplayed()
-        aturan.onNode(tombol(teks(R.string.tab_pengaturan))).assertIsSelected()
+        aturan.tungguTampil(judul(R.string.selera_keluarga))
+        aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performClick()
+        aturan.tungguTampil(judul(R.string.habis_sayur))
     }
 
     @Test

@@ -174,4 +174,17 @@ class SumberPenggunaTest {
         pakai { ubahTidakDoyan(MasakanId("L1"), tandai = false) }
         assertEquals(TidakDoyan(setOf(MasakanId("S1")), emptySet()), pakai { tidakDoyan(konten) })
     }
+
+    @Test
+    fun `SK-2 bahan ditandai tidak doyan lalu dibatalkan, terpisah dari masakan`() {
+        pakai {
+            ubahTidakDoyan(MasakanId("L1"), tandai = true)
+            ubahTidakDoyanBahan(BahanId("tongkol"), tandai = true)
+            ubahTidakDoyanBahan(BahanId("tempe"), tandai = true)
+        }
+        assertEquals(TidakDoyan(setOf(MasakanId("L1")), setOf(BahanId("tongkol"), BahanId("tempe"))), pakai { tidakDoyan(konten) })
+
+        pakai { ubahTidakDoyanBahan(BahanId("tongkol"), tandai = false) }
+        assertEquals(TidakDoyan(setOf(MasakanId("L1")), setOf(BahanId("tempe"))), pakai { tidakDoyan(konten) })
+    }
 }

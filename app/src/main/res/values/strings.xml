@@ -128,4 +128,15 @@
     <string name="tidak_jadi">Tidak jadi</string>
     <string name="tidak_muncul_lagi">%s tidak akan muncul lagi.</string>
     <string name="batalkan">Batalkan</string>
+    <!-- 26-Selera-Keluarga -->
+    <string name="selera_keluarga">Selera keluarga</string>
+    <string name="selera_keterangan">Yang ditandai di sini tidak akan muncul di pilihan menu.</string>
+    <string name="masakan_tidak_doyan">Masakan tidak doyan</string>
+    <string name="belum_ada_masakan_ditandai">Belum ada masakan yang ditandai. Tandai dari tombol Tidak doyan di kartu menu.</string>
+    <string name="bahan_tidak_doyan">Bahan tidak doyan</string>
+    <string name="bahan_tidak_doyan_keterangan">Semua masakan yang memakai bahan ini ikut hilang.</string>
+    <plurals name="jumlah_ditandai">
+        <item quantity="other">%d ditandai</item>
+    </plurals>
+    <string name="belum_ada_ditandai">Belum ada yang ditandai</string>
 </resources>
