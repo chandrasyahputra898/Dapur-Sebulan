@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.ResourceFont
 import io.github.chandrasyahputra898.dapur.tema.HurufDapur
+import io.github.chandrasyahputra898.dapur.tema.PaletDapur
 import io.github.chandrasyahputra898.dapur.tema.pasanganKontras
 import io.github.chandrasyahputra898.dapur.tema.tipografiDapur
 import org.junit.Assert.assertEquals
@@ -43,6 +44,31 @@ class TemaDapurTest {
         }
         // Tombol utama tetap merah logo (Panduan Gaya).
         assertEquals(Color(0xFFD94A1E), pasangan.single { it.nama == "tombol utama" }.latar)
+    }
+
+    @Test
+    fun `GL MT-7 kontras setiap pasangan warna teks dan latar di mode gelap`() {
+        pasanganKontras(PaletDapur.Gelap).forEach {
+            val rasio = kontras(it.teks, it.latar)
+            val batas = if (it.teksBesar) 3.0 else 4.5
+            assertTrue("gelap, ${it.nama}: ${"%.2f".format(rasio)} di bawah $batas", rasio >= batas)
+        }
+    }
+
+    @Test
+    fun `GL warna mode gelap sesuai layar 63 sampai 65 dan tombol tetap merah logo`() {
+        with(PaletDapur.Gelap) {
+            assertEquals(Color(0xFF1C1916), latarLayar)
+            assertEquals(Color(0xFF2A2520), kartu)
+            assertEquals(Color(0xFF322B25), latarBagian)
+            assertEquals(Color(0xFFF7F1E6), teks)
+            assertEquals(Color(0xFFCFC5B5), teksRedup)
+            assertEquals(Color(0xFFFFA37D), aksen)
+            assertEquals(Color(0xFF453D34), garisLembut)
+            assertEquals(Color(0xFF9C9183), garisTegas)
+            assertEquals(Color(0xFF4A2C20), latarTerpilih)
+        }
+        assertEquals(Color(0xFFD94A1E), pasanganKontras(PaletDapur.Gelap).single { it.nama == "tombol utama" }.latar)
     }
 
     /** Rasio kontras WCAG 2. */
