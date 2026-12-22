@@ -13,6 +13,7 @@ import io.github.chandrasyahputra898.dapur.inti.laukYangCukup
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -93,4 +94,14 @@ class SumberKontenTest {
         assertFalse("salinan pemasangan lama harus dihapus", lama.exists())
     }
 
+
+    @Test
+    fun `PRD 7_1 setiap masakan punya waktu masak dan tingkat pedas 0 sampai 3`() {
+        val konten = muat(1)
+        assertEquals(konten.konten.masakan.map { it.id }.toSet(), konten.info.keys)
+        konten.info.forEach { (id, info) ->
+            assertTrue("waktu $id", info.waktuMenit > 0)
+            assertTrue("pedas $id", info.pedas in 0..3)
+        }
+    }
 }

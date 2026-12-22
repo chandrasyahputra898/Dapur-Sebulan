@@ -14,10 +14,12 @@ import androidx.compose.ui.test.performClick
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberKonten
+import io.github.chandrasyahputra898.dapur.inti.Belanja
 import io.github.chandrasyahputra898.dapur.inti.Biaya
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
+import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import io.github.chandrasyahputra898.dapur.tema.TemaDapur
 import kotlinx.coroutines.runBlocking
@@ -53,6 +55,14 @@ class HariIniKeadaanTest {
         override suspend fun ubahUangBelanja(uangBelanja: Int, tanggal: LocalDate, konten: KontenBawaan) = hasil
 
         override suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan) = HasilGanti(hasil, emptySet(), diulang = false)
+
+        override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu) = Belanja(emptyList(), Biaya(0, 0))
+
+        override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = null
+
+        override suspend fun masakIni(tanggal: LocalDate, menu: Menu) = Unit
+
+        override suspend fun gantiMenu(tanggal: LocalDate) = Unit
     }
 
     private fun tampilkan(uangBelanja: Int, hasil: HasilPilihan) {

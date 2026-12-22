@@ -10,12 +10,14 @@ import io.github.chandrasyahputra898.dapur.data.SumberKonten
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import io.github.chandrasyahputra898.dapur.inti.AngkaTetap
 import io.github.chandrasyahputra898.dapur.inti.BahanTersedia
+import io.github.chandrasyahputra898.dapur.inti.Belanja
 import io.github.chandrasyahputra898.dapur.inti.DaftarHarga
 import io.github.chandrasyahputra898.dapur.inti.HasilGanti
 import io.github.chandrasyahputra898.dapur.inti.HasilPilihan
 import io.github.chandrasyahputra898.dapur.inti.MasakanId
 import io.github.chandrasyahputra898.dapur.inti.Menu
 import io.github.chandrasyahputra898.dapur.inti.MenuDimasak
+import io.github.chandrasyahputra898.dapur.inti.Pilihan
 import io.github.chandrasyahputra898.dapur.inti.TidakDoyan
 import io.github.chandrasyahputra898.dapur.inti.denganHargaIbu
 import io.github.chandrasyahputra898.dapur.inti.gantiPilihan as susunGanti
@@ -52,6 +54,18 @@ interface GudangDapur {
 
     /** Tombol Ganti Pilihan (HI-20): lauk di kartu dicatat sudah tampil, lalu pilihan disusun lagi. */
     suspend fun gantiPilihan(tanggal: LocalDate, konten: KontenBawaan): HasilGanti
+
+    /** Rincian belanja satu menu dengan harga ibu dan bahan di rumah [tanggal] (03-Detail-Menu). */
+    suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): Belanja
+
+    /** Menu yang sudah dipilih untuk [tanggal] dengan biaya saat ini, atau null (HI-23). */
+    suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan?
+
+    /** Masak ini: menu menjadi menu hari itu dan dicatat sudah dimasak (HI-22). */
+    suspend fun masakIni(tanggal: LocalDate, menu: Menu)
+
+    /** Ganti menu: catatan dimasak [tanggal] dihapus, pilihan hari itu tetap (HI-23). */
+    suspend fun gantiMenu(tanggal: LocalDate)
 }
 
 /** Putaran sebelum tombol Ganti ditekan (HI-16). */
@@ -126,6 +140,14 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
         p.simpanPilihan(tanggal, baru, hasil.hasil)
         hasil
     }
+
+    override suspend fun rincianBelanja(tanggal: LocalDate, konten: KontenBawaan, menu: Menu): Belanja = TODO("tugas 58")
+
+    override suspend fun menuDipilih(tanggal: LocalDate, konten: KontenBawaan): Pilihan? = TODO("tugas 58")
+
+    override suspend fun masakIni(tanggal: LocalDate, menu: Menu): Unit = TODO("tugas 58")
+
+    override suspend fun gantiMenu(tanggal: LocalDate): Unit = TODO("tugas 58")
 
     /** Masukan aturan dari pengguna.db untuk [tanggal]. */
     private class Masukan(

@@ -19,7 +19,15 @@ import java.util.Locale
  * Isi konten.db dalam bentuk yang dipakai :inti, ditambah nama berkas foto setiap masakan di
  * aset [FOLDER_FOTO].
  */
-data class KontenBawaan(val konten: Konten, val harga: DaftarHarga, val foto: Map<MasakanId, String>)
+data class KontenBawaan(
+    val konten: Konten,
+    val harga: DaftarHarga,
+    val foto: Map<MasakanId, String>,
+    val info: Map<MasakanId, InfoMasakan>,
+)
+
+/** Keterangan masakan untuk tampilan: lama memasak dan tingkat pedas 0 sampai 3 (PRD 7.1). */
+data class InfoMasakan(val waktuMenit: Int, val pedas: Int)
 
 /** Folder foto masakan di aset aplikasi, disalin bersama konten.db. */
 const val FOLDER_FOTO = "foto"
@@ -45,7 +53,7 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
         val bahan = dao.bahan().map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur) }
         val harga = dao.hargaAwal().associate { BahanId(it.bahanId) to Harga(it.bawah, it.atas) }
         val foto = barisMasakan.associate { MasakanId(it.id) to it.foto }
-        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto)
+        return KontenBawaan(Konten(masakan, bahan), DaftarHarga(harga), foto, info = emptyMap())
     }
 
     override fun close() = db.close()

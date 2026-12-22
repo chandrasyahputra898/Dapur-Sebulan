@@ -39,6 +39,30 @@
     <string name="uang_diingat">Angka ini diingat, jadi besok tidak perlu diketik lagi.</string>
     <string name="simpan">Simpan</string>
     <string name="ganti_pilihan">Ganti pilihan</string>
+    <!-- 03-Detail-Menu dan 05-Menu-Sudah-Dipilih (HI-22, HI-23) -->
+    <string name="pilih_menu_ini">Pilih menu ini</string>
+    <string name="menu_pilihan_ibu">Menu pilihan Ibu</string>
+    <string name="kembali">Kembali</string>
+    <plurals name="belanja_untuk_orang">
+        <item quantity="one">Belanja untuk %d orang</item>
+        <item quantity="other">Belanja untuk %d orang</item>
+    </plurals>
+    <plurals name="menit_masak">
+        <item quantity="one">%d menit</item>
+        <item quantity="other">%d menit</item>
+    </plurals>
+    <string name="info_masakan">%1$s · %2$s</string>
+    <string-array name="tingkat_pedas">
+        <item>Tidak pedas</item>
+        <item>Sedikit pedas</item>
+        <item>Pedas</item>
+        <item>Pedas sekali</item>
+    </string-array>
+    <string name="perkiraan">Perkiraan</string>
+    <string name="masak_ini">Masak ini</string>
+    <string name="judul_menu_siap">Menunya sudah siap, Bu</string>
+    <string name="perkiraan_belanja">Perkiraan belanja</string>
+    <string name="ganti_menu">Ganti menu</string>
     <string name="kabar_ulang_dari_awal">Semua menu yang cukup sudah tampil. Kami ulang dari awal, ya.</string>
     <!-- Navigasi bawah (PRD 3) -->
     <string name="tab_hari_ini">Hari Ini</string>
