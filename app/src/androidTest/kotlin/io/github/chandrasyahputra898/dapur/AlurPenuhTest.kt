@@ -107,7 +107,7 @@ class AlurPenuhTest {
         aturan.onNodeWithContentDescription(limaOrang).assertExists()
         putar(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, judul(R.string.judul_pertanyaan_awal))
 
-        aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performScrollTo().performClick()
+        aturan.onNode(tombol(teks(R.string.lihat_menu_hari_ini))).performClick()
         aturan.tunggu(judul(R.string.judul_hari_ini))
         aturan.waitUntil(15_000) { aturan.onAllNodesWithTag(TAG_KARTU_MENU).fetchSemanticsNodes().isNotEmpty() }
         val pengaturan = runBlocking { SumberPengguna.buka(konteks).use { it.pengaturan() } }!!
