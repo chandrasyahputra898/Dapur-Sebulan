@@ -1,0 +1,127 @@
+package io.github.chandrasyahputra898.dapur
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.chandrasyahputra898.dapur.data.KontenBawaan
+import io.github.chandrasyahputra898.dapur.tema.HurufDapur
+import io.github.chandrasyahputra898.dapur.tema.WarnaDapur
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Empat tab utama di navigasi bawah (PRD 3). */
+enum class TabUtama(@param:StringRes val label: Int, @param:StringRes val judul: Int, @param:DrawableRes val ikon: Int) {
+    HARI_INI(R.string.tab_hari_ini, R.string.judul_hari_ini, R.drawable.ikon_hari_ini),
+    RESEP(R.string.tab_resep, R.string.judul_resep, R.drawable.ikon_resep),
+    SIMPANAN(R.string.tab_simpanan, R.string.judul_simpanan, R.drawable.ikon_simpanan),
+    PENGATURAN(R.string.tab_pengaturan, R.string.judul_pengaturan, R.drawable.ikon_pengaturan),
+}
+
+/** Layar Pembuka selama konten dimuat, lalu empat tab utama. */
+@Composable
+fun AplikasiDapur(muatKonten: suspend () -> KontenBawaan) {
+    val konten by produceState<KontenBawaan?>(initialValue = null) { value = withContext(Dispatchers.IO) { muatKonten() } }
+    when (val isi = konten) {
+        null -> LayarPembuka()
+        else -> KerangkaUtama(isi)
+    }
+}
+
+@Composable
+private fun KerangkaUtama(konten: KontenBawaan) {
+    var tab by rememberSaveable { mutableStateOf(TabUtama.HARI_INI) }
+    // Tombol kembali (termasuk gerakan kembali Android 13 ke atas) dari tab lain kembali ke Hari Ini;
+    // dari Hari Ini, aplikasi ditutup seperti biasa.
+    BackHandler(enabled = tab != TabUtama.HARI_INI) { tab = TabUtama.HARI_INI }
+
+    Scaffold(
+        containerColor = WarnaDapur.LatarLayar,
+        bottomBar = {
+            NavigationBar(containerColor = WarnaDapur.Putih) {
+                TabUtama.entries.forEach { t ->
+                    NavigationBarItem(
+                        selected = t == tab,
+                        onClick = { tab = t },
+                        icon = { Icon(painter = painterResource(t.ikon), contentDescription = null) },
+                        label = { Text(text = stringResource(t.label), style = HurufDapur.labelTab) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = WarnaDapur.CokelatTepiPanci,
+                            selectedTextColor = WarnaDapur.CokelatTepiPanci,
+                            indicatorColor = WarnaDapur.LatarTerpilih,
+                            unselectedIconColor = WarnaDapur.TeksRedup,
+                            unselectedTextColor = WarnaDapur.TeksRedup,
+                        ),
+                    )
+                }
+            }
+        },
+    ) { jarak ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(jarak)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            KepalaTab(judul = stringResource(tab.judul))
+            Text(
+                text = when (tab) {
+                    TabUtama.HARI_INI -> konten.konten.masakan.size.let { pluralStringResource(R.plurals.isi_hari_ini_menyusul, it, it) }
+                    else -> stringResource(R.string.isi_tab_menyusul)
+                },
+                style = HurufDapur.isi,
+                color = WarnaDapur.ArangLogo,
+            )
+        }
+    }
+}
+
+/** Panci kiri atas dan judul layar, sama di empat tab utama (Panduan Gaya). */
+@Composable
+private fun KepalaTab(judul: String) {
+    Row(
+        modifier = Modifier.heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.logo_dapur),
+            contentDescription = stringResource(R.string.nama_aplikasi),
+            modifier = Modifier.size(44.dp, 48.dp),
+        )
+        Text(
+            text = judul,
+            style = HurufDapur.judulLayar,
+            color = WarnaDapur.ArangLogo,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+}

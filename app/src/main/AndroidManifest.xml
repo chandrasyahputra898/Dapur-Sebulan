@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sengaja TANPA izin INTERNET: aplikasi bekerja penuh tanpa jaringan (PRD 9). -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- enableOnBackInvokedCallback: gerakan kembali cara baru (Android 13 ke atas). -->
     <application
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/nama_aplikasi"
         android:supportsRtl="false"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Tema.Dapur"
+        tools:targetApi="33">
         <activity
             android:name=".MainActivity"
             android:exported="true">

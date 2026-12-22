@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar jendela sama dengan latar layar (#FAF9F5) supaya tidak berkedip putih saat dibuka. -->
+    <style name="Tema.Dapur" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/latar_layar</item>
+    </style>
+</resources>

@@ -10,9 +10,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -32,6 +32,9 @@ class TampilanDasarTest {
 
     private fun judulTampil(id: Int) = aturan.onNode(hasText(teks(id)) and isHeading())
 
+    /** Tombol tab di navigasi bawah; judul layar Resep dan seterusnya memakai kata yang sama. */
+    private fun tombolTab(id: Int) = aturan.onNode(hasText(teks(id)) and hasClickAction())
+
     private fun tungguHariIni() =
         aturan.waitUntil(10_000) { aturan.onAllNodes(hasText(teks(R.string.judul_hari_ini)) and isHeading()).fetchSemanticsNodes().isNotEmpty() }
 
@@ -40,30 +43,29 @@ class TampilanDasarTest {
         tungguHariIni()
         judulTampil(R.string.judul_hari_ini).assertIsDisplayed()
         aturan.onNodeWithContentDescription(teks(R.string.nama_aplikasi)).assertIsDisplayed()
-        tab.forEach { aturan.onNodeWithText(teks(it)).assertIsDisplayed() }
-        aturan.onNodeWithText(teks(R.string.tab_hari_ini)).assertIsSelected()
+        tab.forEach { tombolTab(it).assertIsDisplayed() }
+        tombolTab(R.string.tab_hari_ini).assertIsSelected()
     }
 
     @Test
     fun `PRD 3 setiap tab membuka layarnya dan tombol kembali kembali ke Hari Ini`() {
         tungguHariIni()
         tab.zip(judul).drop(1).forEach { (t, j) ->
-            aturan.onNodeWithText(teks(t)).performClick()
+            tombolTab(t).performClick()
             judulTampil(j).assertIsDisplayed()
-            aturan.onNodeWithText(teks(t)).assertIsSelected()
+            tombolTab(t).assertIsSelected()
             aturan.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             judulTampil(R.string.judul_hari_ini).assertIsDisplayed()
         }
-        // Di Hari Ini, tombol kembali menutup aplikasi seperti biasa.
-        aturan.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        assertTrue(aturan.activity.isFinishing)
+        // Di Hari Ini aplikasi tidak menahan tombol kembali, jadi Android menutup atau menyembunyikannya seperti biasa.
+        aturan.activityRule.scenario.onActivity { assertFalse(it.onBackPressedDispatcher.hasEnabledCallbacks()) }
     }
 
     @Test
     fun `MT-7 teks minimal 16sp dan area sentuh minimal 48dp di setiap tab`() {
         tungguHariIni()
         tab.forEach { t ->
-            aturan.onNodeWithText(teks(t)).performClick()
+            tombolTab(t).performClick()
             aturan.waitForIdle()
             semuaTeks().forEach { (isi, ukuran) -> assertTrue("\"$isi\" ${ukuran}sp di tab ${teks(t)}", ukuran >= 16f) }
             val minimal = with(aturan.density) { 48f * density } - 0.5f
