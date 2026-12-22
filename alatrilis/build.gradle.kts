@@ -23,5 +23,6 @@ application {
 }
 
 dependencies {
+    implementation(libs.apksig)
     testImplementation(libs.junit)
 }

@@ -32,6 +32,8 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotest-property = { group = "io.kotest", name = "kotest-property", version.ref = "kotest" }
+# T-PS-3: membaca sertifikat penanda tangan APK rilis. Pustaka resmi Android, versinya mengikuti AGP.
+apksig = { group = "com.android.tools.build", name = "apksig", version.ref = "agp" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 fastexcel-reader = { group = "org.dhatim", name = "fastexcel-reader", version.ref = "fastexcel" }
 sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }

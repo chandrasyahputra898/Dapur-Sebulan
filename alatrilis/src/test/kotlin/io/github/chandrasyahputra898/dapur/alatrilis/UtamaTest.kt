@@ -38,4 +38,23 @@ class UtamaTest {
         assertTrue(temuan[0], "android.permission.INTERNET" in temuan[0])
         assertTrue(temuan[1], "io.sentry:sentry-android" in temuan[1])
     }
+
+    @Test
+    fun `PS-4 izin SMS, layanan aksesibilitas, dan pembaca notifikasi ditolak`() {
+        val berkas = folder.newFile().apply {
+            writeText(
+                "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">" +
+                    "<uses-permission android:name=\"android.permission.RECEIVE_SMS\" /><application>" +
+                    "<service android:name=\".Bantu\" android:permission=\"android.permission.BIND_ACCESSIBILITY_SERVICE\" />" +
+                    "<service android:name=\".Dengar\" android:permission=\"android.permission.BIND_NOTIFICATION_LISTENER_SERVICE\" />" +
+                    "<service android:name=\".Biasa\" android:permission=\"android.permission.BIND_JOB_SERVICE\" />" +
+                    "</application></manifest>",
+            )
+        }
+        val temuan = jalankanDengan(berkas, "androidx.core:core")
+        assertEquals(temuan.toString(), 3, temuan.size)
+        assertTrue(temuan[0], "android.permission.RECEIVE_SMS" in temuan[0])
+        assertTrue(temuan[1], ".Bantu" in temuan[1] && "PS-4" in temuan[1])
+        assertTrue(temuan[2], ".Dengar" in temuan[2] && "PS-4" in temuan[2])
+    }
 }

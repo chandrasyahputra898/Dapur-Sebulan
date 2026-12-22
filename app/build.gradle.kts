@@ -1,11 +1,20 @@
 import com.android.build.api.artifact.SingleArtifact
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// PS-2: kunci rilis milik pemilik, di luar repositori (docs/panduan-kunci-rilis.md). -PkunciRilis atau
+// DAPUR_KUNCI_RILIS menunjuk keystore.properties lain. Tanpa berkas ini APK rilis tidak bertanda tangan,
+// seperti di CI, dan apkRilis menolak berjalan.
+val berkasKunciRilis: File = (providers.gradleProperty("kunciRilis").orNull ?: providers.environmentVariable("DAPUR_KUNCI_RILIS").orNull)
+    ?.let { file(it) }
+    ?: File(System.getProperty("user.home"), "DapurSebulan-rahasia/keystore.properties")
+val kunciRilis: Properties? = berkasKunciRilis.takeIf { it.isFile }?.let { f -> Properties().apply { f.reader().use { load(it) } } }
 
 android {
     namespace = "io.github.chandrasyahputra898.dapur"
@@ -22,8 +31,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (kunciRilis != null) {
+            create("rilis") {
+                fun ambil(kunci: String) = requireNotNull(kunciRilis.getProperty(kunci)?.trim()?.takeIf { it.isNotEmpty() }) {
+                    "$berkasKunciRilis tidak memuat $kunci (lihat docs/panduan-kunci-rilis.md)"
+                }
+                // storeFile boleh nama berkas saja, dibaca dari folder keystore.properties.
+                storeFile = berkasKunciRilis.parentFile.resolve(ambil("storeFile"))
+                storePassword = ambil("storePassword")
+                keyAlias = ambil("keyAlias")
+                keyPassword = ambil("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("rilis")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -166,5 +191,35 @@ androidComponents {
             })
         }
         tasks.named("check") { dependsOn(bocor) }
+
+        // ./gradlew :app:apkRilis [-PtanggalRilis=YYYY-MM-DD]   satu APK bertanda tangan: build/rilis/dapur-sebulan-<versi>.apk
+        // Sebelumnya: pemeriksaan konten rilis (T-KN-10, kode 36 bulan), izin dan pustaka, dan T-BY-14.
+        val keluaran = varian.outputs.single()
+        val adaKunci = kunciRilis != null
+        val lokasiKunci = berkasKunciRilis.path
+        val rilisSebelumnya = rootProject.file("konten/rilis-sebelumnya.properties")
+        val folderRilis = layout.buildDirectory.dir("rilis")
+        tasks.register<JavaExec>("apkRilis") {
+            group = "rilis"
+            description = "Menyusun APK rilis bertanda tangan dapur-sebulan-<versi>.apk dan memeriksa T-PS-3."
+            dependsOn(":alatkonten:periksaKontenRilis", periksa, bocor)
+            classpath = alatRilis
+            mainClass.set("io.github.chandrasyahputra898.dapur.alatrilis.RilisBaruKt")
+            inputs.dir(apk)
+            inputs.files(rilisSebelumnya)
+            outputs.dir(folderRilis)
+            doFirst {
+                check(adaKunci) { "Kunci rilis belum ada di $lokasiKunci. Buat dulu dengan docs/panduan-kunci-rilis.md (tugas 94)." }
+            }
+            argumentProviders.add(CommandLineArgumentProvider {
+                listOf(
+                    "--apk", apk.get().asFile.absolutePath,
+                    "--versi-kode", keluaran.versionCode.get().toString(),
+                    "--versi", keluaran.versionName.get(),
+                    "--sebelumnya", rilisSebelumnya.absolutePath,
+                    "--keluar", folderRilis.get().asFile.absolutePath,
+                )
+            })
+        }
     }
 }

@@ -10,6 +10,30 @@ private const val NS_ANDROID = "http://schemas.android.com/apk/res/android"
 
 /** Nama izin di `uses-permission` dan `uses-permission-sdk-23` pada manifest gabungan. */
 fun izinDipakai(manifestXml: String): List<String> {
+    val akar = bacaManifest(manifestXml)
+    return listOf("uses-permission", "uses-permission-sdk-23").flatMap { tag ->
+        val simpul = akar.getElementsByTagName(tag)
+        (0 until simpul.length).map { (simpul.item(it) as Element).getAttributeNS(NS_ANDROID, "name") }
+    }
+}
+
+/** Izin pengikat layanan yang membuat Play Protect memblokir aplikasi (PS-4). */
+private val LAYANAN_TERLARANG = mapOf(
+    "android.permission.BIND_ACCESSIBILITY_SERVICE" to "layanan aksesibilitas",
+    "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" to "pembaca notifikasi",
+)
+
+/** PS-4: layanan aksesibilitas atau pembaca notifikasi di manifest gabungan. */
+fun periksaLayanan(manifestXml: String): List<String> {
+    val simpul = bacaManifest(manifestXml).getElementsByTagName("service")
+    return (0 until simpul.length).map { simpul.item(it) as Element }.mapNotNull { layanan ->
+        LAYANAN_TERLARANG[layanan.getAttributeNS(NS_ANDROID, "permission")]?.let { jenis ->
+            "Layanan ${layanan.getAttributeNS(NS_ANDROID, "name")} adalah $jenis; Play Protect memblokir aplikasi seperti ini (PS-4)."
+        }
+    }
+}
+
+private fun bacaManifest(manifestXml: String): Element {
     val pabrik = DocumentBuilderFactory.newInstance().apply {
         isNamespaceAware = true
         // Manifest dibaca sebagai data saja: tanpa DTD dan entitas luar.
@@ -17,11 +41,7 @@ fun izinDipakai(manifestXml: String): List<String> {
         setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
         isExpandEntityReferences = false
     }
-    val akar = pabrik.newDocumentBuilder().parse(InputSource(StringReader(manifestXml))).documentElement
-    return listOf("uses-permission", "uses-permission-sdk-23").flatMap { tag ->
-        val simpul = akar.getElementsByTagName(tag)
-        (0 until simpul.length).map { (simpul.item(it) as Element).getAttributeNS(NS_ANDROID, "name") }
-    }
+    return pabrik.newDocumentBuilder().parse(InputSource(StringReader(manifestXml))).documentElement
 }
 
 /** Izin yang tidak boleh ada di APK rilis apa pun alasannya: internet (T-AT-1) dan data pribadi (AT-3). */
@@ -38,6 +58,11 @@ private val IZIN_TERLARANG = setOf(
     "android.permission.READ_PHONE_STATE",
     "android.permission.READ_PHONE_NUMBERS",
     "android.permission.READ_SMS",
+    // PS-4: Play Protect memblokir otomatis aplikasi dari browser atau WhatsApp yang memakai SMS.
+    "android.permission.RECEIVE_SMS",
+    "android.permission.SEND_SMS",
+    "android.permission.RECEIVE_MMS",
+    "android.permission.RECEIVE_WAP_PUSH",
     "android.permission.READ_CALL_LOG",
     "android.permission.READ_EXTERNAL_STORAGE",
     "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -55,7 +80,7 @@ private val IZIN_TERLARANG = setOf(
  */
 fun periksaIzin(izin: List<String>, tertulis: Map<String, String>): List<String> = izin.distinct().mapNotNull { nama ->
     when {
-        nama in IZIN_TERLARANG -> "Izin $nama tidak boleh ada di APK rilis (T-AT-1, AT-3)."
+        nama in IZIN_TERLARANG -> "Izin $nama tidak boleh ada di APK rilis (T-AT-1, AT-3, PS-4)."
         tertulis[nama].isNullOrBlank() -> "Izin $nama belum dijelaskan tertulis di izin-rilis.properties (T-AT-1)."
         else -> null
     }

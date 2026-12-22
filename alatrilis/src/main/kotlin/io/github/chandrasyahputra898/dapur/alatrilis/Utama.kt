@@ -14,7 +14,7 @@ fun main(args: Array<String>) {
         System.err.println(temuan.joinToString("\n"))
         exitProcess(1)
     }
-    println("APK rilis lulus T-AT-1, AT-3, dan AT-4.")
+    println("APK rilis lulus T-AT-1, AT-3, AT-4, dan PS-4.")
 }
 
 internal fun jalankan(args: Array<String>): List<String> {
@@ -24,5 +24,6 @@ internal fun jalankan(args: Array<String>): List<String> {
     val pustaka = nilai["--pustaka"].orEmpty().split(',').filter { it.isNotBlank() }
     val properti = Properties().apply { berkasIzin.reader(Charsets.UTF_8).use { load(it) } }
     val tertulis = properti.stringPropertyNames().associateWith { properti.getProperty(it) }
-    return periksaIzin(izinDipakai(manifest.readText()), tertulis) + periksaPustaka(pustaka)
+    val isiManifest = manifest.readText()
+    return periksaIzin(izinDipakai(isiManifest), tertulis) + periksaLayanan(isiManifest) + periksaPustaka(pustaka)
 }
