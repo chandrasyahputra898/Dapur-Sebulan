@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar layar mode gelap (63-Gelap-Hari-Ini), sama dengan PaletDapur.Gelap. -->
+    <color name="latar_layar">#FF1C1916</color>
+</resources>

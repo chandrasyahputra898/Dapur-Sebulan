@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mode gelap HP (GL): jendela gelap sejak dibuka, supaya tidak berkedip terang. -->
+    <style name="Tema.Dapur" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/latar_layar</item>
+    </style>
+</resources>

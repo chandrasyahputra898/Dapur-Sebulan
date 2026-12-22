@@ -63,7 +63,25 @@ data class PaletDapur(
             latarPeringatan = Color(0xFFFDF0D3),
         )
 
-        val Gelap = Terang
+        /**
+         * Warna dari layar 63 sampai 65. Hijau, pilihan, dan peringatan tidak ada di ketiga layar itu,
+         * jadi dipilih sendiri dengan nada yang sama dan diperiksa kontrasnya oleh tes MT-7.
+         */
+        val Gelap = PaletDapur(
+            teks = Color(0xFFF7F1E6),
+            teksRedup = Color(0xFFCFC5B5),
+            aksen = Color(0xFFFFA37D),
+            hijauTeks = Color(0xFF9BD6A5),
+            latarLayar = Color(0xFF1C1916),
+            kartu = Color(0xFF2A2520),
+            latarBagian = Color(0xFF322B25),
+            garisTegas = Color(0xFF9C9183),
+            garisLembut = Color(0xFF453D34),
+            garisPilihan = Color(0xFF7A6550),
+            latarTerpilih = Color(0xFF4A2C20),
+            latarHijauTerpilih = Color(0xFF1F3524),
+            latarPeringatan = Color(0xFF3E3322),
+        )
     }
 }
 
