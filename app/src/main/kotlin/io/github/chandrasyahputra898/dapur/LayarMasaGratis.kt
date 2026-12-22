@@ -281,4 +281,9 @@ private fun JendelaTanpaBrowser(onTutup: () -> Unit) {
 
 /** PRD 3 dan 11: pesan untuk kode yang tidak diterima; null kalau kode diterima. */
 @StringRes
-internal fun pesanKode(hasil: HasilKode): Int? = TODO()
+internal fun pesanKode(hasil: HasilKode): Int? = when (hasil) {
+    is HasilKode.Diterima -> null
+    HasilKode.Salah -> R.string.kode_salah
+    HasilKode.Lewat -> R.string.kode_lewat
+    HasilKode.TanggalTerlaluAwal -> R.string.kode_tanggal_hp
+}

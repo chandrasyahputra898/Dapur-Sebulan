@@ -59,6 +59,14 @@ internal data class HargaAwalEntitas(
     val tanggal: String,
 )
 
+/** Sidik kode aktivasi dan masa berlakunya, tanggal YYYY-MM-DD (BY-10). */
+@Entity(tableName = "kode_aktivasi")
+internal data class KodeAktivasiEntitas(
+    @PrimaryKey val sidik: String,
+    @ColumnInfo(name = "berlaku_dari") val berlakuDari: String,
+    @ColumnInfo(name = "berlaku_sampai") val berlakuSampai: String,
+)
+
 /** Hanya membaca: konten.db tidak pernah diubah aplikasi (PRD 7.1). */
 @Dao
 internal interface KontenDao {
@@ -77,6 +85,9 @@ internal interface KontenDao {
 
     @Query("SELECT * FROM harga_awal ORDER BY rowid")
     suspend fun hargaAwal(): List<HargaAwalEntitas>
+
+    @Query("SELECT * FROM kode_aktivasi ORDER BY berlaku_dari")
+    suspend fun kodeAktivasi(): List<KodeAktivasiEntitas>
 }
 
 /**
@@ -84,7 +95,7 @@ internal interface KontenDao {
  * Skema tidak diekspor: konten.db tidak pernah dimigrasikan, melainkan diganti utuh.
  */
 @Database(
-    entities = [MasakanEntitas::class, LangkahEntitas::class, BahanEntitas::class, MasakanBahanEntitas::class, HargaAwalEntitas::class],
+    entities = [MasakanEntitas::class, LangkahEntitas::class, BahanEntitas::class, MasakanBahanEntitas::class, HargaAwalEntitas::class, KodeAktivasiEntitas::class],
     version = 1,
     exportSchema = false,
 )

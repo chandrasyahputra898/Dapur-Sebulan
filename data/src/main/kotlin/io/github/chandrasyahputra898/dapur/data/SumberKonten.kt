@@ -95,7 +95,8 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
     }
 
     /** BY-10: sidik kode aktivasi beserta masa berlakunya, untuk memeriksa kode yang dimasukkan. */
-    suspend fun kodeAktivasi(): List<SidikKode> = TODO()
+    suspend fun kodeAktivasi(): List<SidikKode> =
+        db.dao().kodeAktivasi().map { SidikKode(it.sidik, LocalDate.parse(it.berlakuDari), LocalDate.parse(it.berlakuSampai)) }
 
     override fun close() = db.close()
 

@@ -1,5 +1,6 @@
 package io.github.chandrasyahputra898.dapur.inti
 
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -43,10 +44,15 @@ fun ambilKode(masukan: String): String? = calonKode(masukan).firstOrNull()
 data class SidikKode(val sidik: String, val berlakuDari: LocalDate, val berlakuSampai: LocalDate)
 
 /** BY-10: sidik SHA-256 (heksadesimal huruf kecil) dari 12 karakter kode tanpa tanda hubung. */
-fun sidikKode(kode: String): String = TODO()
+fun sidikKode(kode: String): String {
+    val polos = kode.filterNot { it.isWhitespace() || it == '-' }.uppercase()
+    return MessageDigest.getInstance("SHA-256").digest(polos.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
+}
 
 /** BY-8: kode bulan [bulan] berlaku sejak tanggal 1 bulan itu sampai hari terakhir bulan berikutnya. */
-fun masaKode(bulan: YearMonth, sidik: String): SidikKode = TODO()
+fun masaKode(bulan: YearMonth, sidik: String): SidikKode =
+    SidikKode(sidik, bulan.atDay(1), bulan.plusMonths(1).atEndOfMonth())
 
 /** Hasil memeriksa kode yang dimasukkan (BY-8, BY-11, PRD 3). */
 sealed interface HasilKode {
@@ -60,4 +66,13 @@ sealed interface HasilKode {
  * BY-8, BY-10, dan BY-11: mencocokkan semua [calonKode] dari [masukan] dengan [daftar] sidik, dan
  * memeriksa masa berlakunya dengan [hariIni] apa adanya (tanggal HP, bukan aturan BY-2).
  */
-fun periksaKode(masukan: String, daftar: List<SidikKode>, hariIni: LocalDate): HasilKode = TODO()
+fun periksaKode(masukan: String, daftar: List<SidikKode>, hariIni: LocalDate): HasilKode {
+    val sidik = calonKode(masukan).map(::sidikKode).toSet()
+    val cocok = daftar.filter { it.sidik in sidik }
+    cocok.firstOrNull { hariIni >= it.berlakuDari && hariIni <= it.berlakuSampai }?.let { return HasilKode.Diterima(it.sidik) }
+    return when {
+        cocok.isEmpty() -> HasilKode.Salah
+        cocok.any { hariIni < it.berlakuDari } -> HasilKode.TanggalTerlaluAwal
+        else -> HasilKode.Lewat
+    }
+}

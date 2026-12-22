@@ -11,7 +11,7 @@ const val VERSI_SKEMA_KONTEN = 1
 
 /**
  * Tabel konten.db menurut PRD 7.1. Kolom yang selalu terisi diberi NOT NULL supaya cocok dengan
- * entitas Room bertipe tidak-null di tugas 51. Tabel kode_aktivasi dibuat bersama kode aktivasi.
+ * entitas Room bertipe tidak-null di tugas 51. kode_aktivasi hanya berisi sidik, bukan kodenya (BY-10).
  */
 private val SKEMA_KONTEN = listOf(
     """
@@ -47,6 +47,12 @@ private val SKEMA_KONTEN = listOf(
         PRIMARY KEY (bahan_id)
     )
     """,
+    """
+    CREATE TABLE kode_aktivasi (
+        sidik TEXT NOT NULL, berlaku_dari TEXT NOT NULL, berlaku_sampai TEXT NOT NULL,
+        PRIMARY KEY (sidik)
+    )
+    """,
 )
 
 /**
@@ -73,6 +79,7 @@ fun tulisKontenDb(isi: IsiKontenDb, tujuan: Path) {
             }
             db.masukkan("masakan_bahan", isi.masakanBahan) { listOf(it.masakanId, it.bahanId, it.jumlah, it.pengganti) }
             db.masukkan("harga_awal", isi.hargaAwal) { listOf(it.bahanId, it.bawah, it.atas, it.sumber, it.tanggal.toString()) }
+            db.masukkan("kode_aktivasi", isi.kodeAktivasi) { listOf(it.sidik, it.berlakuDari.toString(), it.berlakuSampai.toString()) }
             db.commit()
         }
         Files.move(sementara, tujuan, StandardCopyOption.REPLACE_EXISTING)
