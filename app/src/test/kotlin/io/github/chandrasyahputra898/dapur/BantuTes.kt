@@ -128,7 +128,17 @@ internal fun ComposeTestRule.periksaTidakTerpotong(tempat: String) {
 }
 
 /** MT-8: setiap yang bisa diketuk, dicentang, atau diisi punya nama yang dibacakan TalkBack. */
-internal fun ComposeTestRule.periksaLabelTalkBack(tempat: String): Unit = TODO()
+internal fun ComposeTestRule.periksaLabelTalkBack(tempat: String) {
+    waitForIdle()
+    val bisaDipakai = SemanticsMatcher("bisa diketuk, dicentang, atau diisi") {
+        SemanticsActions.OnClick in it.config || SemanticsProperties.ToggleableState in it.config ||
+            SemanticsActions.SetText in it.config
+    }
+    val tanpaNama = onAllNodes(bisaDipakai).fetchSemanticsNodes()
+        .filter { namaNode(it).isBlank() }
+        .map { n -> "${n.config.getOrNull(SemanticsProperties.Role) ?: "tanpa peran"} di ${n.boundsInRoot}" }
+    assertTrue("tanpa nama TalkBack di $tempat: $tanpaNama", tanpaNama.isEmpty())
+}
 
 /** Teks atau keterangan gambar sebuah node, untuk pesan gagal dan pemeriksaan TalkBack. */
 private fun namaNode(node: SemanticsNode): String =
