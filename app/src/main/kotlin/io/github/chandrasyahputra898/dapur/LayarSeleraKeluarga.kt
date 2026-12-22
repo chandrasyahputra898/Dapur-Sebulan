@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -210,52 +209,5 @@ private fun TandaBahan(nama: String, ditandai: Boolean, onUbah: (Boolean) -> Uni
     }
 }
 
-/**
- * Isi tab Pengaturan sementara: baris Selera keluarga dengan jumlah tanda (60-Pengaturan). Isian
- * lainnya menyusul di tugas 78.
- */
-@Composable
-internal fun IsiPengaturan(konten: KontenBawaan, gudang: GudangDapur, bukaSeleraKeluarga: () -> Unit) {
-    var jumlah by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(Unit) {
-        jumlah = withContext(Dispatchers.IO) { gudang.tidakDoyan(konten) }.let { it.masakan.size + it.bahan.size }
-    }
-    val bentuk = RoundedCornerShape(18.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(bentuk)
-            .background(WarnaDapur.Putih)
-            .border(1.dp, WarnaDapur.GarisLembut, bentuk),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 66.dp)
-                .clickable(role = Role.Button, onClick = bukaSeleraKeluarga)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(painter = painterResource(R.drawable.ikon_tidak_doyan), contentDescription = null, tint = WarnaDapur.CokelatTepiPanci)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(R.string.selera_keluarga), style = HurufDapur.isi.copy(fontWeight = FontWeight.Bold), color = WarnaDapur.ArangLogo)
-                jumlah?.let { n ->
-                    Text(
-                        text = if (n == 0) stringResource(R.string.belum_ada_ditandai) else pluralStringResource(R.plurals.jumlah_ditandai, n, n),
-                        style = HurufDapur.keterangan,
-                        color = WarnaDapur.TeksRedup,
-                    )
-                }
-            }
-            Icon(painter = painterResource(R.drawable.ikon_lanjut), contentDescription = null, tint = WarnaDapur.TeksRedup)
-        }
-    }
-    Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
-}
-
 /** Tanda setiap tombol pilihan bahan di Selera Keluarga, untuk tes. */
 internal const val TAG_BAHAN_TIDAK_DOYAN = "bahan_tidak_doyan"
-
-/** Tanda setiap baris bahan di Harga Bahan, untuk tes. */
-internal const val TAG_BARIS_HARGA = "baris_harga"

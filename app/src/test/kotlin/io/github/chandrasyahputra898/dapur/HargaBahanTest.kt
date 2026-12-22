@@ -215,6 +215,7 @@ class HargaBahanTest {
             aturan.tungguTampil(judul(R.string.menu_pilihan_ibu))
             aturan.onNode(tombol(teks(R.string.masak_ini))).performClick()
             aturan.tungguTampil(judul(R.string.daftar_belanja))
+            aturan.waitUntil(10_000) { aturan.onAllNodesWithTag(TAG_BARIS_DAFTAR).fetchSemanticsNodes().isNotEmpty() }
             aturan.onNode(hasContentDescription(teks(R.string.betulkan_harga, kecil(b)))).performScrollTo().performClick()
             simpanHarga(b, "20000")
             aturan.waitUntil(5_000) { hargaIbu() == mapOf(b.id to 20_000) }

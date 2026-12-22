@@ -24,6 +24,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import java.util.Locale
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -73,8 +78,8 @@ internal const val TAG_BARIS_DAFTAR = "baris_daftar"
 /**
  * 04-Daftar-Belanja, 30-Belanja-Sebagian-Ada, dan 31-Belanja-Semua-Ada (PRD 5.5): bahan per
  * kelompok yang bisa dicentang saat dibeli (DB-4), Sudah ada dan Cek di rumah (DB-3), lalu
- * perkiraan dan Kirim ke menu bagikan Android (DB-5). Tombol betulkan harga per bahan menyusul
- * bersama harga ibu (tugas 69).
+ * perkiraan dan Kirim ke menu bagikan Android (DB-5). Setiap bahan punya tombol Betulkan harga
+ * (32-Betulkan-Harga, HG-2); setelah disimpan, daftar dan perkiraannya dihitung ulang.
  */
 @Composable
 internal fun LayarDaftarBelanja(
@@ -83,9 +88,14 @@ internal fun LayarDaftarBelanja(
     gudang: GudangDapur,
     onKembali: () -> Unit,
 ) {
-    val daftar by produceState<DaftarBelanja?>(initialValue = null, detail) {
+    // Naik setiap kali harga dibetulkan, supaya daftar dan perkiraannya dihitung ulang.
+    var versiHarga by remember(detail) { mutableIntStateOf(0) }
+    val daftar by produceState<DaftarBelanja?>(initialValue = null, detail, versiHarga) {
         value = withContext(Dispatchers.IO) { gudang.rincianBelanja(detail.tanggal, konten, detail.menu) }
     }
+    var dibetulkan by rememberSaveable { mutableStateOf<String?>(null) }
+    var hargaIbu by remember(detail) { mutableStateOf<Map<BahanId, Int>>(emptyMap()) }
+    LaunchedEffect(detail, versiHarga) { hargaIbu = withContext(Dispatchers.IO) { gudang.hargaIbu(konten) } }
     // null sampai dimuat: baris baru tampil setelah centang tersimpan terbaca, supaya ketukan pertama tidak tertimpa.
     var centang by remember(detail) { mutableStateOf<Set<BahanId>?>(null) }
     LaunchedEffect(detail) {
@@ -133,7 +143,7 @@ internal fun LayarDaftarBelanja(
                 )
             }
             if (d.semuaSudahAda) SemuaSudahAda()
-            KelompokBelanja(d.barang, sudah, ubahCentang)
+            KelompokBelanja(d.barang, sudah, ubahCentang, betulkan = { dibetulkan = it.nilai })
             BahanDiRumah(d)
         }
         HorizontalDivider(color = WarnaDapur.GarisLembut)
@@ -157,6 +167,27 @@ internal fun LayarDaftarBelanja(
                 TombolUtama(teks = stringResource(R.string.kirim_daftar_belanja), ikon = R.drawable.ikon_bagikan, onClick = { kirim(d.teksKirim()) })
             }
         }
+    }
+    val b = dibetulkan?.let { id -> konten.konten.bahan.firstOrNull { it.id.nilai == id } }
+    if (b != null) {
+        fun ubah(harga: Int?) {
+            dibetulkan = null
+            hargaIbu = if (harga == null) hargaIbu - b.id else hargaIbu + (b.id to harga)
+            lingkup.launch(start = CoroutineStart.UNDISPATCHED) {
+                withContext(NonCancellable) {
+                    kunci.withLock { withContext(Dispatchers.IO) { gudang.ubahHargaIbu(detail.tanggal, konten, b.id, harga) } }
+                }
+                versiHarga++
+            }
+        }
+        LembarBetulkanHarga(
+            bahan = b,
+            hargaAwal = konten.harga.harga[b.id],
+            hargaIbu = hargaIbu[b.id],
+            onTutup = { dibetulkan = null },
+            onSimpan = { ubah(it) },
+            onKembaliAwal = { ubah(null) },
+        )
     }
 }
 
@@ -218,7 +249,12 @@ private fun SemuaSudahAda() {
 
 /** Bahan yang dibeli, dikelompokkan sayur, bumbu segar, lauk, dan lainnya (DB-1). */
 @Composable
-private fun KelompokBelanja(barang: List<BarisBelanja>, centang: Set<BahanId>, ubahCentang: (BahanId, Boolean) -> Unit) {
+private fun KelompokBelanja(
+    barang: List<BarisBelanja>,
+    centang: Set<BahanId>,
+    ubahCentang: (BahanId, Boolean) -> Unit,
+    betulkan: (BahanId) -> Unit,
+) {
     val namaKelompok = stringArrayResource(R.array.kelompok_bahan)
     val bentuk = RoundedCornerShape(18.dp)
     barang.groupBy { it.kelompok }.forEach { (kelompok, isi) ->
@@ -238,25 +274,42 @@ private fun KelompokBelanja(barang: List<BarisBelanja>, centang: Set<BahanId>, u
             ) {
                 isi.forEachIndexed { i, b ->
                     if (i > 0) HorizontalDivider(color = WarnaDapur.GarisLembut)
-                    BarisDicentang(b, dibeli = b.bahan in centang, onUbah = { ubahCentang(b.bahan, it) })
+                    BarisDicentang(b, dibeli = b.bahan in centang, onUbah = { ubahCentang(b.bahan, it) }, onBetulkan = { betulkan(b.bahan) })
                 }
             }
         }
     }
 }
 
-/** Satu bahan: ketuk di mana saja pada barisnya untuk mencentang atau melepas (DB-4). */
+/**
+ * Satu bahan: ketuk di mana saja pada barisnya untuk mencentang atau melepas (DB-4), atau pensil di
+ * kanan untuk membetulkan harganya (HG-2).
+ */
 @Composable
-private fun BarisDicentang(baris: BarisBelanja, dibeli: Boolean, onUbah: (Boolean) -> Unit) {
+private fun BarisDicentang(baris: BarisBelanja, dibeli: Boolean, onUbah: (Boolean) -> Unit, onBetulkan: () -> Unit) {
     val coret = if (dibeli) TextDecoration.LineThrough else TextDecoration.None
     val besar = HurufDapur.tombol.copy(textDecoration = coret)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BagianDicentang(baris, dibeli, onUbah, besar, Modifier.weight(1f))
+        IconButton(onClick = onBetulkan, modifier = Modifier.size(width = 52.dp, height = 56.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ikon_ubah),
+                contentDescription = stringResource(R.string.betulkan_harga, baris.nama.lowercase(Locale.ROOT)),
+                tint = WarnaDapur.TeksRedup,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BagianDicentang(baris: BarisBelanja, dibeli: Boolean, onUbah: (Boolean) -> Unit, besar: TextStyle, modifier: Modifier) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .heightIn(min = 66.dp)
             .testTag(TAG_BARIS_DAFTAR)
             .toggleable(value = dibeli, role = Role.Checkbox, onValueChange = onUbah)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

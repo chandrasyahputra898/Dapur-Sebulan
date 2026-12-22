@@ -34,4 +34,9 @@ fun DaftarHarga.denganHargaIbu(hargaIbu: Map<BahanId, Int>): DaftarHarga =
 fun hargaIbuSah(rupiah: Int): Boolean = rupiah in AngkaTetap.HARGA_IBU_MIN..AngkaTetap.HARGA_IBU_MAKS
 
 /** "Desember 2026": bulan dan tahun data harga (HG-5), tanpa bergantung pada locale ponsel. */
-fun tulisBulanTahun(tanggal: java.time.LocalDate): String = TODO()
+fun tulisBulanTahun(tanggal: java.time.LocalDate): String = "${NAMA_BULAN[tanggal.monthValue - 1]} ${tanggal.year}"
+
+private val NAMA_BULAN = listOf(
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+)

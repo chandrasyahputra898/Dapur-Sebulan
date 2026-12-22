@@ -107,6 +107,7 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
     var belanja by rememberSaveable(stateSaver = SimpanDetail) { mutableStateOf(null) }
     var adaBahan by rememberSaveable { mutableStateOf(false) }
     var selera by rememberSaveable { mutableStateOf(false) }
+    var hargaBahan by rememberSaveable { mutableStateOf(false) }
 
     // Ada Bahan Apa, Daftar Belanja, dan Detail Menu menutupi layar utama; tombol kembali Android
     // kembali ke Hari Ini.
@@ -120,6 +121,10 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                 tab = TabUtama.HARI_INI
             },
         )
+        return
+    }
+    if (hargaBahan) {
+        LayarHargaBahan(konten = utama.konten, gudang = gudang, onKembali = { hargaBahan = false })
         return
     }
     if (adaBahan) {
@@ -225,7 +230,12 @@ private fun KerangkaUtama(utama: Tahap.Utama, gudang: GudangDapur, onUangBerubah
                     bukaBelanja = { belanja = it },
                     bukaAdaBahan = { adaBahan = true },
                 )
-                TabUtama.PENGATURAN -> IsiPengaturan(konten = utama.konten, gudang = gudang, bukaSeleraKeluarga = { selera = true })
+                TabUtama.PENGATURAN -> IsiPengaturan(
+                    konten = utama.konten,
+                    gudang = gudang,
+                    bukaSeleraKeluarga = { selera = true },
+                    bukaHargaBahan = { hargaBahan = true },
+                )
                 else -> Text(text = stringResource(R.string.isi_tab_menyusul), style = HurufDapur.isi, color = WarnaDapur.ArangLogo)
             }
         }

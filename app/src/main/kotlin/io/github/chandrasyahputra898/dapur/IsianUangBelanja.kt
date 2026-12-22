@@ -123,7 +123,7 @@ private fun IsianUangSendiri(ketikan: String, salah: Boolean, onUbah: (String) -
 
 /** Pesan isian salah (10-Uang-Salah), dibacakan pembaca layar begitu muncul. */
 @Composable
-private fun PesanSalah(pesan: String) {
+internal fun PesanSalah(pesan: String) {
     Row(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(8.dp),

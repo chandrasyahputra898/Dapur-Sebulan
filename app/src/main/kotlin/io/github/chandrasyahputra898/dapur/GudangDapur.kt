@@ -200,9 +200,12 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     override suspend fun bahanTersedia(tanggal: LocalDate, konten: KontenBawaan) = pengguna { it.bahanTersedia(tanggal, konten.konten) }
 
-    override suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int> = TODO()
+    override suspend fun hargaIbu(konten: KontenBawaan): Map<BahanId, Int> = pengguna { it.hargaIbu(konten.konten) }
 
-    override suspend fun ubahHargaIbu(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, harga: Int?): Unit = TODO()
+    override suspend fun ubahHargaIbu(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, harga: Int?) = pengguna { p ->
+        if (harga == null) p.hapusHargaIbu(bahan) else p.simpanHargaIbu(bahan, harga, tanggal)
+        p.susunUlangKalauBelumDipilih(tanggal, konten)
+    }
 
     override suspend fun tidakDoyan(konten: KontenBawaan): TidakDoyan = pengguna { it.tidakDoyan(konten.konten) }
 
@@ -229,14 +232,20 @@ class GudangAndroid(private val context: Context, private val hariIni: () -> Loc
 
     override suspend fun ubahTersedia(tanggal: LocalDate, konten: KontenBawaan, bahan: BahanId, diRumah: Boolean, dicentang: Boolean) = pengguna { p ->
         if (diRumah) p.ubahDiRumah(tanggal, bahan, dicentang) else p.ubahDijual(tanggal, bahan, dicentang)
-        // HI-19: pilihan hari itu dihitung ulang, kecuali menunya sudah dipilih (HI-23). Pilihan yang
-        // belum pernah disusun akan disusun saat Hari Ini dibuka.
-        val tersimpan = p.pilihanHari(tanggal, konten.konten) ?: return@pengguna
-        if (p.riwayat(konten.konten).any { it.tanggal == tanggal }) return@pengguna
+        p.susunUlangKalauBelumDipilih(tanggal, konten)
+    }
+
+    /**
+     * HI-19: pilihan [tanggal] dihitung ulang, kecuali menunya sudah dipilih (HI-23). Pilihan yang
+     * belum pernah disusun akan disusun saat Hari Ini dibuka.
+     */
+    private suspend fun SumberPengguna.susunUlangKalauBelumDipilih(tanggal: LocalDate, konten: KontenBawaan) {
+        val tersimpan = pilihanHari(tanggal, konten.konten) ?: return
+        if (riwayat(konten.konten).any { it.tanggal == tanggal }) return
         // HI-16: jumlah Ganti hari itu tetap; HI-20: catatan tampil dikosongkan.
-        p.simpanLaukTampil(tanggal, emptySet())
-        val hasil = p.masukan(tanggal, konten).susun(tanggal, konten, emptySet(), tersimpan.putaran)
-        p.simpanPilihan(tanggal, tersimpan.putaran, hasil)
+        simpanLaukTampil(tanggal, emptySet())
+        val hasil = masukan(tanggal, konten).susun(tanggal, konten, emptySet(), tersimpan.putaran)
+        simpanPilihan(tanggal, tersimpan.putaran, hasil)
     }
 
     /** Masukan aturan dari pengguna.db untuk [tanggal]. */
