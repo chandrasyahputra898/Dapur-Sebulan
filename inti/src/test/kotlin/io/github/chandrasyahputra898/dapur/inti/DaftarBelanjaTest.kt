@@ -103,6 +103,18 @@ class DaftarBelanjaTest {
     }
 
     @Test
+    fun `DB-2 satuan pecahan lain ditulis sebagai jumlahnya, bukan 1 lalu pecahannya`() {
+        assertEquals(
+            listOf("1/2 ons", "1 ons", "1 1/2 ons", "2 ons"),
+            listOf(1, 2, 3, 4).map { tulisTakaran(it, "1/2 ons") },
+        )
+        assertEquals(
+            listOf("1/8 kg", "1/4 kg", "3/8 kg", "1/2 kg", "1 kg", "1 1/8 kg"),
+            listOf(1, 2, 3, 4, 8, 9).map { tulisTakaran(it, "1/8 kg") },
+        )
+    }
+
+    @Test
     fun `DB-1 sayur, bumbu segar, lauk, lalu menurut nama, dan pelengkap ikut di baris menu`() {
         val daftar = susun(listOf(L3, S3, P1))
 
