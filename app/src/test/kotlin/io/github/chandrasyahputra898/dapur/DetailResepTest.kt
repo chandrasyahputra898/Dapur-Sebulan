@@ -201,6 +201,14 @@ class DetailResepTest {
     }
 
     @Test
+    fun `keterangan foto orang lain memuat alamat lisensinya`() {
+        bukaAplikasi().use {
+            bukaResep(masakan("L4"))
+            aturan.onNodeWithText("creativecommons.org/licenses/by-sa/4.0", substring = true).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun `foto atau gambar sendiri tanpa keterangan sumber`() {
         bukaAplikasi().use {
             bukaResep(masakan("L3"))

@@ -10,7 +10,7 @@ internal fun LembarKerja.ganti(nama: String, tabBaru: Tab) = LembarKerja(tab + (
 
 internal fun LembarKerja.tanpa(nama: String) = LembarKerja(tab - nama)
 
-internal const val JUDUL_MASAKAN = "id|nama|jenis|waktu_menit|pedas|asal_daerah|foto|alergen"
+internal const val JUDUL_MASAKAN = "id|nama|jenis|waktu_menit|pedas|asal_daerah|foto|alergen|sumber_foto"
 internal const val JUDUL_LANGKAH = "masakan_id|urutan|teks"
 internal const val JUDUL_BAHAN = "id|nama|kelompok|satuan_dasar|satuan_pasar|isi_per_satuan|bumbu_dapur|alergen"
 internal const val JUDUL_MASAKAN_BAHAN = "masakan_id|bahan_id|jumlah|pengganti"
