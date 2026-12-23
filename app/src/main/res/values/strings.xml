@@ -8,8 +8,8 @@
     <string name="tanya_uang_belanja">Uang belanja sehari berapa, Bu?</string>
     <string name="ketik_uang_sendiri">Atau ketik sendiri</string>
     <string name="acuan_harga">Harga bahan memakai acuan Jabodetabek dan bisa Ibu betulkan.</string>
-    <string name="uang_terlalu_kecil">Isi minimal %1$s, ya Bu.</string>
-    <string name="uang_terlalu_besar">Isi paling banyak %1$s, ya Bu.</string>
+    <string name="uang_terlalu_kecil">Isi minimal %1$s, ya, Bu.</string>
+    <string name="uang_terlalu_besar">Isi paling banyak %1$s, ya, Bu.</string>
     <string name="tanya_anggota">Masak untuk berapa orang?</string>
     <string name="kurangi_orang">Kurangi orang</string>
     <string name="tambah_orang">Tambah orang</string>
@@ -25,7 +25,7 @@
     <!-- 12-Pilihan-Sedikit, 13-Uang-Kurang, 14-Semua-Tidak-Doyan (PRD 4.5) -->
     <string name="pilihan_sedikit">Baru ini yang cocok dengan uang belanja dan selera keluarga.</string>
     <string name="uang_kurang_judul">Kurang sekitar %1$s</string>
-    <string name="uang_kurang_isi">Ini menu paling murah. Coba tambah uang belanja, atau centang bahan yang sudah ada di rumah.</string>
+    <string name="uang_kurang_isi">Ini menu paling murah. Coba tambah uang belanja atau centang bahan yang sudah ada di rumah.</string>
     <string name="habis_sayur">Semua sayurnya ditandai tidak doyan</string>
     <string name="habis_lauk">Semua lauknya ditandai tidak doyan</string>
     <string name="habis_lauk_sayur">Semua lauk dan sayurnya ditandai tidak doyan</string>
@@ -162,7 +162,7 @@
 
     <!-- 44-Simpanan dan 46-Simpanan-Kosong (SM-4, SM-5) -->
     <string name="simpanan_kosong">Belum ada yang disimpan</string>
-    <string name="simpanan_kosong_keterangan">Video masak dari YouTube atau TikTok bisa dikumpulkan di sini, supaya tidak tercecer.</string>
+    <string name="simpanan_kosong_keterangan">Video masak dari YouTube atau TikTok bisa dikumpulkan di sini supaya tidak tercecer.</string>
     <string name="cara_simpan_1">Buka videonya di YouTube atau TikTok.</string>
     <string name="cara_simpan_2">Tekan tombol %1$s.</string>
     <string name="kata_bagikan">Bagikan</string>
@@ -176,7 +176,7 @@
     <!-- 33-Harga-Bahan dan 32-Betulkan-Harga (HG-2 sampai HG-5) -->
     <string name="harga_bahan">Harga bahan</string>
     <string name="harga_wilayah">Jabodetabek, %1$s</string>
-    <string name="harga_bahan_keterangan">Perkiraan harga Jabodetabek, diperbarui %1$s. Betulkan yang beda saja, nanti kami ingat.</string>
+    <string name="harga_bahan_keterangan">Perkiraan harga Jabodetabek, diperbarui %1$s. Betulkan yang berbeda saja, nanti kami ingat.</string>
     <string name="per_satuan">per %1$s</string>
     <string name="harga_dari_ibu">Harga dari Ibu</string>
     <string name="judul_harga">Harga %1$s</string>
@@ -204,7 +204,7 @@
     <string name="judul_pengingat">Pengingat</string>
     <string name="ingatkan_tiap_sore">Ingatkan tiap sore</string>
     <string name="pengingat_mati">Mati</string>
-    <string name="pengingat_setiap_hari">Setiap hari jam %1$s</string>
+    <string name="pengingat_setiap_hari">Setiap hari pukul %1$s</string>
     <string name="izin_notifikasi_belum">Izin notifikasi belum dibuka, jadi pengingatnya belum bisa menyala.</string>
     <string name="buka_pengaturan_hp">Buka pengaturan HP</string>
     <!-- Pengaturan (60-Pengaturan, AT-1, AT-2). -->
@@ -228,7 +228,7 @@
     <string name="privasi_tanpa_data_pribadi">Dapur Sebulan tidak meminta nama, nomor HP, kontak, lokasi, kamera, atau akses penyimpanan.</string>
     <string name="privasi_tanpa_internet">Uang belanja, jumlah anggota, selera keluarga, harga yang Ibu ubah, menu yang dimasak, dan simpanan resep disimpan di HP ini saja. Aplikasi ini tidak memakai internet dan tidak mengirim isian Ibu ke mana pun.</string>
     <string name="privasi_tanpa_pelacak">Tidak ada iklan, analitik, atau pelacak.</string>
-    <string name="privasi_cadangan">Kalau cadangan Google di HP Ibu menyala, Android ikut mencadangkan isian ini ke akun Google Ibu sendiri, supaya bisa dipindah ke HP baru.</string>
+    <string name="privasi_cadangan">Kalau cadangan Google di HP Ibu menyala, Android ikut mencadangkan isian ini ke akun Google Ibu sendiri supaya bisa dipindahkan ke HP baru.</string>
     <string name="privasi_tautan">Tautan resep yang Ibu simpan dibuka di aplikasi atau browser lain, yang punya aturan privasinya sendiri.</string>
     <string name="privasi_notifikasi">Pengingat sore hanya memakai izin notifikasi dan bisa dimatikan kapan saja di Pengaturan.</string>
     <string name="privasi_kontak">Ada pertanyaan? Tulis ke %1$s.</string>
@@ -265,7 +265,7 @@
     <string name="boleh_tempel_pesan">Boleh tempel seluruh pesannya. Tidak perlu internet.</string>
     <string name="sudah_aktif_judul">Sudah aktif selamanya. Terima kasih, Bu!</string>
     <string name="sudah_aktif_isi">Semua resep dan pilihan menu terbuka. Tidak ada tagihan lagi.</string>
-    <string name="simpan_bukti_beli">Simpan bukti belinya, ya Bu. Nanti diperlukan kalau ganti HP.</string>
+    <string name="simpan_bukti_beli">Simpan bukti belinya, ya, Bu. Nanti diperlukan kalau ganti HP.</string>
     <string name="uang_kembali_30_hari">Kalau tidak cocok, uangnya bisa kembali dalam 30 hari sejak membayar.</string>
     <string name="minta_uang_kembali">Minta uang kembali</string>
     <string name="subjek_uang_kembali">Minta uang kembali Dapur Sebulan versi %1$s</string>
