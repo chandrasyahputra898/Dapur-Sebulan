@@ -68,7 +68,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * Detail Resep (06-Detail-Resep, 43-Resep-Alergi): foto, lama masak, pedas, jumlah orang, asal
+ * Detail Resep (06-Detail-Resep, 43-Resep-Alergi): foto dan sumbernya, lama masak, pedas, jumlah orang, asal
  * daerah, tanda alergen (SK-4), bahan dengan takaran untuk [anggota] orang (RS-2), bumbu dapur
  * secukupnya, pengganti, langkah minimal 20sp, dan Keluarga tidak doyan (SK-1). Layar HP tetap
  * menyala selama terbuka (RS-3), dan resepnya dicatat di resep_dibuka (RS-4).
@@ -161,6 +161,10 @@ internal fun LayarDetailResep(konten: KontenBawaan, gudang: GudangDapur, masakan
             BagianBahan(konten, masakan, anggota)
             resep?.let { BagianLangkah(it.langkah) }
             Text(text = stringResource(R.string.layar_tetap_menyala), style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup)
+            // Foto milik orang lain: nama pembuat dan lisensinya wajib disebut (CC BY, CC BY-SA).
+            if (!resep?.sumberFoto.isNullOrBlank()) {
+                Text(text = stringResource(R.string.sumber_foto, resep.sumberFoto), style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup)
+            }
             val t = tanda
             if (t != null) {
                 if (masakan in t.masakan) {

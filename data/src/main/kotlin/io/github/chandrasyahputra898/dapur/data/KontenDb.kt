@@ -21,6 +21,7 @@ internal data class MasakanEntitas(
     @ColumnInfo(name = "asal_daerah") val asalDaerah: String,
     val foto: String,
     val alergen: String,
+    @ColumnInfo(name = "sumber_foto") val sumberFoto: String,
 )
 
 @Entity(tableName = "langkah", primaryKeys = ["masakan_id", "urutan"])
@@ -96,7 +97,7 @@ internal interface KontenDao {
  */
 @Database(
     entities = [MasakanEntitas::class, LangkahEntitas::class, BahanEntitas::class, MasakanBahanEntitas::class, HargaAwalEntitas::class, KodeAktivasiEntitas::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 internal abstract class KontenDb : RoomDatabase() {

@@ -7,7 +7,7 @@ import java.sql.Connection
 import java.sql.DriverManager
 
 /** Versi skema konten.db, disimpan di PRAGMA user_version untuk Room (tugas 51). */
-const val VERSI_SKEMA_KONTEN = 1
+const val VERSI_SKEMA_KONTEN = 2
 
 /**
  * Tabel konten.db menurut PRD 7.1. Kolom yang selalu terisi diberi NOT NULL supaya cocok dengan
@@ -18,6 +18,7 @@ private val SKEMA_KONTEN = listOf(
     CREATE TABLE masakan (
         id TEXT NOT NULL, nama TEXT NOT NULL, jenis TEXT NOT NULL, waktu_menit INTEGER NOT NULL,
         pedas INTEGER NOT NULL, asal_daerah TEXT NOT NULL, foto TEXT NOT NULL, alergen TEXT NOT NULL,
+        sumber_foto TEXT NOT NULL,
         PRIMARY KEY (id)
     )
     """,
@@ -71,7 +72,7 @@ fun tulisKontenDb(isi: IsiKontenDb, tujuan: Path) {
                 perintah.executeUpdate("PRAGMA user_version = $VERSI_SKEMA_KONTEN")
             }
             db.masukkan("masakan", isi.masakan) {
-                listOf(it.id, it.nama, it.jenis, it.waktuMenit, it.pedas, it.asalDaerah, it.foto, it.alergen)
+                listOf(it.id, it.nama, it.jenis, it.waktuMenit, it.pedas, it.asalDaerah, it.foto, it.alergen, it.sumberFoto)
             }
             db.masukkan("langkah", isi.langkah) { listOf(it.masakanId, it.urutan, it.teks) }
             db.masukkan("bahan", isi.bahan) {

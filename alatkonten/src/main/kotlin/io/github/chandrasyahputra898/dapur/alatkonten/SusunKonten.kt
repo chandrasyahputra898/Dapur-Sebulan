@@ -48,6 +48,11 @@ private val JENIS = listOf("lauk", "sayur", "pelengkap")
 private val SATUAN_DASAR = listOf("gram", "ml", "butir")
 private val ALERGEN = listOf("telur", "kacang", "udang", "susu")
 private val PEDAS = 0..3
+
+/** Lisensi foto yang boleh dipakai di aplikasi berbayar; NC (bukan untuk dijual) dan ND (tidak boleh diubah) tidak. */
+private val LISENSI_FOTO = Regex("""\bCC0\b|\bCC BY(-SA)?\b|domain publik|public domain""", RegexOption.IGNORE_CASE)
+private val LISENSI_FOTO_DILARANG = Regex("""\bCC BY(-SA)?-(NC|ND)""", RegexOption.IGNORE_CASE)
+private const val PANJANG_SUMBER_FOTO = 150
 private val POLA_BULAT = Regex("""-?\d+""")
 private val POLA_TANGGAL = Regex("""\d{4}-\d{2}-\d{2}""")
 private val POLA_ANGKA_TANGGAL = Regex("""\d{1,6}""")
@@ -124,8 +129,9 @@ private class Penyusun(private val lembar: LembarKerja) {
         val waktu = sel.bulat("waktu_menit")
         val pedas = sel.bulat("pedas")?.let { if (it in PEDAS) it else sel.salah("pedas harus 0 sampai 3, tertulis \"$it\"") }
         val alergen = sel.alergen()
-        if (id == null || nama == null || jenis == null || waktu == null || pedas == null || alergen == null) return null
-        return MasakanDb(id, nama, jenis, waktu, pedas, sel.teks("asal_daerah"), sel.teks("foto"), alergen.joinToString(", "))
+        val sumberFoto = sel.sumberFoto()
+        if (id == null || nama == null || jenis == null || waktu == null || pedas == null || alergen == null || sumberFoto == null) return null
+        return MasakanDb(id, nama, jenis, waktu, pedas, sel.teks("asal_daerah"), sel.teks("foto"), alergen.joinToString(", "), sumberFoto)
     }
 
     private fun langkah(sel: Sel, ganda: PenjagaGanda): LangkahDb? {
@@ -279,6 +285,19 @@ private class Penyusun(private val lembar: LembarKerja) {
                 return salah("alergen hanya boleh telur, kacang, udang, atau susu, tertulis \"${asing.joinToString(", ")}\"")
             }
             return daftar
+        }
+
+        /**
+         * Kolom sumber_foto (boleh tidak ada): kosong untuk foto sendiri. Foto orang lain wajib menyebut
+         * lisensi yang boleh dipakai untuk dijual, karena kalimat ini yang tampil sebagai keterangan foto.
+         */
+        fun sumberFoto(): String? {
+            val isi = teks("sumber_foto")
+            if (isi.isEmpty()) return isi
+            if (!LISENSI_FOTO.containsMatchIn(isi) || LISENSI_FOTO_DILARANG.containsMatchIn(isi)) {
+                return salah("sumber_foto harus menyebut lisensi yang boleh dipakai untuk dijual (CC0, CC BY, CC BY-SA, atau domain publik), tertulis \"$isi\"")
+            }
+            return if (isi.length <= PANJANG_SUMBER_FOTO) isi else salah("sumber_foto paling panjang $PANJANG_SUMBER_FOTO huruf")
         }
 
         /** YYYY-MM-DD, atau angka tanggal kalau Google Sheets menyimpannya sebagai sel tanggal. */

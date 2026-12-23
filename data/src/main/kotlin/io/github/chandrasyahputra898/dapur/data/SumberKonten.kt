@@ -85,6 +85,7 @@ class SumberKonten private constructor(private val db: KontenDb) : AutoCloseable
                 asalDaerah = it.asalDaerah,
                 alergen = it.alergen.split(',').map(String::trim).filter(String::isNotEmpty),
                 pengganti = pengganti[it.id].orEmpty().toMap(),
+                sumberFoto = it.sumberFoto,
             )
         }
         val bahan = barisBahan.map { Bahan(BahanId(it.id), it.nama, it.isiPerSatuan, it.bumbuDapur, KelompokBahan.dariTeks(it.kelompok), it.satuanPasar) }

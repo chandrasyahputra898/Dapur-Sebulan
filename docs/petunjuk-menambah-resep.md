@@ -34,6 +34,7 @@ Isi lima tab di bawah. Kolom bertanda * wajib.
 | asal_daerah | boleh kosong | `Jawa Barat` |
 | foto | nama berkas foto, lihat langkah 5 | `L051.webp` |
 | alergen | `telur`, `kacang`, `udang`, dan/atau `susu`, dipisah koma; kosong kalau tidak ada | `telur` |
+| sumber_foto | kosong untuk foto atau gambar sendiri; untuk foto orang lain: pembuat, lisensi, dan asalnya. Tampil di Detail Resep sebagai "Foto: …" | `Gunawan Kartapranata, CC BY-SA 4.0, Wikimedia Commons` |
 
 ### 2. Tab `langkah`: minimal 2 baris
 
@@ -79,6 +80,10 @@ menyebutnya. Pemeriksaan T-KN-7 menolak build kalau lupa.
 - Nama berkas sama dengan kolom `foto`, misalnya `L051.webp`, disimpan di folder foto konten.
 - Pakai foto sendiri atau foto yang boleh dipakai untuk dijual. Jangan mengambil foto dari Cookpad
   atau situs lain.
+- Foto dari Wikimedia Commons boleh dipakai kalau lisensinya CC0, domain publik, CC BY, atau CC BY-SA.
+  Tulis pembuat, lisensi, dan asalnya di kolom `sumber_foto`. Lisensi NC (bukan untuk dijual) dan ND
+  (tidak boleh diubah) tidak boleh dipakai; pemeriksaan konten menolak kolom `sumber_foto` yang tidak
+  menyebut lisensi yang boleh dijual.
 - Untuk mengubah foto ke WebP dan mengecilkannya, pakai aplikasi pengolah gambar apa saja yang bisa
   menyimpan WebP (misalnya Squoosh di peramban): atur lebar 800 piksel dan kualitas sekitar 70.
 
