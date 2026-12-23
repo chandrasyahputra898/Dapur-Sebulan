@@ -34,7 +34,7 @@ Isi lima tab di bawah. Kolom bertanda * wajib.
 | asal_daerah | boleh kosong | `Jawa Barat` |
 | foto | nama berkas foto, lihat langkah 5 | `L051.webp` |
 | alergen | `telur`, `kacang`, `udang`, dan/atau `susu`, dipisah koma; kosong kalau tidak ada | `telur` |
-| sumber_foto | kosong untuk foto atau gambar sendiri; untuk foto orang lain: pembuat, lisensi, dan asalnya. Tampil di Detail Resep sebagai "Foto: …" | `Gunawan Kartapranata, CC BY-SA 4.0, Wikimedia Commons` |
+| sumber_foto | kolomnya harus ada, isinya kosong untuk foto atau gambar sendiri; untuk foto orang lain: pembuat, lisensi, dan asalnya. Tampil di Detail Resep sebagai "Foto: …" | `Gunawan Kartapranata, CC BY-SA 4.0, Wikimedia Commons` |
 
 ### 2. Tab `langkah`: minimal 2 baris
 

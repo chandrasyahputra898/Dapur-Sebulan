@@ -49,6 +49,8 @@ Masakan yang tidak ada di daftar ini memakai gambar buatan sendiri. Kode L1, L4,
 | S005 | Sayur lodeh | Midori | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Sayur_lodeh.JPG) |
 | S007 | Tumis buncis wortel | Who'sisthis | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Sayur_tumis.jpg) |
 | S009 | Tumis tauge ikan asin | Bajinra | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Stir-fry_Bean_Sprouts_in_Indonesia_Restaurant.jpg) |
+| S011 | Terong balado | Gunawan Kartapranata | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Terong_Balado_2.jpg) |
+| S015 | Gulai nangka muda | Sakurai Midori | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Gulai_cubadak_%28gulai_nangka%29.JPG) |
 | S016 | Urap sayur | Alfiyah Rizzy Afdiquni | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Urap-urap_Madura.jpg) |
 | S017 | Pecel sayur | Astari28 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Pecel_sayur.jpg) |
 | S018 | Capcay sayur | Tks1432 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Cap_cai.jpg) |

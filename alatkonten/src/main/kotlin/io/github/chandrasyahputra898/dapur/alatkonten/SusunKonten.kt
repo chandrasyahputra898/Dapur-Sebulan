@@ -33,10 +33,11 @@ private const val HARGA_KG = "harga_kg"
 
 /**
  * Kolom wajib setiap tab, sesuai PRD 7.1. Tab harga_kg boleh tidak ada. Kolom alergen di tab bahan
- * hanya untuk pemeriksaan T-KN-7 dan tidak ditulis ke konten.db.
+ * hanya untuk pemeriksaan T-KN-7 dan tidak ditulis ke konten.db. Kolom sumber_foto wajib ada walau isinya
+ * boleh kosong, supaya judul yang salah ketik tidak menghapus keterangan foto orang lain diam-diam.
  */
 private val KOLOM = linkedMapOf(
-    MASAKAN to listOf("id", "nama", "jenis", "waktu_menit", "pedas", "asal_daerah", "foto", "alergen"),
+    MASAKAN to listOf("id", "nama", "jenis", "waktu_menit", "pedas", "asal_daerah", "foto", "alergen", "sumber_foto"),
     LANGKAH to listOf("masakan_id", "urutan", "teks"),
     BAHAN to listOf("id", "nama", "kelompok", "satuan_dasar", "satuan_pasar", "isi_per_satuan", "bumbu_dapur", "alergen"),
     MASAKAN_BAHAN to listOf("masakan_id", "bahan_id", "jumlah", "pengganti"),
@@ -51,7 +52,7 @@ private val PEDAS = 0..3
 
 /** Lisensi foto yang boleh dipakai di aplikasi berbayar; NC (bukan untuk dijual) dan ND (tidak boleh diubah) tidak. */
 private val LISENSI_FOTO = Regex("""\bCC0\b|\bCC BY(-SA)?\b|domain publik|public domain""", RegexOption.IGNORE_CASE)
-private val LISENSI_FOTO_DILARANG = Regex("""\bCC BY(-SA)?-(NC|ND)""", RegexOption.IGNORE_CASE)
+private val LISENSI_FOTO_DILARANG = Regex("""\bCC BY([- ]SA)?[- ](NC|ND)\b""", RegexOption.IGNORE_CASE)
 private const val PANJANG_SUMBER_FOTO = 150
 private val POLA_BULAT = Regex("""-?\d+""")
 private val POLA_TANGGAL = Regex("""\d{4}-\d{2}-\d{2}""")
@@ -288,7 +289,7 @@ private class Penyusun(private val lembar: LembarKerja) {
         }
 
         /**
-         * Kolom sumber_foto (boleh tidak ada): kosong untuk foto sendiri. Foto orang lain wajib menyebut
+         * Kolom sumber_foto: kosong untuk foto sendiri. Foto orang lain wajib menyebut
          * lisensi yang boleh dipakai untuk dijual, karena kalimat ini yang tampil sebagai keterangan foto.
          */
         fun sumberFoto(): String? {

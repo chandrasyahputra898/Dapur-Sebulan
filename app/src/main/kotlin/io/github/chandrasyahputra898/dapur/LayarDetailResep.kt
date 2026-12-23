@@ -161,9 +161,12 @@ internal fun LayarDetailResep(konten: KontenBawaan, gudang: GudangDapur, masakan
             BagianBahan(konten, masakan, anggota)
             resep?.let { BagianLangkah(it.langkah) }
             Text(text = stringResource(R.string.layar_tetap_menyala), style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup)
-            // Foto milik orang lain: nama pembuat dan lisensinya wajib disebut (CC BY, CC BY-SA).
+            // Foto milik orang lain: nama pembuat, lisensi, dan alamatnya wajib disebut (CC BY, CC BY-SA).
             if (!resep?.sumberFoto.isNullOrBlank()) {
-                Text(text = stringResource(R.string.sumber_foto, resep.sumberFoto), style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup)
+                Column {
+                    Text(text = stringResource(R.string.sumber_foto, resep.sumberFoto), style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup)
+                    alamatLisensi(resep.sumberFoto)?.let { Text(text = it, style = HurufDapur.keterangan, color = WarnaDapur.TeksRedup) }
+                }
             }
             val t = tanda
             if (t != null) {
