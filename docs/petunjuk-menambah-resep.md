@@ -56,7 +56,7 @@ Cari dulu di tab `bahan`; kalau bahannya sudah ada, pakai id-nya. Kalau belum:
 | nama* | nama di daftar belanja; tidak boleh sama dengan bahan lain | `Daun pisang` |
 | kelompok* | kelompok di daftar belanja dan Ada Bahan Apa | `Sayur` |
 | satuan_dasar* | `gram`, `ml`, atau `butir` | `gram` |
-| satuan_pasar* | cara beli di pasar | `1 ikat` |
+| satuan_pasar* | cara beli di pasar, tanpa angka 1 di depan. Boleh pecahan: `1/4 kg`, `1/8 kg`, `1/2 ons` | `ikat` |
 | isi_per_satuan* | berapa satuan dasar dalam satu satuan pasar, lebih dari 0 | `100` |
 | bumbu_dapur | centang kalau biasanya sudah ada di dapur (garam, gula, minyak); bumbu dapur tidak perlu harga | |
 | alergen | `telur`, `kacang`, `udang`, atau `susu` kalau bahan ini mengandungnya | |

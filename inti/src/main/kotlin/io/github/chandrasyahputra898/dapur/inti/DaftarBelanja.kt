@@ -58,24 +58,25 @@ private val URUTAN_DAFTAR: Comparator<Bahan> = compareBy<Bahan> { it.kelompok }.
 
 private fun String.hurufAwalKecil(): String = replaceFirstChar { it.lowercaseChar() }
 
-/** Satuan pasar yang ditulis sebagai jumlah kilonya (DB-2). */
-private const val SATUAN_SEPEREMPAT_KILO = "1/4 kg"
+/** Satuan pasar berupa pecahan, misalnya "1/4 kg", "1/8 kg", atau "1/2 ons" (DB-2). */
+private val SATUAN_PECAHAN = Regex("""1/([1-9]\d?) (.+)""")
 
-private const val PEREMPAT_PER_KILO = 4
-
-/** DB-2: "2 ikat", atau untuk satuan "1/4 kg": 1/4 kg, 1/2 kg, 3/4 kg, 1 kg, 1 1/4 kg, dan seterusnya. */
+/**
+ * DB-2: "2 ikat", atau untuk satuan pecahan ditulis sebagai jumlahnya. Satuan "1/4 kg": 1/4 kg,
+ * 1/2 kg, 3/4 kg, 1 kg, 1 1/4 kg, dan seterusnya. Satuan "1/2 ons": 1/2 ons, 1 ons, 1 1/2 ons.
+ */
 fun tulisTakaran(jumlahBeli: Int, satuanPasar: String): String {
-    if (satuanPasar != SATUAN_SEPEREMPAT_KILO) return "$jumlahBeli $satuanPasar"
-    val kilo = jumlahBeli / PEREMPAT_PER_KILO
-    val pecahan = when (jumlahBeli % PEREMPAT_PER_KILO) {
-        1 -> "1/4"
-        2 -> "1/2"
-        3 -> "3/4"
-        else -> null
-    }
-    val angka = listOfNotNull(kilo.takeIf { it > 0 || pecahan == null }?.toString(), pecahan).joinToString(" ")
-    return "$angka kg"
+    val (penyebutTeks, satuan) = SATUAN_PECAHAN.matchEntire(satuanPasar)?.destructured ?: return "$jumlahBeli $satuanPasar"
+    val penyebut = penyebutTeks.toInt()
+    val utuh = jumlahBeli / penyebut
+    val sisa = jumlahBeli % penyebut
+    val pembagi = pembagiTerbesar(sisa, penyebut)
+    val pecahan = if (sisa == 0) null else "${sisa / pembagi}/${penyebut / pembagi}"
+    val angka = listOfNotNull(utuh.takeIf { it > 0 || pecahan == null }?.toString(), pecahan).joinToString(" ")
+    return "$angka $satuan"
 }
+
+private tailrec fun pembagiTerbesar(a: Int, b: Int): Int = if (b == 0) a else pembagiTerbesar(b, a % b)
 
 /** DB-6: teks biasa untuk menu bagikan Android, persis format T-DB-1. */
 fun DaftarBelanja.teksKirim(): String {

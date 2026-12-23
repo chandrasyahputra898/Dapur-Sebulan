@@ -34,8 +34,8 @@ enum class KelompokBahan {
 
 /**
  * Bahan seperti dijual di pasar. [isiPerSatuan] dalam satuan dasar (gram, ml, atau butir)
- * per satu [satuanPasar], misalnya cabai 100 gram per ons. Satuan pasar "1/4 kg" ditulis
- * sebagai jumlah kilonya di daftar belanja (DB-2).
+ * per satu [satuanPasar], misalnya cabai 100 gram per ons. Satuan pasar pecahan seperti
+ * "1/4 kg" atau "1/2 ons" ditulis sebagai jumlahnya di daftar belanja (DB-2).
  */
 data class Bahan(
     val id: BahanId,
