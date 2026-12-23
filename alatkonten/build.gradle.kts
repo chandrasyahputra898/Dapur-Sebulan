@@ -41,7 +41,7 @@ dependencies {
 /** Lembar kerja data uji lampiran 15, diunduh dari Google Sheets sebagai .xlsx. */
 val lembarUji: File = rootProject.file("konten/data-uji.xlsx")
 
-/** Foto contoh untuk data uji (bukan foto masakan). */
+/** Foto dan gambar masakan data uji; sumbernya di docs/sumber-foto.md. */
 val fotoUji: File = rootProject.file("konten/foto")
 
 tasks.test {

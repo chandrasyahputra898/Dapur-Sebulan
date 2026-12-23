@@ -10,7 +10,7 @@ import java.sql.DriverManager
 
 /**
  * Alur penuh dengan konten/data-uji.xlsx (unduhan asli lembar kerja data uji: lampiran 15 ditambah
- * delapan lauk contoh) dan konten/foto (foto contoh untuk uji).
+ * delapan lauk contoh) dan konten/foto (foto dan gambar masakannya).
  */
 class AlurLembarUjiTest {
     @get:Rule
@@ -60,12 +60,12 @@ class AlurLembarUjiTest {
     }
 
     @Test
-    fun `foto contoh dibaca ukurannya`() {
-        assertEquals(UkuranGambar(800, 600), ukuranWebp(Files.readAllBytes(fotoUji.resolve("L1.webp"))))
+    fun `foto uji dibaca ukurannya`() {
+        assertEquals(UkuranGambar(720, 720), ukuranWebp(Files.readAllBytes(fotoUji.resolve("L1.webp"))))
     }
 
     @Test
-    fun `lembar data uji dengan foto contoh lulus T-KN-1 sampai T-KN-8`() {
+    fun `lembar data uji dengan foto uji lulus T-KN-1 sampai T-KN-8`() {
         assertEquals(emptyList<Kesalahan>(), periksaKonten(konten(), fotoUji))
     }
 
