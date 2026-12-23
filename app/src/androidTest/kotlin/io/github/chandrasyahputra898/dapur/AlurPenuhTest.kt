@@ -30,6 +30,7 @@ import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,8 +47,10 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class AlurPenuhTest {
+    // StandardTestDispatcher: lanjutan sesudah withContext(Dispatchers.IO) kembali ke utas utama seperti
+    // di HP. Aturan bawaan memakai UnconfinedTestDispatcher dan lanjutannya tetap di utas IO.
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = createEmptyComposeRule(StandardTestDispatcher())
 
     private val konteks: Context get() = ApplicationProvider.getApplicationContext()
 

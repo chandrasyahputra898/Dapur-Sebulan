@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -33,7 +32,7 @@ import java.time.LocalTime
 @Config(qualifiers = "w360dp-h800dp")
 class PertanyaanAwalTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     @get:Rule
     val tutup = TutupAplikasi()

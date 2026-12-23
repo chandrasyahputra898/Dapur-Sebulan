@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.chandrasyahputra898.dapur.data.KontenBawaan
@@ -25,7 +24,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w360dp-h800dp")
 class HapusDataKeadaanTest {
     @get:Rule
-    val aturan = createAndroidComposeRule<ComponentActivity>()
+    val aturan = aturanComposeDengan<ComponentActivity>()
 
     private val konten: KontenBawaan by lazy { runBlocking { SumberKonten.buka(konteks).use { it.muat() } } }
 

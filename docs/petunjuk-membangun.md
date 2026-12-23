@@ -122,7 +122,8 @@ Alat yang hanya berjalan di komputer dan **tidak** masuk APK:
 | `Unsupported class file major version` atau `JAVA_HOME is not set` | `JAVA_HOME` belum menunjuk JDK 17+; ulangi langkah 3 di jendela PowerShell yang sama. |
 | `Kunci rilis belum ada di …` | Folder rahasia belum disalin; lihat langkah 5. |
 | `[T-KN-10] harga … lebih dari 30 hari sebelum rilis` | Perbarui harga di lembar kerja, unduh ulang `.xlsx`. |
-| Tes Robolectric sesekali gagal karena waktu habis atau `CalledFromWrongThreadException` | Masalah alat tes yang diketahui; jalankan ulang `.\gradlew check`. Kalau gagal lagi di tes yang sama, itu masalah sungguhan. |
+| Tes Robolectric sesekali gagal karena waktu habis | Jalankan ulang `.\gradlew check`. Kalau gagal lagi di tes yang sama, itu masalah sungguhan. |
+| Tes layar baru gagal dengan `CalledFromWrongThreadException` | Pakai `aturanCompose()` atau `aturanComposeDengan<...>()` dari `BantuTes.kt`, bukan `createEmptyComposeRule()` bawaan; `UtasKomposisiTest` menolak aturan bawaan. |
 
 ## Tugas 117 selesai kalau
 

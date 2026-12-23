@@ -2,7 +2,6 @@ package io.github.chandrasyahputra898.dapur
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertFalse
@@ -16,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class TampilanDasarTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     @get:Rule
     val tutup = TutupAplikasi()

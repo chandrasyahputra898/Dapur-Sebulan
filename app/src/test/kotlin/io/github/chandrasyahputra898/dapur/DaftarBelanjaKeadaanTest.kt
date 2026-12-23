@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -36,7 +35,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w360dp-h800dp")
 class DaftarBelanjaKeadaanTest {
     @get:Rule
-    val aturan = createAndroidComposeRule<ComponentActivity>()
+    val aturan = aturanComposeDengan<ComponentActivity>()
 
     private val konten: KontenBawaan by lazy { runBlocking { SumberKonten.buka(konteks).use { it.muat() } } }
 

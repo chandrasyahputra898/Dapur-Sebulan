@@ -2,6 +2,7 @@ package io.github.chandrasyahputra898.dapur
 
 import android.app.Application
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -11,7 +12,10 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -19,6 +23,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.chandrasyahputra898.dapur.data.Pengaturan
 import io.github.chandrasyahputra898.dapur.data.SumberPengguna
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.assertTrue
 import org.junit.rules.ExternalResource
 import org.robolectric.Shadows.shadowOf
@@ -28,6 +33,18 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 internal val konteks: Context get() = ApplicationProvider.getApplicationContext()
+
+/**
+ * Aturan Compose untuk tes layar yang membuka aplikasi sendiri. Layar disusun dengan
+ * StandardTestDispatcher supaya lanjutan sesudah `withContext(Dispatchers.IO)` kembali ke utas utama
+ * seperti di HP. Aturan bawaan memakai UnconfinedTestDispatcher: lanjutannya tetap di utas IO dan
+ * tes sesekali gagal dengan CalledFromWrongThreadException (UtasKomposisiTest).
+ */
+internal fun aturanCompose(): ComposeTestRule = createEmptyComposeRule(StandardTestDispatcher())
+
+/** Seperti [aturanCompose], untuk tes yang menyusun layarnya sendiri di [A]. */
+internal inline fun <reified A : ComponentActivity> aturanComposeDengan(): AndroidComposeTestRule<*, A> =
+    createAndroidComposeRule<A>(StandardTestDispatcher())
 
 internal fun teks(id: Int, vararg isian: Any): String = konteks.getString(id, *isian)
 

@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import io.github.chandrasyahputra898.dapur.data.MasaGratis
 import androidx.test.core.app.ActivityScenario
 import org.junit.After
@@ -26,7 +25,7 @@ import java.time.LocalDate
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ModeGelapTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     @get:Rule
     val tutup = TutupAplikasi()

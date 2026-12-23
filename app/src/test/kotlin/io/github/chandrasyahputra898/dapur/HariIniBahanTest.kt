@@ -3,7 +3,6 @@ package io.github.chandrasyahputra898.dapur
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -40,7 +39,7 @@ import java.time.LocalDateTime
 @Config(qualifiers = "w360dp-h800dp")
 class HariIniBahanTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     @get:Rule
     val tutup = TutupAplikasi()

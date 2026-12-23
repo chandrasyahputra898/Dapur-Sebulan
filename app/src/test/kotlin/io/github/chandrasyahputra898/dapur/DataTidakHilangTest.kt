@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -36,7 +35,7 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 class DataTidakHilangTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     private val hari = LocalDate.of(2027, 2, 22)
     private var aplikasi: ActivityController<MainActivity>? = null

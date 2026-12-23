@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -42,7 +41,7 @@ import java.time.YearMonth
 @Config(qualifiers = "w360dp-h800dp")
 class BeliAktivasiLayarTest {
     @get:Rule
-    val aturan = createAndroidComposeRule<ComponentActivity>()
+    val aturan = aturanComposeDengan<ComponentActivity>()
 
     private val kode = "KPRT-7MXQ-4WNE"
     private val daftar = listOf(masaKode(YearMonth.of(2027, 2), sidikKode(kode)))

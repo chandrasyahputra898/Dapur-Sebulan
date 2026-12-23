@@ -1,7 +1,6 @@
 package io.github.chandrasyahputra898.dapur
 
 import android.util.Log
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.work.Configuration
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -20,7 +19,7 @@ import java.time.LocalTime
 @RunWith(RobolectricTestRunner::class)
 class PengingatAplikasiTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     @get:Rule
     val tutup = TutupAplikasi()

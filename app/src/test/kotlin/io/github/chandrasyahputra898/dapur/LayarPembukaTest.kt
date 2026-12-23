@@ -2,7 +2,6 @@ package io.github.chandrasyahputra898.dapur
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import io.github.chandrasyahputra898.dapur.tema.TemaDapur
@@ -14,7 +13,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class LayarPembukaTest {
     @get:Rule
-    val aturan = createAndroidComposeRule<ComponentActivity>()
+    val aturan = aturanComposeDengan<ComponentActivity>()
 
     @Test
     fun `00-Pembuka menampilkan logo, nama aplikasi, dan kalimat pembuka`() {

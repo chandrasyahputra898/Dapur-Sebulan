@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.work.Configuration
@@ -38,7 +37,7 @@ import java.time.LocalTime
 @Config(qualifiers = "w360dp-h800dp")
 class HapusDataTest {
     @get:Rule
-    val aturan = createEmptyComposeRule()
+    val aturan = aturanCompose()
 
     @get:Rule
     val tutup = TutupAplikasi()
@@ -70,6 +69,9 @@ class HapusDataTest {
         aturan.tungguTampil(hasTestTag(TAG_KARTU_MENU))
         aturan.onNode(hasText(teks(R.string.tab_pengaturan)) and hasClickAction()).performClick()
         aturan.tungguTampil(hasText(teks(R.string.uang_belanja_sehari)))
+        // Bagian pengingat dimuat belakangan dan menambah baris di atas tombol hapus. Kalau tombolnya
+        // digulir sebelum itu, tombolnya terdorong keluar layar dan ketukannya meleset.
+        aturan.tungguTampil(hasText(teks(R.string.jam_pengingat)))
         aturan.onNode(tombol(teks(R.string.hapus_semua_data_saya))).performScrollTo().performClick()
         aturan.tungguTampil(judul(R.string.hapus_semua_data_judul))
     }
