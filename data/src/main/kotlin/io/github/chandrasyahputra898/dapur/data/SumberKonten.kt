@@ -45,6 +45,8 @@ data class IsiResep(
     val asalDaerah: String,
     val alergen: List<String>,
     val pengganti: Map<BahanId, String>,
+    /** Pembuat, lisensi, dan asal foto milik orang lain; kosong untuk foto atau gambar sendiri. */
+    val sumberFoto: String = "",
 )
 
 /** Keterangan masakan untuk tampilan: lama memasak dan tingkat pedas 0 sampai 3 (PRD 7.1). */

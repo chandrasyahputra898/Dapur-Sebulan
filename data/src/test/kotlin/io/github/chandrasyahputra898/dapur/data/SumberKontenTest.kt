@@ -122,6 +122,13 @@ class SumberKontenTest {
     }
 
     @Test
+    fun `sumber foto orang lain dibaca, kosong untuk foto atau gambar sendiri`() {
+        val konten = muat(1)
+        assertEquals("Gunawan Kartapranata, CC BY-SA 4.0, Wikimedia Commons", konten.resep.getValue(MasakanId("L4")).sumberFoto)
+        assertEquals("", konten.resep.getValue(MasakanId("L3")).sumberFoto)
+    }
+
+    @Test
     fun `BY-10 tabel kode_aktivasi ada di konten db dan bisa dibaca`() {
         val daftar = SumberKonten.buka(context, 1L).use { runBlocking { it.kodeAktivasi() } }
         // konten/sidik-kode.csv dari :alatkode (tugas 93): kode 36 bulan, masing-masing berlaku dua bulan.

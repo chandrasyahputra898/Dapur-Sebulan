@@ -139,6 +139,8 @@
     <string name="lihat_semua_resep">Lihat semua resep</string>
     <!-- 06-Detail-Resep dan 43-Resep-Alergi (RS-2, RS-3, SK-1, SK-4) -->
     <string name="dari_daerah">Dari %1$s</string>
+    <!-- Keterangan foto milik orang lain (lisensi CC BY dan CC BY-SA meminta nama pembuat dan lisensinya). -->
+    <string name="sumber_foto">Foto: %1$s</string>
     <string name="mengandung_alergen">Mengandung %1$s.</string>
     <string name="periksa_alergi">Periksa lagi bahannya kalau ada keluarga yang alergi.</string>
     <string name="judul_bahan">Bahan</string>

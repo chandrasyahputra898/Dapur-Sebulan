@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -188,6 +189,22 @@ class DetailResepTest {
             aturan.onNode(hasContentDescription(teks(R.string.kembali)) and hasClickAction()).performScrollTo().performClick()
             aturan.tungguTampil(judul(R.string.judul_menu_siap))
             aturan.periksaMt7("Menu sudah dipilih dengan tombol Resep")
+        }
+    }
+
+    @Test
+    fun `foto orang lain diberi keterangan pembuat dan lisensinya`() {
+        bukaAplikasi().use {
+            bukaResep(masakan("L4"))
+            aturan.onNodeWithText(teks(R.string.sumber_foto, "Gunawan Kartapranata, CC BY-SA 4.0, Wikimedia Commons")).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `foto atau gambar sendiri tanpa keterangan sumber`() {
+        bukaAplikasi().use {
+            bukaResep(masakan("L3"))
+            aturan.onAllNodes(hasText(teks(R.string.sumber_foto, ""), substring = true)).assertCountEquals(0)
         }
     }
 }
