@@ -16,6 +16,8 @@ data class MasakanDb(
     val foto: String,
     /** Dipisah koma, misalnya "telur, kacang". Kosong kalau tidak ada. */
     val alergen: String,
+    /** Pembuat, lisensi, dan asal foto yang bukan milik sendiri, misalnya "Budi, CC BY-SA 4.0, Wikimedia Commons". Kosong untuk foto sendiri. */
+    val sumberFoto: String = "",
 )
 
 data class LangkahDb(val masakanId: String, val urutan: Int, val teks: String)

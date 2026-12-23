@@ -61,6 +61,46 @@ class SusunKontenTest {
     }
 
     @Test
+    fun `sumber_foto boleh tidak ada atau kosong, dan dibaca kalau diisi`() {
+        assertEquals(listOf("", "", ""), isi(lembarSah()).masakan.map { it.sumberFoto })
+        val dengan = lembarSah().ganti(
+            "masakan",
+            tab(
+                "$JUDUL_MASAKAN|sumber_foto",
+                "${BARIS_MASAKAN[0]}| Budi, CC BY-SA 4.0, Wikimedia Commons ",
+                "${BARIS_MASAKAN[1]}|",
+                "${BARIS_MASAKAN[2]}|Sinta, CC0, Wikimedia Commons",
+            ),
+        )
+        assertEquals(
+            listOf("Budi, CC BY-SA 4.0, Wikimedia Commons", "", "Sinta, CC0, Wikimedia Commons"),
+            isi(dengan).masakan.map { it.sumberFoto },
+        )
+    }
+
+    @Test
+    fun `sumber_foto harus menyebut lisensi yang boleh dijual dan tidak terlalu panjang`() {
+        val lembar = lembarSah().ganti(
+            "masakan",
+            tab(
+                "$JUDUL_MASAKAN|sumber_foto",
+                "${BARIS_MASAKAN[0]}|Budi, Wikimedia Commons",
+                "${BARIS_MASAKAN[1]}|Budi, CC BY-NC 4.0, Wikimedia Commons",
+                "${BARIS_MASAKAN[2]}|Sinta, CC0, ${"x".repeat(150)}",
+            ),
+        )
+        val lisensi = "sumber_foto harus menyebut lisensi yang boleh dipakai untuk dijual (CC0, CC BY, CC BY-SA, atau domain publik)"
+        assertEquals(
+            listOf(
+                "masakan baris 2: $lisensi, tertulis \"Budi, Wikimedia Commons\"",
+                "masakan baris 3: $lisensi, tertulis \"Budi, CC BY-NC 4.0, Wikimedia Commons\"",
+                "masakan baris 4: sumber_foto paling panjang 150 huruf",
+            ),
+            kesalahan(lembar),
+        )
+    }
+
+    @Test
     fun `tab harga_kg boleh tidak ada`() {
         val lembar = lembarSah().tanpa("harga_kg")
         assertEquals(listOf("kangkung"), isi(lembar).hargaAwal.map { it.bahanId })

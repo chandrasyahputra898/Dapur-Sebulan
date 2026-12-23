@@ -15,7 +15,7 @@ class TulisKontenDbTest {
     val folder = TemporaryFolder()
 
     private val isiKecil = IsiKontenDb(
-        masakan = listOf(MasakanDb("L1", "Tongkol balado", "lauk", 30, 2, "Sumatera Barat", "L1.webp", "")),
+        masakan = listOf(MasakanDb("L1", "Tongkol balado", "lauk", 30, 2, "Sumatera Barat", "L1.webp", "", "Budi, CC BY-SA 4.0, Wikimedia Commons")),
         langkah = listOf(LangkahDb("L1", 1, "Goreng tongkol."), LangkahDb("L1", 2, "Masak dengan sambal.")),
         bahan = listOf(
             BahanDb("tongkol", "Tongkol", "Lauk", "gram", "1/4 kg", 250, false),
@@ -48,7 +48,7 @@ class TulisKontenDbTest {
             }
             assertEquals(
                 mapOf(
-                    "masakan" to listOf("id", "nama", "jenis", "waktu_menit", "pedas", "asal_daerah", "foto", "alergen"),
+                    "masakan" to listOf("id", "nama", "jenis", "waktu_menit", "pedas", "asal_daerah", "foto", "alergen", "sumber_foto"),
                     "langkah" to listOf("masakan_id", "urutan", "teks"),
                     "bahan" to listOf("id", "nama", "kelompok", "satuan_dasar", "satuan_pasar", "isi_per_satuan", "bumbu_dapur"),
                     "masakan_bahan" to listOf("masakan_id", "bahan_id", "jumlah", "pengganti"),
@@ -67,7 +67,7 @@ class TulisKontenDbTest {
         tulisKontenDb(isiKecil, berkas)
         buka(berkas) { db ->
             assertEquals(
-                listOf(listOf<Any?>("L1", "Tongkol balado", "lauk", 30, 2, "Sumatera Barat", "L1.webp", "")),
+                listOf(listOf<Any?>("L1", "Tongkol balado", "lauk", 30, 2, "Sumatera Barat", "L1.webp", "", "Budi, CC BY-SA 4.0, Wikimedia Commons")),
                 db.baris("SELECT * FROM masakan"),
             )
             assertEquals(
